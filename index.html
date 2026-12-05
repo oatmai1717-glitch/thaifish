@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ThaiFish Maps — แอพพยากรณ์และวางแผนตกปลา</title>
+  <title>ThaiFish Pro — แอพพยากรณ์และวางแผนตกปลา</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -20,19 +20,19 @@
   <style>
     html, body {
       height: 100dvh; width: 100%; margin: 0; padding: 0; overflow: hidden;
-      font-family: 'Prompt', sans-serif; background-color: #E8EAED; color: #202124;
+      font-family: 'Prompt', sans-serif; background-color: #E2E8F0; color: #0F172A;
       -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
     }
-    .leaflet-container { width: 100%; height: 100dvh; background: #E8EAED; font-family: 'Prompt', sans-serif; touch-action: pan-x pan-y; }
-    .leaflet-top.leaflet-left { top: 118px; left: 6px; }
-    .leaflet-control-zoom { border: none !important; box-shadow: 0 2px 6px rgba(0,0,0,0.22) !important; border-radius: 12px !important; overflow: hidden; }
+    .leaflet-container { width: 100%; height: 100dvh; background: #CBD5E1; font-family: 'Prompt', sans-serif; touch-action: pan-x pan-y; }
+    .leaflet-top.leaflet-left { top: 120px; left: 6px; }
+    .leaflet-control-zoom { border: 1px solid #CBD5E1 !important; box-shadow: 0 4px 12px rgba(15,23,42,0.14) !important; border-radius: 14px !important; overflow: hidden; }
     .leaflet-control-zoom a {
       width: 36px !important; height: 36px !important; line-height: 36px !important;
-      font-size: 18px !important; font-weight: 500 !important;
-      color: #3C4043 !important; border: none !important; background: #FFFFFF !important;
+      font-size: 18px !important; font-weight: 600 !important;
+      color: #0F172A !important; border: none !important; background: #FFFFFF !important;
     }
-    .leaflet-control-zoom a:first-child { border-bottom: 1px solid #E8EAED !important; }
-    .leaflet-control-attribution { background: rgba(255,255,255,0.78) !important; color: #5F6368 !important; font-size: 9px !important; border-top-left-radius: 6px; }
+    .leaflet-control-zoom a:first-child { border-bottom: 1px solid #E2E8F0 !important; }
+    .leaflet-control-attribution { background: rgba(255,255,255,0.82) !important; color: #475569 !important; font-size: 9px !important; border-top-left-radius: 8px; }
 
     #bottom-sheet {
       transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -41,15 +41,15 @@
     }
     #bottom-sheet.dragging { transition: none; }
 
-    .gm-shadow { box-shadow: 0 2px 8px rgba(0,0,0,0.22); }
-    .gm-shadow-lg { box-shadow: 0 4px 16px rgba(0,0,0,0.22); }
+    .tf-shadow { box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16); }
+    .tf-shadow-lg { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22); }
 
     .pin-pulse { animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
-    @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.8; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+    @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.85; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
 
     .sheet-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .sheet-scroll::-webkit-scrollbar-track { background: transparent; }
-    .sheet-scroll::-webkit-scrollbar-thumb { background: #DADCE0; border-radius: 9999px; }
+    .sheet-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -59,92 +59,88 @@
   <!-- 1. FULL-SCREEN MAP -->
   <div id="map" class="z-0"></div>
 
-  <!-- Fixed Center Pin Crosshair (Google Maps Drop-Pin Style) -->
+  <!-- Fixed Center Pin Crosshair -->
   <div id="center-pin-overlay" class="hidden pointer-events-none fixed inset-0 z-20 flex items-center justify-center">
-    <div class="relative -mt-10 flex flex-col items-center">
-      <svg class="w-11 h-11 drop-shadow-[0_3px_6px_rgba(0,0,0,0.38)]" viewBox="0 0 24 24">
-        <path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-        <circle cx="12" cy="9" r="2.7" fill="#7F1D1D"/>
-      </svg>
-      <div class="w-3 h-1 rounded-full bg-black/30 -mt-1"></div>
+    <div class="relative -mt-6 flex flex-col items-center">
+      <div class="w-10 h-10 rounded-full bg-[#0F766E] border-[3px] border-white shadow-lg flex items-center justify-center">
+        <div class="w-3 h-3 rounded-full bg-[#F59E0B] border border-white"></div>
+      </div>
+      <div class="w-1 h-3.5 bg-[#0F172A] rounded-b-full -mt-0.5"></div>
     </div>
   </div>
 
-  <!-- Wind & Rain Compact Legend -->
-  <div id="wind-legend" class="hidden fixed left-3 bottom-[44dvh] z-20 bg-white/95 gm-shadow rounded-xl px-3 py-2 text-[11px] font-medium text-[#3C4043]">
-    <div class="flex items-center gap-1.5 mb-1 font-semibold text-[#202124]">
+  <!-- Wind & Rain Legend -->
+  <div id="wind-legend" class="hidden fixed left-3 bottom-[44dvh] z-20 bg-white/95 border border-[#CBD5E1] tf-shadow rounded-2xl px-3 py-2 text-[11px] font-medium text-[#334155]">
+    <div class="flex items-center gap-1.5 mb-1 font-semibold text-[#0F172A]">
       <span>💨</span><span>ชั้นลม & เรดาร์ฝน</span>
     </div>
     <div class="flex items-center gap-2.5 text-[10px]">
-      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#188038]"></span>อ่อน</span>
-      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#F29900]"></span>ปานกลาง</span>
-      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#D93025]"></span>แรง</span>
+      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>อ่อน</span>
+      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#D97706]"></span>ปานกลาง</span>
+      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#E11D48]"></span>แรง</span>
     </div>
   </div>
 
-  <!-- 2. GOOGLE MAPS FLOATING TOP AREA -->
+  <!-- 2. FLOATING TOP HEADER -->
   <header class="fixed top-3 left-3 right-3 z-30 pointer-events-none flex flex-col gap-2 max-w-3xl mx-auto">
 
-    <!-- LIVE GPS NAVIGATION HUD (Google Maps Green Banner) -->
-    <div id="nav-hud-banner" class="hidden pointer-events-auto bg-[#0F7A4A] text-white rounded-2xl p-3 gm-shadow-lg space-y-2.5">
+    <!-- LIVE GPS NAVIGATION HUD -->
+    <div id="nav-hud-banner" class="hidden pointer-events-auto bg-[#0F172A] text-white border border-[#14B8A6]/60 rounded-2xl p-3 tf-shadow-lg space-y-2.5">
       <div class="flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-3 min-w-0">
-          <div id="nav-hud-arrow" class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center shrink-0 transition-transform duration-200">
-            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+          <div id="nav-hud-arrow" class="w-10 h-10 rounded-xl bg-[#0F766E] flex items-center justify-center shrink-0 transition-transform duration-200">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
           </div>
           <div class="min-w-0">
-            <p class="text-[11px] font-medium text-emerald-100">กำลังนำทางไปยังหมาย</p>
+            <p class="text-[11px] font-medium text-[#5EEAD4]">GPS นำทางไปยังหมายตกปลา</p>
             <p id="nav-hud-target" class="text-sm sm:text-base font-bold truncate">--</p>
           </div>
         </div>
         <button type="button" onclick="stopLiveNavigation()"
-          class="shrink-0 w-9 h-9 rounded-full bg-black/20 hover:bg-black/30 text-white font-bold flex items-center justify-center" title="หยุดนำทาง">✕</button>
+          class="shrink-0 px-3 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">หยุด</button>
       </div>
-      <div class="flex items-center justify-between bg-black/15 rounded-xl px-3 py-2 text-xs">
+      <div class="flex items-center justify-between bg-white/10 rounded-xl px-3 py-2 text-xs">
         <div>
-          <span id="nav-hud-eta" class="text-base font-bold text-[#A8DAB5]">-- นาที</span>
-          <span class="mx-1.5 text-emerald-200">•</span>
+          <span id="nav-hud-eta" class="text-base font-bold text-[#FBBF24]">-- นาที</span>
+          <span class="mx-1.5 text-slate-400">•</span>
           <span id="nav-hud-dist" class="font-semibold text-white">-- กม.</span>
         </div>
-        <span id="nav-hud-speed" class="px-2 py-0.5 rounded-full bg-white/15 font-semibold text-[11px]">0 กม./ชม.</span>
+        <span id="nav-hud-speed" class="px-2.5 py-0.5 rounded-lg bg-[#0F766E] font-semibold text-[11px]">0 กม./ชม.</span>
       </div>
       <div class="flex items-center gap-2">
         <button type="button" onclick="openExternalGoogleMaps(navTarget.lat, navTarget.lng)"
-          class="flex-1 py-2 rounded-full bg-white text-[#0F7A4A] text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
-          <span>🗺️</span> เปิด Google Maps นำทางด้วยเสียง
+          class="flex-1 py-2 rounded-xl bg-[#14B8A6] hover:bg-[#0D9488] text-[#0F172A] text-xs font-bold flex items-center justify-center gap-1.5">
+          <span>🗺️</span> เปิดแอปแผนที่นำทางด้วยเสียง
         </button>
         <button type="button" onclick="copySpotCoords(navTarget.lat, navTarget.lng)"
-          class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">📋 พิกัด</button>
+          class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">📋 พิกัด</button>
       </div>
     </div>
 
-    <!-- Compact Safety Alert Pill -->
-    <div id="safety-alert-banner" class="hidden pointer-events-auto bg-[#D93025] text-white rounded-full px-3.5 py-1.5 gm-shadow flex items-center justify-between gap-2">
+    <!-- Compact Safety Alert Banner -->
+    <div id="safety-alert-banner" class="hidden pointer-events-auto bg-[#BE123C] text-white rounded-2xl px-3.5 py-1.5 tf-shadow flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span class="text-sm shrink-0">⚠️</span>
         <p id="safety-alert-text" class="text-xs font-semibold truncate">แจ้งเตือนความปลอดภัย</p>
       </div>
-      <button type="button" onclick="document.getElementById('safety-alert-banner').classList.add('hidden')" class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full bg-white/20">ปิด</button>
+      <button type="button" onclick="document.getElementById('safety-alert-banner').classList.add('hidden')" class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-lg bg-white/20">ปิด</button>
     </div>
 
-    <!-- Google Maps Pill Search Bar -->
+    <!-- Search Bar -->
     <div id="map-search-wrapper" class="pointer-events-auto relative w-full">
-      <div class="bg-white rounded-full h-12 px-3 gm-shadow flex items-center gap-2">
-        <!-- Brand Pin Icon -->
-        <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 24 24">
-            <path fill="#1A73E8" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-            <circle cx="12" cy="9" r="2.6" fill="#FFFFFF"/>
+      <div class="bg-white/95 backdrop-blur border border-[#CBD5E1] rounded-2xl h-12 px-2.5 tf-shadow flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5 3.19 0 6.08-1.27 8.15-3.32L23 19V5l-2.85 2.82C18.08 5.77 15.19 4.5 12 4.5zm-4.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
           </svg>
         </div>
 
         <input id="map-search-input" type="search" inputmode="search" autocomplete="off"
-          placeholder="ค้นหาหมายตกปลา เขื่อน ทะเล หรือพิกัด..."
+          placeholder="ค้นหาหมาย เขื่อน ทะเล จังหวัด หรือพิกัด GPS..."
           onfocus="openSearchDropdown()" oninput="handleSearchInput(this.value)" onkeydown="handleSearchKeydown(event)"
-          class="flex-1 min-w-0 h-full bg-transparent text-sm font-medium text-[#202124] placeholder:text-[#5F6368] focus:outline-none truncate select-text" />
+          class="flex-1 min-w-0 h-full bg-transparent text-sm font-medium text-[#0F172A] placeholder:text-[#64748B] focus:outline-none truncate select-text" />
 
-        <!-- Subtle Loading Indicator -->
-        <div id="top-loading" class="hidden items-center justify-center shrink-0 text-[#1A73E8]">
+        <div id="top-loading" class="hidden items-center justify-center shrink-0 text-[#0F766E]">
           <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
             <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3.5a4.5 4.5 0 00-4.5 4.5H4z"></path>
@@ -152,345 +148,337 @@
         </div>
 
         <button type="button" id="btn-clear-search" onclick="clearSearchInput()" title="ล้างคำค้นหา"
-          class="hidden shrink-0 w-8 h-8 rounded-full hover:bg-[#F1F3F4] text-[#5F6368] font-bold text-sm flex items-center justify-center">✕</button>
+          class="hidden shrink-0 w-8 h-8 rounded-xl hover:bg-[#F1F5F9] text-[#64748B] font-bold text-sm flex items-center justify-center">✕</button>
 
         <button type="button" onclick="triggerManualSearch()" title="ค้นหา"
-          class="shrink-0 w-9 h-9 rounded-full hover:bg-[#F1F3F4] text-[#3C4043] flex items-center justify-center">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5" stroke-linecap="round"></path>
-          </svg>
+          class="shrink-0 h-8 px-3 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold flex items-center justify-center">
+          ค้นหา
         </button>
 
-        <!-- Profile / Offline Status Button (Google Maps right avatar slot) -->
         <button type="button" id="btn-offline-mode" onclick="toggleOfflineMode()" title="สลับโหมดออนไลน์/ออฟไลน์"
-          class="shrink-0 w-8 h-8 rounded-full bg-[#1A73E8] text-white text-[11px] font-bold flex items-center justify-center shadow-sm transition">
-          <span id="offline-icon-txt">🐟</span>
+          class="shrink-0 w-8 h-8 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold flex items-center justify-center transition">
+          <span id="offline-icon-txt">📡</span>
         </button>
       </div>
 
-      <!-- Search Results Dropdown (Clean Google Maps Card) -->
       <div id="search-dropdown"
-        class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-50 bg-white rounded-3xl gm-shadow-lg border border-[#E8EAED] max-h-[56dvh] overflow-y-auto sheet-scroll p-3 space-y-3"></div>
+        class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-50 bg-white rounded-2xl tf-shadow-lg border border-[#CBD5E1] max-h-[56dvh] overflow-y-auto sheet-scroll p-3 space-y-3"></div>
     </div>
 
-    <!-- Horizontal Filter & Shortcut Chips (Google Maps Category Pills) -->
-    <div class="pointer-events-auto flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 px-0.5">
+    <!-- Quick Fishing Filter Chips -->
+    <div class="pointer-events-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-0.5">
       <button type="button" onclick="jumpToSpot(13.216, 100.960, 'อ่างเก็บน้ำบางพระ จ.ชลบุรี')"
-        class="h-8 shrink-0 px-3.5 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] text-xs font-medium gm-shadow flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-[#188038]"></span><span>อ่างบางพระ</span>
+        class="h-8 shrink-0 px-3 rounded-xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] text-xs font-medium tf-shadow flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span><span>อ่างบางพระ</span>
       </button>
       <button type="button" onclick="jumpToSpot(13.153, 100.812, 'เกาะสีชัง จ.ชลบุรี')"
-        class="h-8 shrink-0 px-3.5 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] text-xs font-medium gm-shadow flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-[#1A73E8]"></span><span>เกาะสีชัง</span>
+        class="h-8 shrink-0 px-3 rounded-xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] text-xs font-medium tf-shadow flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-[#0284C7]"></span><span>เกาะสีชัง</span>
       </button>
       <button type="button" id="btn-center-pin" onclick="toggleCenterPinMode()"
-        class="h-8 shrink-0 px-3.5 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] text-xs font-medium gm-shadow flex items-center gap-1.5">
+        class="h-8 shrink-0 px-3 rounded-xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] text-xs font-medium tf-shadow flex items-center gap-1.5">
         <span>🎯</span><span id="center-pin-label">ล็อกหมุด</span>
       </button>
       <button type="button" id="btn-wind-rain" onclick="toggleWindRainOverlay()"
-        class="h-8 shrink-0 px-3.5 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] text-xs font-medium gm-shadow flex items-center gap-1.5">
+        class="h-8 shrink-0 px-3 rounded-xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] text-xs font-medium tf-shadow flex items-center gap-1.5">
         <span>💨</span><span>ลม & ฝน</span>
       </button>
       <button type="button" onclick="openModal('modal-ai-fish')"
-        class="h-8 shrink-0 px-3.5 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] text-xs font-medium gm-shadow flex items-center gap-1.5">
-        <span>📸</span><span>AI สแกนปลา</span>
+        class="h-8 shrink-0 px-3 rounded-xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] text-xs font-medium tf-shadow flex items-center gap-1.5">
+        <span>📸</span><span>สแกนปลา</span>
       </button>
       <button type="button" onclick="openModal('modal-alerts')"
-        class="relative h-8 shrink-0 px-3.5 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] text-xs font-medium gm-shadow flex items-center gap-1.5">
+        class="relative h-8 shrink-0 px-3 rounded-xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] text-xs font-medium tf-shadow flex items-center gap-1.5">
         <span>🔔</span><span>แจ้งเตือน</span>
-        <span id="alert-dot" class="hidden w-2 h-2 rounded-full bg-[#D93025]"></span>
+        <span id="alert-dot" class="hidden w-2 h-2 rounded-full bg-[#E11D48]"></span>
       </button>
     </div>
   </header>
 
-  <!-- 3. TOP-RIGHT GOOGLE MAPS CIRCULAR FABs (LAYERS & COMPASS) -->
-  <div class="fixed right-3 top-[118px] z-20 flex flex-col gap-2.5">
-    <!-- Iconic Google Maps Layers FAB -->
-    <button type="button" onclick="openModal('modal-layers')" title="ประเภทและชั้นแผนที่"
-      class="w-11 h-11 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] gm-shadow flex items-center justify-center transition active:scale-95">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/>
+  <!-- 3. TOP-RIGHT MAP TOOL BUTTONS -->
+  <div class="fixed right-3 top-[120px] z-20 flex flex-col gap-2">
+    <button type="button" onclick="openModal('modal-layers')" title="เปลี่ยนชั้นแผนที่"
+      class="w-11 h-11 rounded-2xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] tf-shadow flex items-center justify-center transition active:scale-95">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 12 12 17 22 12"></polyline>
+        <polyline points="2 17 12 22 22 17"></polyline>
       </svg>
     </button>
 
-    <!-- Compass FAB -->
-    <button type="button" onclick="openCompassModal()" title="เข็มทิศนำทาง"
-      class="w-11 h-11 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] gm-shadow flex items-center justify-center transition active:scale-95">
+    <button type="button" onclick="openCompassModal()" title="เข็มทิศตกปลา"
+      class="w-11 h-11 rounded-2xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] tf-shadow flex items-center justify-center transition active:scale-95">
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="9"></circle>
-        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="#EA4335" stroke="none"></polygon>
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="#0F766E" stroke="none"></polygon>
+      </svg>
+    </button>
+
+    <button type="button" onclick="openModal('modal-about')" title="เกี่ยวกับแอป & นโยบายความเป็นส่วนตัว"
+      class="w-11 h-11 rounded-2xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] tf-shadow flex items-center justify-center transition active:scale-95">
+      <svg class="w-5 h-5 text-[#475569]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <circle cx="12" cy="12" r="9"></circle>
+        <line x1="12" y1="16" x2="12" y2="12" stroke-linecap="round"></line>
+        <circle cx="12" cy="8.5" r="0.8" fill="currentColor" stroke="none"></circle>
       </svg>
     </button>
   </div>
 
-  <!-- 4. GOOGLE MAPS DRAGGABLE PLACE SHEET (WITH RIDING GPS & DIRECTIONS FABs) -->
+  <!-- 4. DRAGGABLE FISHING FORECAST SHEET -->
   <section id="bottom-sheet"
-    class="fixed bottom-0 left-0 right-0 z-30 bg-white rounded-t-[24px] shadow-[0_-4px_24px_rgba(0,0,0,0.16)] flex flex-col max-w-3xl mx-auto"
+    class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-[#CBD5E1] rounded-t-[26px] shadow-[0_-6px_28px_rgba(15,23,42,0.16)] flex flex-col max-w-3xl mx-auto"
     style="height: 43dvh;">
 
-    <!-- Riding Bottom-Right Google Maps FABs (Auto-move with Bottom Sheet!) -->
-    <div id="sheet-fabs" class="absolute -top-[132px] right-3 z-20 flex flex-col items-end gap-3 transition-opacity duration-200">
-      <!-- White Circular My Location (GPS) FAB -->
+    <!-- Riding Bottom-Right Action Buttons -->
+    <div id="sheet-fabs" class="absolute -top-[116px] right-3 z-20 flex flex-col items-end gap-2.5 transition-opacity duration-200">
       <button type="button" onclick="locateUser(true)" title="ตำแหน่งปัจจุบัน (GPS)"
-        class="w-12 h-12 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] gm-shadow flex items-center justify-center transition active:scale-95">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
+        class="w-11 h-11 rounded-2xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] tf-shadow flex items-center justify-center transition active:scale-95">
+        <svg class="w-5 h-5 text-[#0F766E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <circle cx="12" cy="12" r="7.5"></circle>
+          <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" stroke-linecap="round"></path>
         </svg>
       </button>
-      <!-- Iconic Google Blue Directions FAB -->
-      <button type="button" onclick="startLiveNavigation(currentLat, currentLng, currentLocationName)" title="นำทาง GPS ไปยังหมายนี้"
-        class="w-14 h-14 rounded-2xl bg-[#1A73E8] hover:bg-[#1557B0] text-white shadow-[0_4px_14px_rgba(26,115,232,0.45)] flex items-center justify-center transition active:scale-95">
-        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21.71 11.29l-9-9a.996.996 0 0 0-1.41 0l-9 9a.996.996 0 0 0 0 1.41l9 9c.39.39 1.02.39 1.41 0l9-9a.996.996 0 0 0 0-1.41zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/>
-        </svg>
+      <button type="button" onclick="startLiveNavigation(currentLat, currentLng, currentLocationName)" title="นำทางไปหมายนี้"
+        class="h-11 px-4 rounded-2xl bg-[#0F766E] hover:bg-[#115E59] text-white shadow-[0_6px_16px_rgba(15,118,110,0.4)] flex items-center gap-1.5 text-xs font-bold transition active:scale-95">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+        <span>นำทาง</span>
       </button>
     </div>
 
-    <!-- Place Card Drag Handle & Summary Header -->
-    <div id="sheet-handle" class="shrink-0 bg-white rounded-t-[24px] px-4 pt-2.5 pb-0 cursor-grab active:cursor-grabbing select-none border-b border-[#E8EAED]">
-      <div class="w-9 h-1 bg-[#DADCE0] rounded-full mx-auto mb-2.5"></div>
+    <!-- Sheet Drag Handle & Spot Summary -->
+    <div id="sheet-handle" class="shrink-0 bg-white rounded-t-[26px] px-4 pt-2.5 pb-2 cursor-grab active:cursor-grabbing select-none border-b border-[#E2E8F0]">
+      <div class="w-10 h-1 bg-[#CBD5E1] rounded-full mx-auto mb-2.5"></div>
 
-      <!-- Place Title + Badges + Snap Toggle -->
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
-            <h2 id="sheet-location-name" class="text-base sm:text-lg font-bold text-[#202124] truncate">กำลังค้นหาตำแหน่ง...</h2>
-            <span id="offline-badge" class="hidden shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FEF7E0] text-[#B06000]">ออฟไลน์</span>
-            <span id="fallback-badge" class="hidden shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F1F3F4] text-[#5F6368]">จำลอง</span>
+            <h2 id="sheet-location-name" class="text-base sm:text-lg font-bold text-[#0F172A] truncate">กำลังค้นหาตำแหน่ง...</h2>
+            <span id="offline-badge" class="hidden shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-[#FEF3C7] text-[#B45309]">ออฟไลน์</span>
+            <span id="fallback-badge" class="hidden shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-[#F1F5F9] text-[#64748B]">จำลอง</span>
           </div>
-          <!-- Google Maps Rating-Style Summary Row -->
           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap text-xs">
-            <span id="peek-score-pill" class="px-2 py-0.5 rounded-md bg-[#188038] text-white font-bold text-xs leading-tight">--</span>
-            <span id="water-mode-badge" class="font-semibold text-[#188038]">น้ำจืด</span>
-            <span class="text-[#5F6368]">•</span>
-            <span id="peek-subline" class="text-[#5F6368] font-medium truncate">--°C • Major: --:--</span>
+            <span id="peek-score-pill" class="px-2 py-0.5 rounded-lg bg-[#0F766E] text-white font-bold text-xs leading-tight">--</span>
+            <span id="water-mode-badge" class="font-semibold text-[#0F766E]">น้ำจืด</span>
+            <span class="text-[#94A3B8]">•</span>
+            <span id="peek-subline" class="text-[#475569] font-medium truncate">--°C • Major: --:--</span>
           </div>
-          <p id="top-coords" class="text-[11px] text-[#70757A] truncate mt-0.5">กำลังจับสัญญาณ GPS...</p>
+          <p id="top-coords" class="text-[11px] text-[#64748B] truncate mt-0.5">กำลังจับสัญญาณ GPS...</p>
         </div>
 
-        <!-- Compact Expand/Collapse Toggle -->
-        <div class="flex items-center gap-1 shrink-0 pt-0.5">
-          <button type="button" onclick="cycleSheetState()" id="btn-sheet-toggle" title="ย่อ/ขยายแผ่นข้อมูล"
-            class="w-9 h-9 rounded-full bg-[#F1F3F4] hover:bg-[#E8EAED] text-[#3C4043] flex items-center justify-center text-sm font-bold">
-            ⇕
-          </button>
-        </div>
+        <button type="button" onclick="cycleSheetState()" id="btn-sheet-toggle" title="ย่อ/ขยายแผ่นข้อมูล"
+          class="w-9 h-9 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] flex items-center justify-center text-sm font-bold shrink-0">
+          ⇕
+        </button>
       </div>
 
-      <!-- Google Maps Horizontal Action Pills -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-3">
+      <!-- Quick Action Strip -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2.5">
         <button type="button" onclick="startLiveNavigation(currentLat, currentLng, currentLocationName)"
-          class="h-9 shrink-0 px-4 rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.71 11.29l-9-9a.996.996 0 0 0-1.41 0l-9 9a.996.996 0 0 0 0 1.41l9 9c.39.39 1.02.39 1.41 0l9-9a.996.996 0 0 0 0-1.41zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>
-          <span>เส้นทาง</span>
+          class="h-8 shrink-0 px-3.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold flex items-center gap-1.5">
+          <span>🧭</span><span>GPS ไปหมาย</span>
         </button>
         <button type="button" onclick="openSaveSpotModal()"
-          class="h-9 shrink-0 px-4 rounded-full bg-[#E8F0FE] hover:bg-[#D2E3FC] text-[#1A73E8] text-xs font-semibold flex items-center gap-1.5">
+          class="h-8 shrink-0 px-3.5 rounded-xl bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] text-xs font-semibold flex items-center gap-1">
           <span>🔖</span><span>บันทึกหมาย</span>
         </button>
         <button type="button" onclick="toggleWaterModeManual()"
-          class="h-9 shrink-0 px-3.5 rounded-full bg-[#F1F3F4] hover:bg-[#E8EAED] text-[#3C4043] text-xs font-semibold flex items-center gap-1">
+          class="h-8 shrink-0 px-3 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-xs font-semibold flex items-center gap-1">
           <span>🌊</span><span>สลับน้ำจืด/เค็ม</span>
         </button>
         <button type="button" onclick="openModal('modal-offline')"
-          class="h-9 shrink-0 px-3.5 rounded-full bg-[#F1F3F4] hover:bg-[#E8EAED] text-[#3C4043] text-xs font-semibold flex items-center gap-1">
+          class="h-8 shrink-0 px-3 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-xs font-semibold flex items-center gap-1">
           <span>💾</span><span>ออฟไลน์</span>
         </button>
         <button type="button" onclick="openExternalGoogleMaps(currentLat, currentLng)"
-          class="h-9 shrink-0 px-3.5 rounded-full bg-[#F1F3F4] hover:bg-[#E8EAED] text-[#3C4043] text-xs font-semibold flex items-center gap-1">
-          <span>🗺️</span><span>Google Maps</span>
+          class="h-8 shrink-0 px-3 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-xs font-semibold flex items-center gap-1">
+          <span>🗺️</span><span>เปิดนำทางภายนอก</span>
         </button>
       </div>
 
-      <!-- Google Maps Underline Tabs -->
-      <div class="grid grid-cols-4 text-center -mx-4 px-2">
+      <!-- Segmented Navigation Tabs -->
+      <div class="grid grid-cols-4 gap-1 bg-[#F1F5F9] p-1 rounded-xl">
         <button type="button" onclick="switchMainTab('overview')" id="tab-btn-overview"
-          class="pb-2.5 pt-1 text-xs font-semibold text-[#1A73E8] border-b-[3px] border-[#1A73E8] truncate">ภาพรวม</button>
+          class="py-1.5 px-1 rounded-lg bg-white text-[#0F766E] shadow-sm text-[11px] font-bold truncate">ภาพรวม</button>
         <button type="button" onclick="switchMainTab('calendar')" id="tab-btn-calendar"
-          class="pb-2.5 pt-1 text-xs font-medium text-[#5F6368] border-b-[3px] border-transparent truncate">7 วัน & ปฏิทิน</button>
+          class="py-1.5 px-1 rounded-lg text-[#64748B] text-[11px] font-medium truncate">7 วัน & ปฏิทิน</button>
         <button type="button" onclick="switchMainTab('spots')" id="tab-btn-spots"
-          class="pb-2.5 pt-1 text-xs font-medium text-[#5F6368] border-b-[3px] border-transparent truncate">หมาย & ชุมชน</button>
+          class="py-1.5 px-1 rounded-lg text-[#64748B] text-[11px] font-medium truncate">หมาย & ชุมชน</button>
         <button type="button" onclick="switchMainTab('catchlog')" id="tab-btn-catchlog"
-          class="pb-2.5 pt-1 text-xs font-medium text-[#5F6368] border-b-[3px] border-transparent truncate">สมุดปลา</button>
+          class="py-1.5 px-1 rounded-lg text-[#64748B] text-[11px] font-medium truncate">สมุดปลา</button>
       </div>
     </div>
 
-    <!-- Scrollable Place Details Body -->
-    <div id="sheet-body" class="flex-1 overflow-y-auto sheet-scroll bg-[#F8F9FA] p-4 space-y-3.5">
+    <!-- Scrollable Body -->
+    <div id="sheet-body" class="flex-1 overflow-y-auto sheet-scroll bg-[#F8FAFC] p-4 space-y-3.5">
 
       <!-- TAB 1: OVERVIEW -->
       <div id="tab-overview" class="space-y-3.5">
-        <!-- Score Card -->
-        <div class="bg-white rounded-2xl p-4 border border-[#E8EAED] shadow-sm space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-sm space-y-3">
           <div class="flex items-center gap-3.5">
-            <div id="hero-score-box" class="w-16 h-16 rounded-2xl bg-[#188038] text-white flex flex-col items-center justify-center shrink-0 shadow-sm">
+            <div id="hero-score-box" class="w-16 h-16 rounded-2xl bg-[#0F766E] text-white flex flex-col items-center justify-center shrink-0">
               <span id="hero-score-num" class="text-3xl font-bold leading-none">--</span>
               <span class="text-[10px] opacity-90">/ 100</span>
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="hero-score-label" class="inline-block px-2.5 py-0.5 rounded-full bg-[#E6F4EA] text-[#137333] text-xs font-bold">กำลังประเมิน...</span>
-                <span id="golden-hour-pill" class="hidden inline-block px-2 py-0.5 rounded-full bg-[#FEF7E0] text-[#B06000] text-[11px] font-semibold">✨ ช่วงแสงทอง</span>
+                <span id="hero-score-label" class="inline-block px-2.5 py-0.5 rounded-lg bg-[#CCFBF1] text-[#0F766E] text-xs font-bold">กำลังประเมิน...</span>
+                <span id="golden-hour-pill" class="hidden inline-block px-2 py-0.5 rounded-lg bg-[#FEF3C7] text-[#B45309] text-[11px] font-semibold">✨ ช่วงแสงทอง</span>
               </div>
-              <p id="hero-score-reason" class="text-xs text-[#3C4043] mt-1 leading-relaxed">กำลังวิเคราะห์ความกดอากาศ ข้างขึ้นข้างแรม และลม...</p>
+              <p id="hero-score-reason" class="text-xs text-[#334155] mt-1 leading-relaxed">กำลังวิเคราะห์ความกดอากาศ ข้างขึ้นข้างแรม และลม...</p>
             </div>
           </div>
-          <div id="score-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-[#F1F3F4]"></div>
+          <div id="score-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-[#F1F5F9]"></div>
         </div>
 
-        <!-- Weather Metrics -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div class="bg-white rounded-2xl p-3 border border-[#E8EAED]">
-            <p class="text-[11px] text-[#5F6368]">อุณหภูมิอากาศ</p>
-            <p id="m-temp" class="text-xl font-bold text-[#202124] mt-0.5">--°C</p>
-            <p id="m-weather-desc" class="text-[11px] font-medium text-[#1A73E8] truncate">--</p>
+          <div class="bg-white rounded-2xl p-3 border border-[#E2E8F0]">
+            <p class="text-[11px] text-[#64748B]">อุณหภูมิอากาศ</p>
+            <p id="m-temp" class="text-xl font-bold text-[#0F172A] mt-0.5">--°C</p>
+            <p id="m-weather-desc" class="text-[11px] font-medium text-[#0284C7] truncate">--</p>
           </div>
-          <div class="bg-white rounded-2xl p-3 border border-[#E8EAED]">
-            <p class="text-[11px] text-[#5F6368]">ความกดอากาศ</p>
-            <p id="m-pressure" class="text-xl font-bold text-[#202124] mt-0.5">--</p>
-            <p id="m-pressure-trend" class="text-[11px] font-semibold text-[#188038] truncate">--</p>
+          <div class="bg-white rounded-2xl p-3 border border-[#E2E8F0]">
+            <p class="text-[11px] text-[#64748B]">ความกดอากาศ</p>
+            <p id="m-pressure" class="text-xl font-bold text-[#0F172A] mt-0.5">--</p>
+            <p id="m-pressure-trend" class="text-[11px] font-semibold text-[#0F766E] truncate">--</p>
           </div>
-          <div class="bg-white rounded-2xl p-3 border border-[#E8EAED]">
-            <p class="text-[11px] text-[#5F6368]">ลม & ลมกระโชก</p>
-            <p id="m-wind" class="text-xl font-bold text-[#202124] mt-0.5">-- <span class="text-[11px] font-normal">กม./ชม.</span></p>
-            <p id="m-wind-dir" class="text-[11px] text-[#5F6368] truncate">--</p>
+          <div class="bg-white rounded-2xl p-3 border border-[#E2E8F0]">
+            <p class="text-[11px] text-[#64748B]">ลม & ลมกระโชก</p>
+            <p id="m-wind" class="text-xl font-bold text-[#0F172A] mt-0.5">-- <span class="text-[11px] font-normal">กม./ชม.</span></p>
+            <p id="m-wind-dir" class="text-[11px] text-[#64748B] truncate">--</p>
           </div>
-          <div class="bg-white rounded-2xl p-3 border border-[#E8EAED]">
-            <p class="text-[11px] text-[#5F6368]">โอกาสฝน / ฝน 24 ชม.</p>
-            <p id="m-rain" class="text-xl font-bold text-[#1A73E8] mt-0.5">--%</p>
-            <p id="m-cloud-uv" class="text-[11px] text-[#5F6368] truncate">ฝน24ชม. --</p>
+          <div class="bg-white rounded-2xl p-3 border border-[#E2E8F0]">
+            <p class="text-[11px] text-[#64748B]">โอกาสฝน / ฝน 24 ชม.</p>
+            <p id="m-rain" class="text-xl font-bold text-[#0284C7] mt-0.5">--%</p>
+            <p id="m-cloud-uv" class="text-[11px] text-[#64748B] truncate">ฝน24ชม. --</p>
           </div>
         </div>
 
-        <!-- Smart Lure Advisor -->
-        <div class="bg-white rounded-2xl p-4 border border-[#E8EAED] space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-1.5">
-            <h3 class="text-sm font-bold text-[#202124]">🎣 แนะนำเหยื่อและสีเหยื่อ</h3>
+            <h3 class="text-sm font-bold text-[#0F172A]">🎣 แนะนำเหยื่อและสีเหยื่อ</h3>
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="lure-water-clarity" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F0FE] text-[#1967D2]">--</span>
-              <span id="lure-condition-tag" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FEF7E0] text-[#B06000]">--</span>
+              <span id="lure-water-clarity" class="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-[#E0F2FE] text-[#0369A1]">--</span>
+              <span id="lure-condition-tag" class="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-[#FEF3C7] text-[#B45309]">--</span>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div class="bg-[#F8F9FA] rounded-xl p-2.5">
-              <p class="text-[10px] text-[#5F6368]">ประเภทเหยื่อ</p>
-              <p id="lure-type" class="text-xs font-semibold text-[#202124] mt-0.5">--</p>
+            <div class="bg-[#F8FAFC] rounded-xl p-2.5 border border-[#F1F5F9]">
+              <p class="text-[10px] text-[#64748B]">ประเภทเหยื่อ</p>
+              <p id="lure-type" class="text-xs font-semibold text-[#0F172A] mt-0.5">--</p>
             </div>
-            <div class="bg-[#F8F9FA] rounded-xl p-2.5">
-              <p class="text-[10px] text-[#5F6368]">โทนสีเหยื่อ</p>
+            <div class="bg-[#F8FAFC] rounded-xl p-2.5 border border-[#F1F5F9]">
+              <p class="text-[10px] text-[#64748B]">โทนสีเหยื่อ</p>
               <div id="lure-colors" class="flex items-center gap-1.5 mt-1 flex-wrap"></div>
             </div>
-            <div class="bg-[#F8F9FA] rounded-xl p-2.5">
-              <p class="text-[10px] text-[#5F6368]">จังหวะกรอสาย</p>
-              <p id="lure-retrieve" class="text-xs font-semibold text-[#1A73E8] mt-0.5">--</p>
+            <div class="bg-[#F8FAFC] rounded-xl p-2.5 border border-[#F1F5F9]">
+              <p class="text-[10px] text-[#64748B]">จังหวะกรอสาย</p>
+              <p id="lure-retrieve" class="text-xs font-semibold text-[#0F766E] mt-0.5">--</p>
             </div>
           </div>
         </div>
 
-        <!-- Astronomy & Solunar -->
-        <div class="bg-white rounded-2xl p-4 border border-[#E8EAED] space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="text-sm font-bold text-[#202124]">🌙 ข้างขึ้นข้างแรม & Solunar</h3>
-            <span id="astro-tide-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E8F0FE] text-[#1967D2]">--</span>
+            <h3 class="text-sm font-bold text-[#0F172A]">🌙 ข้างขึ้นข้างแรม & Solunar</h3>
+            <span id="astro-tide-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#CCFBF1] text-[#0F766E]">--</span>
           </div>
-          <div class="flex items-center gap-3 bg-[#F8F9FA] rounded-xl p-3">
+          <div class="flex items-center gap-3 bg-[#F8FAFC] rounded-xl p-3 border border-[#F1F5F9]">
             <div id="moon-svg-box" class="w-12 h-12 shrink-0"></div>
             <div class="min-w-0 flex-1">
-              <p id="astro-lunar-text" class="text-sm font-bold text-[#202124]">--</p>
-              <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-[#5F6368] mt-0.5">
+              <p id="astro-lunar-text" class="text-sm font-bold text-[#0F172A]">--</p>
+              <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-[#64748B] mt-0.5">
                 <span>☀️ <span id="sun-rise">--:--</span> – <span id="sun-set">--:--</span></span>
                 <span>🌙 <span id="moon-rise">--:--</span> – <span id="moon-set">--:--</span></span>
               </div>
-              <p id="golden-hours-text" class="text-[11px] font-semibold text-[#B06000] mt-0.5">✨ แสงทอง: --</p>
+              <p id="golden-hours-text" class="text-[11px] font-semibold text-[#B45309] mt-0.5">✨ แสงทอง: --</p>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div class="bg-[#E6F4EA] rounded-xl p-2.5">
-              <p class="text-[11px] font-semibold text-[#137333] mb-0.5">ปลากินจัด (Major)</p>
-              <div id="solunar-major" class="text-xs font-bold text-[#202124]">--</div>
+            <div class="bg-[#F0FDFA] border border-[#99F6E4] rounded-xl p-2.5">
+              <p class="text-[11px] font-semibold text-[#0F766E] mb-0.5">ปลากินจัด (Major)</p>
+              <div id="solunar-major" class="text-xs font-bold text-[#0F172A]">--</div>
             </div>
-            <div class="bg-[#E8F0FE] rounded-xl p-2.5">
-              <p class="text-[11px] font-semibold text-[#1967D2] mb-0.5">ปลากินรอง (Minor)</p>
-              <div id="solunar-minor" class="text-xs font-bold text-[#202124]">--</div>
+            <div class="bg-[#F0F9FF] border border-[#BAE6FD] rounded-xl p-2.5">
+              <p class="text-[11px] font-semibold text-[#0369A1] mb-0.5">ปลากินรอง (Minor)</p>
+              <div id="solunar-minor" class="text-xs font-bold text-[#0F172A]">--</div>
             </div>
           </div>
         </div>
 
-        <!-- 24H Chart -->
-        <div class="bg-white rounded-2xl p-4 border border-[#E8EAED] space-y-2">
+        <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] space-y-2">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="text-sm font-bold text-[#202124]">📊 พยากรณ์รายชั่วโมง (24 ชม.)</h3>
+            <h3 class="text-sm font-bold text-[#0F172A]">📊 พยากรณ์รายชั่วโมง (24 ชม.)</h3>
             <div class="flex items-center gap-2.5 text-[10px] font-semibold">
-              <span class="text-[#188038]">■ คะแนน</span>
-              <span class="text-[#F29900]">— อุณหภูมิ</span>
-              <span class="text-[#1A73E8]">-- ความกดอากาศ</span>
+              <span class="text-[#0F766E]">■ คะแนน</span>
+              <span class="text-[#D97706]">— อุณหภูมิ</span>
+              <span class="text-[#0284C7]">-- ความกดอากาศ</span>
             </div>
           </div>
           <div class="h-52 w-full"><canvas id="chart24h"></canvas></div>
         </div>
 
-        <!-- Real Tide Section (Saltwater) -->
-        <div id="tide-section" class="hidden bg-white rounded-2xl p-4 border border-[#D2E3FC] space-y-3">
+        <div id="tide-section" class="hidden bg-white rounded-2xl p-4 border border-[#BAE6FD] space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="text-sm font-bold text-[#1967D2]">🌊 ระดับน้ำทะเล & สภาพคลื่น</h3>
-            <span id="tide-source-badge" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E8F0FE] text-[#1967D2]">ระดับน้ำทะเลจริง</span>
+            <h3 class="text-sm font-bold text-[#0369A1]">🌊 ระดับน้ำทะเล & สภาพคลื่น</h3>
+            <span id="tide-source-badge" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#E0F2FE] text-[#0369A1]">ระดับน้ำทะเลจริง</span>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-[#F8F9FA] p-2 rounded-xl">
-              <p class="text-[10px] text-[#5F6368]">คลื่น</p>
-              <p id="marine-wave" class="text-base font-bold text-[#202124]">-- ม.</p>
+            <div class="bg-[#F8FAFC] p-2 rounded-xl">
+              <p class="text-[10px] text-[#64748B]">คลื่น</p>
+              <p id="marine-wave" class="text-base font-bold text-[#0F172A]">-- ม.</p>
             </div>
-            <div class="bg-[#F8F9FA] p-2 rounded-xl">
-              <p class="text-[10px] text-[#5F6368]">อุณหภูมิน้ำ</p>
-              <p id="marine-sst" class="text-base font-bold text-[#202124]">--°C</p>
+            <div class="bg-[#F8FAFC] p-2 rounded-xl">
+              <p class="text-[10px] text-[#64748B]">อุณหภูมิน้ำ</p>
+              <p id="marine-sst" class="text-base font-bold text-[#0F172A]">--°C</p>
             </div>
-            <div class="bg-[#F8F9FA] p-2 rounded-xl">
-              <p class="text-[10px] text-[#5F6368]">กระแสน้ำ / สูงสุด</p>
-              <p id="marine-tide-peak" class="text-xs font-bold text-[#1A73E8] mt-0.5">--</p>
+            <div class="bg-[#F8FAFC] p-2 rounded-xl">
+              <p class="text-[10px] text-[#64748B]">กระแสน้ำ / สูงสุด</p>
+              <p id="marine-tide-peak" class="text-xs font-bold text-[#0284C7] mt-0.5">--</p>
             </div>
           </div>
           <div class="h-44 w-full"><canvas id="chartTide"></canvas></div>
-          <p class="text-[10px] text-[#70757A] text-right">* แถบสีเขียวคือช่วงหัวน้ำขึ้น-ลง (ชายฝั่งตื้นอาจคลาดเคลื่อน ±30–60 นาที)</p>
+          <p class="text-[10px] text-[#64748B] text-right">* แถบสีเขียวคือช่วงหัวน้ำขึ้น-ลง (ชายฝั่งตื้นอาจคลาดเคลื่อน ±30–60 นาที)</p>
         </div>
       </div>
 
       <!-- TAB 2: 7 DAYS & CALENDAR -->
       <div id="tab-calendar" class="hidden space-y-3.5">
-        <div class="bg-white rounded-2xl p-4 border border-[#E8EAED] space-y-2.5">
-          <h3 class="text-sm font-bold text-[#202124]">📅 พยากรณ์ล่วงหน้า 7 วัน</h3>
+        <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] space-y-2.5">
+          <h3 class="text-sm font-bold text-[#0F172A]">📅 พยากรณ์ล่วงหน้า 7 วัน</h3>
           <div id="forecast-7day-list" class="space-y-2"></div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-[#E8EAED] space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] space-y-3">
           <div class="flex items-center justify-between">
-            <button type="button" onclick="changeCalendarMonth(-1)" class="w-9 h-9 rounded-full bg-[#F1F3F4] hover:bg-[#E8EAED] text-[#3C4043] font-bold">‹</button>
-            <h3 id="calendar-month-title" class="text-sm font-bold text-[#202124]">เดือน --</h3>
-            <button type="button" onclick="changeCalendarMonth(1)" class="w-9 h-9 rounded-full bg-[#F1F3F4] hover:bg-[#E8EAED] text-[#3C4043] font-bold">›</button>
+            <button type="button" onclick="changeCalendarMonth(-1)" class="w-9 h-9 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] font-bold">‹</button>
+            <h3 id="calendar-month-title" class="text-sm font-bold text-[#0F172A]">เดือน --</h3>
+            <button type="button" onclick="changeCalendarMonth(1)" class="w-9 h-9 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] font-bold">›</button>
           </div>
-          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#5F6368]">
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#64748B]">
             <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
           </div>
           <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
-          <div class="flex items-center justify-center gap-4 text-[11px] text-[#5F6368] pt-1">
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#188038]"></span>น้ำเป็นจัด</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#1A73E8]"></span>น้ำเปลี่ยน</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#F29900]"></span>น้ำตาย</span>
+          <div class="flex items-center justify-center gap-4 text-[11px] text-[#64748B] pt-1">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#0F766E]"></span>น้ำเป็นจัด</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#0284C7]"></span>น้ำเปลี่ยน</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#D97706]"></span>น้ำตาย</span>
           </div>
         </div>
       </div>
 
       <!-- TAB 3: SAVED SPOTS & COMMUNITY -->
       <div id="tab-spots" class="hidden space-y-3.5">
-        <div class="bg-white rounded-2xl p-4 border border-[#E8EAED] space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-[#202124]">🔖 หมายที่บันทึกไว้ (<span id="saved-spots-count">0</span>)</h3>
-            <button type="button" onclick="openSaveSpotModal()" class="px-3.5 py-1.5 rounded-full bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold">+ บันทึกจุดนี้</button>
+            <h3 class="text-sm font-bold text-[#0F172A]">🔖 หมายที่บันทึกไว้ (<span id="saved-spots-count">0</span>)</h3>
+            <button type="button" onclick="openSaveSpotModal()" class="px-3.5 py-1.5 rounded-xl bg-[#CCFBF1] text-[#0F766E] text-xs font-semibold">+ บันทึกจุดนี้</button>
           </div>
           <div id="saved-spots-list" class="space-y-2"></div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-[#E8EAED] space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#202124]">📢 รายงานสภาพน้ำหน้างาน</h3>
-            <button type="button" onclick="openModal('modal-report')" class="px-3.5 py-1.5 rounded-full bg-[#FEF7E0] text-[#B06000] text-xs font-semibold">+ ส่งรายงาน</button>
+            <h3 class="text-sm font-bold text-[#0F172A]">📢 รายงานสภาพน้ำหน้างาน</h3>
+            <button type="button" onclick="openModal('modal-report')" class="px-3.5 py-1.5 rounded-xl bg-[#FEF3C7] text-[#B45309] text-xs font-semibold">+ ส่งรายงาน</button>
           </div>
           <div id="community-reports-list" class="space-y-2"></div>
         </div>
@@ -498,82 +486,94 @@
 
       <!-- TAB 4: CATCH LOG & ANALYTICS -->
       <div id="tab-catchlog" class="hidden space-y-3.5">
-        <div class="bg-white rounded-2xl p-4 border border-[#E8EAED] space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-[#202124]">🏆 สถิติส่วนตัว</h3>
-            <button type="button" onclick="openCatchModal()" class="px-3.5 py-1.5 rounded-full bg-[#1A73E8] text-white text-xs font-semibold">+ บันทึกปลา</button>
+            <h3 class="text-sm font-bold text-[#0F172A]">🏆 สถิติส่วนตัว</h3>
+            <button type="button" onclick="openCatchModal()" class="px-3.5 py-1.5 rounded-xl bg-[#0F766E] text-white text-xs font-semibold">+ บันทึกปลา</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div class="bg-[#F8F9FA] p-2.5 rounded-xl">
-              <p class="text-[10px] text-[#5F6368]">จำนวนทั้งหมด</p>
-              <p id="stat-total" class="text-lg font-bold text-[#202124]">0 ตัว</p>
+            <div class="bg-[#F8FAFC] p-2.5 rounded-xl">
+              <p class="text-[10px] text-[#64748B]">จำนวนทั้งหมด</p>
+              <p id="stat-total" class="text-lg font-bold text-[#0F172A]">0 ตัว</p>
             </div>
-            <div class="bg-[#F8F9FA] p-2.5 rounded-xl">
-              <p class="text-[10px] text-[#5F6368]">ใหญ่ที่สุด</p>
-              <p id="stat-biggest" class="text-lg font-bold text-[#188038]">-- กก.</p>
+            <div class="bg-[#F8FAFC] p-2.5 rounded-xl">
+              <p class="text-[10px] text-[#64748B]">ใหญ่ที่สุด</p>
+              <p id="stat-biggest" class="text-lg font-bold text-[#0F766E]">-- กก.</p>
             </div>
-            <div class="bg-[#F8F9FA] p-2.5 rounded-xl">
-              <p class="text-[10px] text-[#5F6368]">ความกดอากาศที่ได้ผล</p>
-              <p id="stat-pressure" class="text-xs font-bold text-[#1A73E8] mt-1">-- hPa</p>
+            <div class="bg-[#F8FAFC] p-2.5 rounded-xl">
+              <p class="text-[10px] text-[#64748B]">ความกดอากาศที่ได้ผล</p>
+              <p id="stat-pressure" class="text-xs font-bold text-[#0284C7] mt-1">-- hPa</p>
             </div>
-            <div class="bg-[#F8F9FA] p-2.5 rounded-xl">
-              <p class="text-[10px] text-[#5F6368]">เหยื่อหมานสุด</p>
-              <p id="stat-lure" class="text-xs font-bold text-[#B06000] mt-1 truncate">--</p>
+            <div class="bg-[#F8FAFC] p-2.5 rounded-xl">
+              <p class="text-[10px] text-[#64748B]">เหยื่อหมานสุด</p>
+              <p id="stat-lure" class="text-xs font-bold text-[#B45309] mt-1 truncate">--</p>
             </div>
           </div>
           <div class="h-40 w-full pt-1"><canvas id="chartAnalytics"></canvas></div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-[#E8EAED] space-y-2.5">
-          <h3 class="text-sm font-bold text-[#202124]">🐟 ประวัติการตกปลา</h3>
+        <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] space-y-2.5">
+          <h3 class="text-sm font-bold text-[#0F172A]">🐟 ประวัติการตกปลา</h3>
           <div id="catch-log-list" class="space-y-2"></div>
         </div>
       </div>
 
-      <div class="h-4"></div>
+      <!-- Compact Footer Link (About & Privacy Policy) -->
+      <div class="pt-2 pb-4 text-center">
+        <button type="button" onclick="openModal('modal-about')"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[11px] font-medium text-[#64748B] hover:text-[#0F766E] hover:bg-white border border-transparent hover:border-[#E2E8F0] transition">
+          <span>ℹ️</span>
+          <span>ThaiFish Pro v2.0 • เครดิตแหล่งข้อมูล & นโยบายความเป็นส่วนตัว</span>
+        </button>
+      </div>
     </div>
   </section>
 
-  <!-- 5. GOOGLE MAPS MODALS & SNACKBAR TOAST -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-[#323232] text-white text-xs sm:text-sm font-medium px-5 py-3 rounded-xl shadow-2xl text-center max-w-[90vw]">
+  <!-- 5. MODALS & TOAST -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-[#0F172A] text-white text-xs sm:text-sm font-medium px-5 py-3 rounded-2xl shadow-2xl text-center max-w-[90vw]">
     <span id="toast-msg"></span>
   </div>
 
-  <!-- MODAL 0: Google Maps Layer Picker Sheet -->
-  <div id="modal-layers" onclick="if(event.target===this) closeModal('modal-layers')" class="hidden fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center">
-    <div class="bg-white rounded-t-[24px] sm:rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4">
+  <!-- MODAL 0: Layer Picker -->
+  <div id="modal-layers" onclick="if(event.target===this) closeModal('modal-layers')" class="hidden fixed inset-0 z-50 bg-slate-900/45 flex items-end sm:items-center justify-center">
+    <div class="bg-white rounded-t-[26px] sm:rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#202124]">ประเภทแผนที่</h3>
-        <button type="button" onclick="closeModal('modal-layers')" class="w-8 h-8 rounded-full hover:bg-[#F1F3F4] text-[#5F6368] text-lg flex items-center justify-center">✕</button>
+        <h3 class="text-base font-bold text-[#0F172A]">รูปแบบแผนที่ (Esri)</h3>
+        <button type="button" onclick="closeModal('modal-layers')" class="w-8 h-8 rounded-xl hover:bg-[#F1F5F9] text-[#64748B] text-lg flex items-center justify-center">✕</button>
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <button type="button" id="layer-card-sat" onclick="setMapLayerType(true)"
-          class="p-3 rounded-2xl border-2 border-[#1A73E8] bg-[#E8F0FE] text-center space-y-1 transition">
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" id="layer-card-sat" onclick="setMapLayerType('sat')"
+          class="p-3 rounded-2xl border-2 border-[#0F766E] bg-[#F0FDFA] text-center space-y-1 transition">
           <div class="text-2xl">🛰️</div>
-          <p class="text-xs font-bold text-[#1A73E8]">ดาวเทียม</p>
+          <p class="text-xs font-bold text-[#0F766E]">ดาวเทียม</p>
         </button>
-        <button type="button" id="layer-card-street" onclick="setMapLayerType(false)"
-          class="p-3 rounded-2xl border-2 border-[#E8EAED] bg-[#F8F9FA] text-center space-y-1 transition">
-          <div class="text-2xl">🗺️</div>
-          <p class="text-xs font-semibold text-[#3C4043]">แผนที่ถนน</p>
+        <button type="button" id="layer-card-street" onclick="setMapLayerType('street')"
+          class="p-3 rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-center space-y-1 transition">
+          <div class="text-2xl">🛣️</div>
+          <p class="text-xs font-semibold text-[#334155]">แผนที่ถนน</p>
+        </button>
+        <button type="button" id="layer-card-topo" onclick="setMapLayerType('topo')"
+          class="p-3 rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-center space-y-1 transition">
+          <div class="text-2xl">⛰️</div>
+          <p class="text-xs font-semibold text-[#334155]">ภูมิประเทศ</p>
         </button>
       </div>
-      <div class="border-t border-[#E8EAED] pt-3 space-y-2.5">
-        <h4 class="text-sm font-bold text-[#202124]">รายละเอียดแผนที่</h4>
+      <div class="border-t border-[#E2E8F0] pt-3 space-y-2.5">
+        <h4 class="text-sm font-bold text-[#0F172A]">ชั้นข้อมูลเสริม</h4>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="tile-wind" onclick="toggleWindRainOverlay()"
-            class="p-2.5 rounded-xl border border-[#DADCE0] bg-white text-xs font-semibold text-[#3C4043] flex items-center gap-2">
+            class="p-2.5 rounded-xl border border-[#CBD5E1] bg-white text-xs font-semibold text-[#334155] flex items-center gap-2">
             <span>💨</span><span>ชั้นลม & ฝน</span>
           </button>
           <button type="button" id="tile-saved" onclick="toggleSavedMarkers()"
-            class="p-2.5 rounded-xl border border-[#1A73E8] bg-[#E8F0FE] text-xs font-semibold text-[#1A73E8] flex items-center gap-2">
+            class="p-2.5 rounded-xl border border-[#0F766E] bg-[#F0FDFA] text-xs font-semibold text-[#0F766E] flex items-center gap-2">
             <span>🔖</span><span>หมายที่บันทึก</span>
           </button>
           <button type="button" id="tile-reports" onclick="toggleReportMarkers()"
-            class="p-2.5 rounded-xl border border-[#1A73E8] bg-[#E8F0FE] text-xs font-semibold text-[#1A73E8] flex items-center gap-2">
+            class="p-2.5 rounded-xl border border-[#0F766E] bg-[#F0FDFA] text-xs font-semibold text-[#0F766E] flex items-center gap-2">
             <span>📢</span><span>รายงานชุมชน</span>
           </button>
           <button type="button" id="tile-center" onclick="toggleCenterPinMode()"
-            class="p-2.5 rounded-xl border border-[#DADCE0] bg-white text-xs font-semibold text-[#3C4043] flex items-center gap-2">
+            class="p-2.5 rounded-xl border border-[#CBD5E1] bg-white text-xs font-semibold text-[#334155] flex items-center gap-2">
             <span>🎯</span><span>ล็อกหมุดกลางจอ</span>
           </button>
         </div>
@@ -582,19 +582,19 @@
   </div>
 
   <!-- MODAL 1: Save Spot -->
-  <div id="modal-save-spot" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="modal-save-spot" class="hidden fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#202124]">🔖 บันทึกหมายส่วนตัว</h3>
-        <button type="button" onclick="closeModal('modal-save-spot')" class="w-8 h-8 rounded-full hover:bg-[#F1F3F4] text-[#5F6368] text-lg">✕</button>
+        <h3 class="text-base font-bold text-[#0F172A]">🔖 บันทึกหมายส่วนตัว</h3>
+        <button type="button" onclick="closeModal('modal-save-spot')" class="w-8 h-8 rounded-xl hover:bg-[#F1F5F9] text-[#64748B] text-lg">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#5F6368] mb-1">ชื่อหมาย</label>
-        <input id="input-spot-name" type="text" class="w-full h-11 px-3.5 rounded-xl bg-[#F1F3F4] text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8] select-text" />
+        <label class="block text-xs font-semibold text-[#64748B] mb-1">ชื่อหมาย</label>
+        <input id="input-spot-name" type="text" class="w-full h-11 px-3.5 rounded-xl bg-[#F1F5F9] text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E] select-text" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#5F6368] mb-1">หมวดหมู่หมาย</label>
-        <select id="input-spot-cat" class="w-full h-11 px-3.5 rounded-xl bg-[#F1F3F4] text-sm font-medium focus:outline-none">
+        <label class="block text-xs font-semibold text-[#64748B] mb-1">หมวดหมู่หมาย</label>
+        <select id="input-spot-cat" class="w-full h-11 px-3.5 rounded-xl bg-[#F1F5F9] text-sm font-medium focus:outline-none">
           <option value="chado">🟢 หมายชะโด / ปลาล่าเหยื่อ</option>
           <option value="kapong">🔵 หมายกะพง / ปากอ่าว</option>
           <option value="sea">🟠 หมายชายฝั่ง / ทะเล</option>
@@ -603,26 +603,26 @@
         </select>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#5F6368] mb-1">โน้ต (ทางเข้า / ความลึก / เหยื่อ)</label>
-        <textarea id="input-spot-note" rows="2" placeholder="เช่น เข้าทางซอยข้างวัด น้ำลึก 3 เมตร..." class="w-full p-3 rounded-xl bg-[#F1F3F4] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8] select-text"></textarea>
+        <label class="block text-xs font-semibold text-[#64748B] mb-1">โน้ต (ทางเข้า / ความลึก / เหยื่อ)</label>
+        <textarea id="input-spot-note" rows="2" placeholder="เช่น เข้าทางซอยข้างวัด น้ำลึก 3 เมตร..." class="w-full p-3 rounded-xl bg-[#F1F5F9] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E] select-text"></textarea>
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeModal('modal-save-spot')" class="h-10 px-4 rounded-full text-[#5F6368] hover:bg-[#F1F3F4] text-xs font-semibold">ยกเลิก</button>
-        <button type="button" onclick="saveSpot()" class="h-10 px-5 rounded-full bg-[#1A73E8] text-white text-xs font-semibold">บันทึก</button>
+        <button type="button" onclick="closeModal('modal-save-spot')" class="h-10 px-4 rounded-xl text-[#64748B] hover:bg-[#F1F5F9] text-xs font-semibold">ยกเลิก</button>
+        <button type="button" onclick="saveSpot()" class="h-10 px-5 rounded-xl bg-[#0F766E] text-white text-xs font-semibold">บันทึก</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL 2: Community Report -->
-  <div id="modal-report" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="modal-report" class="hidden fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#202124]">📢 รายงานสภาพน้ำหน้างาน</h3>
-        <button type="button" onclick="closeModal('modal-report')" class="w-8 h-8 rounded-full hover:bg-[#F1F3F4] text-[#5F6368] text-lg">✕</button>
+        <h3 class="text-base font-bold text-[#0F172A]">📢 รายงานสภาพน้ำหน้างาน</h3>
+        <button type="button" onclick="closeModal('modal-report')" class="w-8 h-8 rounded-xl hover:bg-[#F1F5F9] text-[#64748B] text-lg">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#5F6368] mb-1">สภาพน้ำ</label>
-        <select id="input-report-status" class="w-full h-11 px-3.5 rounded-xl bg-[#F1F3F4] text-sm font-medium">
+        <label class="block text-xs font-semibold text-[#64748B] mb-1">สภาพน้ำ</label>
+        <select id="input-report-status" class="w-full h-11 px-3.5 rounded-xl bg-[#F1F5F9] text-sm font-medium">
           <option value="ปลาขึ้นจิบดี">🐟 ปลาขึ้นจิบดี / น้ำเดินสวย</option>
           <option value="น้ำใสไหลดี">💧 น้ำใสไหลดี</option>
           <option value="น้ำแดง/น้ำขุ่น">🟤 น้ำแดง / น้ำขุ่น</option>
@@ -631,171 +631,286 @@
         </select>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#5F6368] mb-1">รายละเอียดเพิ่มเติม</label>
-        <input id="input-report-detail" type="text" placeholder="เช่น สันเขื่อนลมส่งท้ายตีง่าย..." class="w-full h-11 px-3.5 rounded-xl bg-[#F1F3F4] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8] select-text" />
+        <label class="block text-xs font-semibold text-[#64748B] mb-1">รายละเอียดเพิ่มเติม</label>
+        <input id="input-report-detail" type="text" placeholder="เช่น สันเขื่อนลมส่งท้ายตีง่าย..." class="w-full h-11 px-3.5 rounded-xl bg-[#F1F5F9] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E] select-text" />
       </div>
-      <label class="flex items-center gap-2.5 bg-[#FEF7E0] rounded-xl p-3 cursor-pointer">
-        <input id="input-report-blur" type="checkbox" checked class="w-4 h-4 accent-[#1A73E8]" />
-        <span class="text-xs font-medium text-[#3C4043]">โหมดเก็บหมายลับ (เบลอพิกัดรัศมี 1 กม.)</span>
+      <label class="flex items-center gap-2.5 bg-[#FEF3C7] rounded-xl p-3 cursor-pointer">
+        <input id="input-report-blur" type="checkbox" checked class="w-4 h-4 accent-[#0F766E]" />
+        <span class="text-xs font-medium text-[#334155]">โหมดเก็บหมายลับ (เบลอพิกัดรัศมี 1 กม.)</span>
       </label>
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('modal-report')" class="h-10 px-4 rounded-full text-[#5F6368] hover:bg-[#F1F3F4] text-xs font-semibold">ยกเลิก</button>
-        <button type="button" onclick="submitCommunityReport()" class="h-10 px-5 rounded-full bg-[#1A73E8] text-white text-xs font-semibold">ส่งรายงาน</button>
+        <button type="button" onclick="closeModal('modal-report')" class="h-10 px-4 rounded-xl text-[#64748B] hover:bg-[#F1F5F9] text-xs font-semibold">ยกเลิก</button>
+        <button type="button" onclick="submitCommunityReport()" class="h-10 px-5 rounded-xl bg-[#0F766E] text-white text-xs font-semibold">ส่งรายงาน</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL 3: Catch Log -->
-  <div id="modal-catch" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="modal-catch" class="hidden fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#202124]">🐟 บันทึกปลาที่ตกได้</h3>
-        <button type="button" onclick="closeModal('modal-catch')" class="w-8 h-8 rounded-full hover:bg-[#F1F3F4] text-[#5F6368] text-lg">✕</button>
+        <h3 class="text-base font-bold text-[#0F172A]">🐟 บันทึกปลาที่ตกได้</h3>
+        <button type="button" onclick="closeModal('modal-catch')" class="w-8 h-8 rounded-xl hover:bg-[#F1F5F9] text-[#64748B] text-lg">✕</button>
       </div>
-      <div class="bg-[#E8F0FE] rounded-xl p-2.5 text-[11px] font-medium text-[#1967D2]" id="catch-auto-env">ผูกข้อมูลอัตโนมัติ: กำลังดึงค่าอากาศ...</div>
+      <div class="bg-[#F0FDFA] rounded-xl p-2.5 text-[11px] font-medium text-[#0F766E]" id="catch-auto-env">ผูกข้อมูลอัตโนมัติ: กำลังดึงค่าอากาศ...</div>
       <div>
-        <label class="block text-xs font-semibold text-[#5F6368] mb-1">รูปถ่ายปลา (ไม่บังคับ)</label>
-        <input id="input-catch-photo" type="file" accept="image/*" onchange="handleCatchPhotoUpload(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:bg-[#E8F0FE] file:text-[#1A73E8] file:font-semibold" />
+        <label class="block text-xs font-semibold text-[#64748B] mb-1">รูปถ่ายปลา (ไม่บังคับ)</label>
+        <input id="input-catch-photo" type="file" accept="image/*" onchange="handleCatchPhotoUpload(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-[#CCFBF1] file:text-[#0F766E] file:font-semibold" />
         <img id="catch-photo-preview" alt="ตัวอย่างรูปปลา" class="hidden mt-2 w-full h-32 object-cover rounded-xl" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="block text-xs font-semibold text-[#5F6368] mb-1">ชนิดปลา</label>
-          <input id="input-catch-species" type="text" placeholder="เช่น ปลาช่อน, กะพง" class="w-full h-10 px-3 rounded-xl bg-[#F1F3F4] text-sm select-text" />
+          <label class="block text-xs font-semibold text-[#64748B] mb-1">ชนิดปลา</label>
+          <input id="input-catch-species" type="text" placeholder="เช่น ปลาช่อน, กะพง" class="w-full h-10 px-3 rounded-xl bg-[#F1F5F9] text-sm select-text" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#5F6368] mb-1">น้ำหนัก (กก.)</label>
-          <input id="input-catch-weight" type="number" step="0.1" min="0.1" value="1.2" class="w-full h-10 px-3 rounded-xl bg-[#F1F3F4] text-sm select-text" />
+          <label class="block text-xs font-semibold text-[#64748B] mb-1">น้ำหนัก (กก.)</label>
+          <input id="input-catch-weight" type="number" step="0.1" min="0.1" value="1.2" class="w-full h-10 px-3 rounded-xl bg-[#F1F5F9] text-sm select-text" />
         </div>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#5F6368] mb-1">เหยื่อที่ใช้</label>
-        <input id="input-catch-lure" type="text" placeholder="เช่น กบยางสีส้ม, ปลั๊กดำตื้น" class="w-full h-10 px-3 rounded-xl bg-[#F1F3F4] text-sm select-text" />
+        <label class="block text-xs font-semibold text-[#64748B] mb-1">เหยื่อที่ใช้</label>
+        <input id="input-catch-lure" type="text" placeholder="เช่น กบยางสีส้ม, ปลั๊กดำตื้น" class="w-full h-10 px-3 rounded-xl bg-[#F1F5F9] text-sm select-text" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#5F6368] mb-1">โน้ตเพิ่มเติม</label>
-        <input id="input-catch-note" type="text" placeholder="เช่น กัดช่วงเช้าน้ำเริ่มเดิน" class="w-full h-10 px-3 rounded-xl bg-[#F1F3F4] text-sm select-text" />
+        <label class="block text-xs font-semibold text-[#64748B] mb-1">โน้ตเพิ่มเติม</label>
+        <input id="input-catch-note" type="text" placeholder="เช่น กัดช่วงเช้าน้ำเริ่มเดิน" class="w-full h-10 px-3 rounded-xl bg-[#F1F5F9] text-sm select-text" />
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeModal('modal-catch')" class="h-10 px-4 rounded-full text-[#5F6368] hover:bg-[#F1F3F4] text-xs font-semibold">ยกเลิก</button>
-        <button type="button" onclick="saveCatchEntry()" class="h-10 px-5 rounded-full bg-[#1A73E8] text-white text-xs font-semibold">บันทึก</button>
+        <button type="button" onclick="closeModal('modal-catch')" class="h-10 px-4 rounded-xl text-[#64748B] hover:bg-[#F1F5F9] text-xs font-semibold">ยกเลิก</button>
+        <button type="button" onclick="saveCatchEntry()" class="h-10 px-5 rounded-xl bg-[#0F766E] text-white text-xs font-semibold">บันทึก</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL 4: AI Fish ID -->
-  <div id="modal-ai-fish" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="modal-ai-fish" class="hidden fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#202124]">📸 AI สแกนชนิดปลา (Gemini)</h3>
-        <button type="button" onclick="closeModal('modal-ai-fish')" class="w-8 h-8 rounded-full hover:bg-[#F1F3F4] text-[#5F6368] text-lg">✕</button>
+        <h3 class="text-base font-bold text-[#0F172A]">📸 AI สแกนชนิดปลา (Gemini)</h3>
+        <button type="button" onclick="closeModal('modal-ai-fish')" class="w-8 h-8 rounded-xl hover:bg-[#F1F5F9] text-[#64748B] text-lg">✕</button>
       </div>
-      <div class="bg-[#F8F9FA] rounded-xl p-2.5 space-y-1.5 border border-[#E8EAED]">
-        <label class="block text-[11px] font-semibold text-[#5F6368]">🔑 Gemini API Key (เก็บปลอดภัยเฉพาะในเครื่องคุณ)</label>
+      <div class="bg-[#F8FAFC] rounded-xl p-2.5 space-y-1.5 border border-[#E2E8F0]">
+        <label class="block text-[11px] font-semibold text-[#64748B]">🔑 Gemini API Key (เก็บปลอดภัยเฉพาะในเครื่องคุณ)</label>
         <div class="flex gap-1.5">
-          <input id="input-gemini-key" type="password" placeholder="วาง API Key จาก Google AI Studio..." class="flex-1 h-9 px-3 rounded-lg bg-white border border-[#DADCE0] text-xs select-text" />
-          <button type="button" onclick="saveGeminiKey()" class="px-3.5 h-9 rounded-lg bg-[#1A73E8] text-white text-xs font-semibold">บันทึก</button>
+          <input id="input-gemini-key" type="password" placeholder="วาง API Key จาก Google AI Studio..." class="flex-1 h-9 px-3 rounded-lg bg-white border border-[#CBD5E1] text-xs select-text" />
+          <button type="button" onclick="saveGeminiKey()" class="px-3.5 h-9 rounded-lg bg-[#0F766E] text-white text-xs font-semibold">บันทึก</button>
         </div>
       </div>
       <input id="input-ai-fish-file" type="file" accept="image/*" onchange="handleAiFishImage(event)"
-        class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#E8F0FE] file:text-[#1A73E8] file:font-semibold" />
+        class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#CCFBF1] file:text-[#0F766E] file:font-semibold" />
       <img id="ai-fish-preview" alt="ภาพปลาที่สแกน" class="hidden w-full h-44 object-cover rounded-2xl" />
       <button type="button" id="btn-run-ai-fish" onclick="analyzeFishWithGemini()" disabled
-        class="w-full h-11 rounded-full bg-[#1A73E8] disabled:bg-[#DADCE0] text-white disabled:text-[#80868B] text-xs font-semibold transition">🔍 เริ่มวิเคราะห์ชนิดปลาด้วย AI</button>
-      <div id="ai-fish-loading" class="hidden text-center py-3 text-xs font-semibold text-[#1A73E8]">⏳ กำลังวิเคราะห์ภาพปลาด้วย Gemini AI...</div>
-      <div id="ai-fish-result" class="hidden bg-[#F8F9FA] border border-[#E8EAED] rounded-2xl p-3.5 space-y-2 text-xs">
+        class="w-full h-11 rounded-xl bg-[#0F766E] disabled:bg-[#CBD5E1] text-white disabled:text-[#64748B] text-xs font-semibold transition">🔍 เริ่มวิเคราะห์ชนิดปลาด้วย AI</button>
+      <div id="ai-fish-loading" class="hidden text-center py-3 text-xs font-semibold text-[#0F766E]">⏳ กำลังวิเคราะห์ภาพปลาด้วย Gemini AI...</div>
+      <div id="ai-fish-result" class="hidden bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2 text-xs">
         <div class="flex items-center justify-between">
-          <h4 id="ai-res-thai" class="text-sm font-bold text-[#202124]">--</h4>
-          <span id="ai-res-habitat" class="px-2 py-0.5 rounded-full bg-[#E8F0FE] text-[#1967D2] font-semibold">--</span>
+          <h4 id="ai-res-thai" class="text-sm font-bold text-[#0F172A]">--</h4>
+          <span id="ai-res-habitat" class="px-2 py-0.5 rounded-lg bg-[#E0F2FE] text-[#0369A1] font-semibold">--</span>
         </div>
-        <p id="ai-res-sci" class="text-[#5F6368] italic">--</p>
+        <p id="ai-res-sci" class="text-[#64748B] italic">--</p>
         <div id="ai-res-safety" class="p-2 rounded-xl font-semibold"></div>
         <p><strong>📏 ขนาดแนะนำให้ปล่อย:</strong> <span id="ai-res-release">--</span></p>
         <p><strong>🎣 เทคนิค:</strong> <span id="ai-res-tech">--</span></p>
-        <button type="button" onclick="sendAiFishToCatchLog()" class="w-full h-10 mt-1 rounded-full bg-[#1A73E8] text-white text-xs font-semibold">➕ ส่งไปบันทึกลงสมุดปลา</button>
+        <button type="button" onclick="sendAiFishToCatchLog()" class="w-full h-10 mt-1 rounded-xl bg-[#0F766E] text-white text-xs font-semibold">➕ ส่งไปบันทึกลงสมุดปลา</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL 5: Compass -->
-  <div id="modal-compass" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="modal-compass" class="hidden fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-3.5 text-center">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#202124]">🧭 เข็มทิศ & นำทาง</h3>
-        <button type="button" onclick="closeModal('modal-compass')" class="w-8 h-8 rounded-full hover:bg-[#F1F3F4] text-[#5F6368] text-lg">✕</button>
+        <h3 class="text-base font-bold text-[#0F172A]">🧭 เข็มทิศ & นำทาง</h3>
+        <button type="button" onclick="closeModal('modal-compass')" class="w-8 h-8 rounded-xl hover:bg-[#F1F5F9] text-[#64748B] text-lg">✕</button>
       </div>
-      <p id="compass-target-name" class="text-xs font-semibold text-[#1A73E8] truncate">--</p>
-      <div class="relative w-40 h-40 mx-auto rounded-full bg-[#F8F9FA] border-4 border-[#E8EAED] flex items-center justify-center">
-        <span class="absolute top-1.5 text-xs font-bold text-[#EA4335]">N</span>
-        <span class="absolute bottom-1.5 text-xs font-semibold text-[#5F6368]">S</span>
-        <span class="absolute left-2 text-xs font-semibold text-[#5F6368]">W</span>
-        <span class="absolute right-2 text-xs font-semibold text-[#5F6368]">E</span>
+      <p id="compass-target-name" class="text-xs font-semibold text-[#0F766E] truncate">--</p>
+      <div class="relative w-40 h-40 mx-auto rounded-full bg-[#F8FAFC] border-4 border-[#E2E8F0] flex items-center justify-center">
+        <span class="absolute top-1.5 text-xs font-bold text-[#E11D48]">N</span>
+        <span class="absolute bottom-1.5 text-xs font-semibold text-[#64748B]">S</span>
+        <span class="absolute left-2 text-xs font-semibold text-[#64748B]">W</span>
+        <span class="absolute right-2 text-xs font-semibold text-[#64748B]">E</span>
         <div id="compass-arrow" class="transition-transform duration-150">
-          <svg class="w-20 h-20 text-[#1A73E8]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+          <svg class="w-20 h-20 text-[#0F766E]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <div class="bg-[#F8F9FA] p-2.5 rounded-xl">
-          <p class="text-[10px] text-[#5F6368]">ระยะห่าง</p>
-          <p id="compass-dist" class="text-base font-bold text-[#202124]">-- กม.</p>
+        <div class="bg-[#F8FAFC] p-2.5 rounded-xl">
+          <p class="text-[10px] text-[#64748B]">ระยะห่าง</p>
+          <p id="compass-dist" class="text-base font-bold text-[#0F172A]">-- กม.</p>
         </div>
-        <div class="bg-[#F8F9FA] p-2.5 rounded-xl">
-          <p class="text-[10px] text-[#5F6368]">มุมทิศ</p>
-          <p id="compass-bearing" class="text-base font-bold text-[#1A73E8]">--°</p>
+        <div class="bg-[#F8FAFC] p-2.5 rounded-xl">
+          <p class="text-[10px] text-[#64748B]">มุมทิศ</p>
+          <p id="compass-bearing" class="text-base font-bold text-[#0F766E]">--°</p>
         </div>
       </div>
-      <div class="bg-[#F8F9FA] p-2.5 rounded-xl text-left">
-        <div class="flex justify-between text-[11px] text-[#5F6368] mb-1">
+      <div class="bg-[#F8FAFC] p-2.5 rounded-xl text-left">
+        <div class="flex justify-between text-[11px] text-[#64748B] mb-1">
           <span>ทิศหัวเครื่อง (ทิศเหนือจริง)</span><span id="compass-heading-val">0°</span>
         </div>
-        <input id="compass-slider" type="range" min="0" max="359" value="0" oninput="updateCompassHeading(this.value)" class="w-full accent-[#1A73E8]" />
+        <input id="compass-slider" type="range" min="0" max="359" value="0" oninput="updateCompassHeading(this.value)" class="w-full accent-[#0F766E]" />
       </div>
       <button type="button" onclick="closeModal('modal-compass'); startLiveNavigation(currentLat, currentLng, currentLocationName)"
-        class="w-full h-11 rounded-full bg-[#1A73E8] text-white text-xs font-semibold">🚗 เริ่มนำทาง GPS สดบนแผนที่</button>
+        class="w-full h-11 rounded-xl bg-[#0F766E] text-white text-xs font-semibold">🧭 เริ่มนำทาง GPS สดบนแผนที่</button>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="openExternalGoogleMaps(currentLat, currentLng)" class="h-10 rounded-full bg-[#E6F4EA] text-[#137333] text-xs font-semibold">🗺️ Google Maps</button>
-        <button type="button" onclick="copySpotCoords(currentLat, currentLng)" class="h-10 rounded-full bg-[#F1F3F4] text-[#3C4043] text-xs font-semibold">📋 คัดลอกพิกัด</button>
+        <button type="button" onclick="openExternalGoogleMaps(currentLat, currentLng)" class="h-10 rounded-xl bg-[#F0FDFA] text-[#0F766E] text-xs font-semibold">🗺️ แอปนำทาง</button>
+        <button type="button" onclick="copySpotCoords(currentLat, currentLng)" class="h-10 rounded-xl bg-[#F1F5F9] text-[#334155] text-xs font-semibold">📋 คัดลอกพิกัด</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL 6: Smart Alerts -->
-  <div id="modal-alerts" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="modal-alerts" class="hidden fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#202124]">🔔 แจ้งเตือนช่วงปลากินจัด</h3>
-        <button type="button" onclick="closeModal('modal-alerts')" class="w-8 h-8 rounded-full hover:bg-[#F1F3F4] text-[#5F6368] text-lg">✕</button>
+        <h3 class="text-base font-bold text-[#0F172A]">🔔 แจ้งเตือนช่วงปลากินจัด</h3>
+        <button type="button" onclick="closeModal('modal-alerts')" class="w-8 h-8 rounded-xl hover:bg-[#F1F5F9] text-[#64748B] text-lg">✕</button>
       </div>
-      <div class="bg-[#E6F4EA] rounded-2xl p-4 text-center space-y-1">
-        <p class="text-xs font-semibold text-[#137333]">นับถอยหลังสู่ Major Feeding Time</p>
-        <p id="alert-countdown" class="text-3xl font-bold text-[#202124]">--:--:--</p>
-        <p id="alert-next-major-label" class="text-xs text-[#5F6368]">รอบถัดไป: --</p>
+      <div class="bg-[#F0FDFA] rounded-2xl p-4 text-center space-y-1">
+        <p class="text-xs font-semibold text-[#0F766E]">นับถอยหลังสู่ Major Feeding Time</p>
+        <p id="alert-countdown" class="text-3xl font-bold text-[#0F172A]">--:--:--</p>
+        <p id="alert-next-major-label" class="text-xs text-[#64748B]">รอบถัดไป: --</p>
       </div>
-      <label class="flex items-center justify-between bg-[#F8F9FA] rounded-2xl p-3.5 cursor-pointer">
+      <label class="flex items-center justify-between bg-[#F8FAFC] rounded-2xl p-3.5 cursor-pointer">
         <div>
-          <p class="text-sm font-semibold text-[#202124]">เตือนล่วงหน้า 30 นาที</p>
-          <p class="text-[11px] text-[#5F6368]">แจ้งเตือนก่อนเข้าช่วงปลากินจัด</p>
+          <p class="text-sm font-semibold text-[#0F172A]">เตือนล่วงหน้า 30 นาที</p>
+          <p class="text-[11px] text-[#64748B]">แจ้งเตือนก่อนเข้าช่วงปลากินจัด</p>
         </div>
-        <input id="toggle-major-alert" type="checkbox" onchange="toggleMajorAlert(this.checked)" class="w-5 h-5 accent-[#1A73E8]" />
+        <input id="toggle-major-alert" type="checkbox" onchange="toggleMajorAlert(this.checked)" class="w-5 h-5 accent-[#0F766E]" />
       </label>
-      <button type="button" onclick="triggerTestAlert()" class="w-full h-11 rounded-full bg-[#1A73E8] text-white text-xs font-semibold">🔔 ทดสอบการแจ้งเตือน</button>
+      <button type="button" onclick="triggerTestAlert()" class="w-full h-11 rounded-xl bg-[#0F766E] text-white text-xs font-semibold">🔔 ทดสอบการแจ้งเตือน</button>
     </div>
   </div>
 
   <!-- MODAL 7: Offline Cache -->
-  <div id="modal-offline" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="modal-offline" class="hidden fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#202124]">💾 แผนที่และพยากรณ์ออฟไลน์</h3>
-        <button type="button" onclick="closeModal('modal-offline')" class="w-8 h-8 rounded-full hover:bg-[#F1F3F4] text-[#5F6368] text-lg">✕</button>
+        <h3 class="text-base font-bold text-[#0F172A]">💾 พยากรณ์ออฟไลน์ (7 วัน)</h3>
+        <button type="button" onclick="closeModal('modal-offline')" class="w-8 h-8 rounded-xl hover:bg-[#F1F5F9] text-[#64748B] text-lg">✕</button>
       </div>
-      <p class="text-xs text-[#5F6368]">บันทึกข้อมูลพยากรณ์ 7 วันและข้างขึ้นข้างแรมของหมายนี้ไว้ในเครื่อง เพื่อเปิดดูตอนไม่มีสัญญาณ</p>
-      <button type="button" onclick="saveCurrentSpotOffline()" class="w-full h-11 rounded-full bg-[#1A73E8] text-white text-xs font-semibold">💾 บันทึกจุดนี้ไว้ดูออฟไลน์ (7 วัน)</button>
+      <p class="text-xs text-[#64748B]">บันทึกข้อมูลพยากรณ์ 7 วันและข้างขึ้นข้างแรมของหมายนี้ไว้ในเครื่อง เพื่อเปิดดูตอนไม่มีสัญญาณ</p>
+      <button type="button" onclick="saveCurrentSpotOffline()" class="w-full h-11 rounded-xl bg-[#0F766E] text-white text-xs font-semibold">💾 บันทึกจุดนี้ไว้ดูออฟไลน์</button>
       <div class="space-y-2 max-h-56 overflow-y-auto" id="offline-cache-list"></div>
     </div>
   </div>
 
-  <!-- 6. APPLICATION JAVASCRIPT (HIGH-PRECISION ENGINE) -->
+  <!-- MODAL 8: About App, Data Credits & Privacy Policy -->
+  <div id="modal-about" onclick="if(event.target===this) closeModal('modal-about')" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-[26px] sm:rounded-3xl w-full max-w-lg max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="shrink-0 p-5 pb-3 border-b border-[#E2E8F0] space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#0F766E] text-white flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5 3.19 0 6.08-1.27 8.15-3.32L23 19V5l-2.85 2.82C18.08 5.77 15.19 4.5 12 4.5zm-4.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-[#0F172A]">ThaiFish Pro</h3>
+              <p class="text-[11px] text-[#64748B]">เวอร์ชัน 2.0 • แอพพยากรณ์และวางแผนตกปลา</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal('modal-about')" class="w-8 h-8 rounded-xl hover:bg-[#F1F5F9] text-[#64748B] text-lg flex items-center justify-center">✕</button>
+        </div>
+
+        <!-- 2 Segmented Tabs -->
+        <div class="grid grid-cols-2 gap-1 bg-[#F1F5F9] p-1 rounded-xl">
+          <button type="button" id="about-btn-credits" onclick="switchAboutTab('credits')"
+            class="py-1.5 rounded-lg bg-white text-[#0F766E] shadow-sm text-xs font-bold">เครดิตแหล่งข้อมูล</button>
+          <button type="button" id="about-btn-privacy" onclick="switchAboutTab('privacy')"
+            class="py-1.5 rounded-lg text-[#64748B] text-xs font-medium">นโยบายความเป็นส่วนตัว</button>
+        </div>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="flex-1 overflow-y-auto sheet-scroll p-5 space-y-4 text-xs text-[#334155] leading-relaxed">
+
+        <!-- TAB A: About & Data Credits -->
+        <div id="about-tab-credits" class="space-y-3.5">
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2">
+            <h4 class="text-xs font-bold text-[#0F172A]">📚 แหล่งข้อมูลและไลบรารีที่ใช้ (Attribution)</h4>
+            <ul class="space-y-1.5 text-[11px]">
+              <li><strong>แผนที่และพิกัดสถานที่:</strong> Esri ArcGIS Online (World Imagery, Street, Topo) และ Geocoding Service — &copy; Esri และผู้มีส่วนร่วม</li>
+              <li><strong>สภาพอากาศและคลื่นทะเล:</strong> Open-Meteo Forecast &amp; Marine API (สัญญาอนุญาต CC BY 4.0)</li>
+              <li><strong>เรดาร์กลุ่มฝน:</strong> RainViewer Public Weather Maps API</li>
+              <li><strong>เส้นทางนำทาง:</strong> OSRM (Open Source Routing Machine) ข้อมูลถนนจาก &copy; OpenStreetMap Contributors</li>
+              <li><strong>ชื่อตำบล/อำเภอ:</strong> BigDataCloud Reverse Geocoding API</li>
+              <li><strong>คำนวณดาราศาสตร์ &amp; ข้างขึ้นข้างแรม:</strong> SunCalc.js (BSD-2-Clause)</li>
+              <li><strong>ระบบแสดงผลแผนที่และกราฟ:</strong> Leaflet.js &amp; Chart.js (MIT License)</li>
+            </ul>
+          </div>
+
+          <div class="bg-[#FEF3C7] border border-[#FDE68A] rounded-2xl p-3.5 space-y-1">
+            <h4 class="text-xs font-bold text-[#92400E]">⚠️ ข้อจำกัดความรับผิดชอบด้านความปลอดภัย</h4>
+            <p class="text-[11px] text-[#78350F]">
+              คะแนนโอกาสได้ปลา กราฟระดับน้ำทะเล และคำแนะนำเหยื่อเป็นเพียงข้อมูลประมาณการเพื่อช่วยวางแผนการตกปลาเท่านั้น ไม่สามารถใช้ทดแทนประกาศเตือนภัยจากกรมอุตุนิยมวิทยาหรือตารางน้ำจากกรมอุทกศาสตร์กองทัพเรือได้ โปรดประเมินสภาพอากาศและคลื่นลมหน้างานจริงก่อนลงเรือหรือตกปลาทุกครั้ง
+            </p>
+          </div>
+
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-1">
+            <h4 class="text-xs font-bold text-[#0F172A]">✉️ ติดต่อผู้พัฒนา</h4>
+            <p class="text-[11px] text-[#475569]">หากพบข้อผิดพลาดหรือมีข้อเสนอแนะ สามารถติดต่อได้ที่: <strong class="text-[#0F766E]">support@thaifishpro.app</strong></p>
+            <p class="text-[10px] text-[#94A3B8]">อัปเดตล่าสุด: ธันวาคม 2569</p>
+          </div>
+        </div>
+
+        <!-- TAB B: Privacy Policy -->
+        <div id="about-tab-privacy" class="hidden space-y-3.5">
+          <div class="space-y-1">
+            <h4 class="text-sm font-bold text-[#0F172A]">นโยบายความเป็นส่วนตัว (Privacy Policy)</h4>
+            <p class="text-[11px] text-[#64748B]">มีผลบังคับใช้กับแอปพลิเคชัน ThaiFish Pro (จัดเก็บข้อมูลแบบ Local-First)</p>
+          </div>
+
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2 text-[11px]">
+            <div>
+              <p class="font-bold text-[#0F172A]">1. สิทธิ์และข้อมูลที่แอปเข้าถึง</p>
+              <p>• <strong>ตำแหน่งที่ตั้ง (GPS):</strong> ใช้เฉพาะขณะเปิดใช้งานแอปเพื่อแสดงจุดปัจจุบัน ดึงสภาพอากาศตรงพิกัด และนำทางไปยังหมายตกปลา</p>
+              <p>• <strong>กล้องและคลังรูปภาพ:</strong> เข้าถึงเฉพาะเมื่อผู้ใช้เลือกรูปเองเพื่อบันทึกลงสมุดปลาหรือสแกนชนิดปลา</p>
+              <p>• <strong>เซนเซอร์เข็มทิศ:</strong> ใช้สำหรับหมุนเข็มทิศชี้ทิศทางไปยังหมาย</p>
+            </div>
+
+            <div>
+              <p class="font-bold text-[#0F172A]">2. การจัดเก็บข้อมูลส่วนตัวในเครื่อง (Local Storage)</p>
+              <p>ข้อมูลหมายส่วนตัว สมุดบันทึกปลา รูปภาพ รายงานสภาพน้ำ ประวัติการค้นหา และ Gemini API Key จะถูกเก็บไว้ในหน่วยความจำอุปกรณ์ของคุณเท่านั้น แอปไม่มีระบบบัญชีผู้ใช้และไม่มีเซิร์ฟเวอร์กลางสำหรับเก็บหรือขายข้อมูลส่วนตัวของคุณ</p>
+            </div>
+
+            <div>
+              <p class="font-bold text-[#0F172A]">3. การเชื่อมต่อบริการภายนอก (Third-Party APIs)</p>
+              <p>เมื่อใช้งานโหมดออนไลน์ แอปจะส่งเฉพาะพิกัดละติจูด/ลองจิจูดหรือคำค้นหาไปยังผู้ให้บริการภายนอก (Open-Meteo, Esri, BigDataCloud, OSRM, RainViewer) เพื่อดึงข้อมูลอากาศและแผนที่ และหากใช้ฟีเจอร์ AI สแกนปลา ภาพจะถูกส่งตรงไปยัง Google Gemini API ผ่าน API Key ส่วนตัวของผู้ใช้</p>
+            </div>
+
+            <div>
+              <p class="font-bold text-[#0F172A]">4. การควบคุมและลบข้อมูลของคุณ</p>
+              <p>คุณสามารถลบหมาย รายการปลา หรือล้างข้อมูลทั้งหมดที่บันทึกไว้ในเครื่องได้ตลอดเวลาผ่านปุ่มด้านล่าง หรือถอนการติดตั้งแอปเพื่อลบข้อมูลทั้งหมดอย่างถาวร</p>
+            </div>
+          </div>
+
+          <!-- Play Store Compliant Data Deletion Control -->
+          <div class="bg-[#FFF1F2] border border-[#FECDD3] rounded-2xl p-3.5 space-y-2">
+            <p class="text-[11px] font-bold text-[#BE123C]">🗑️ จัดการข้อมูลส่วนตัวในเครื่อง</p>
+            <p class="text-[11px] text-[#881337]">ล้างหมายที่บันทึก สมุดปลา แคชออฟไลน์ ประวัติค้นหา และ API Key ทั้งหมดออกจากอุปกรณ์นี้</p>
+            <div id="clear-data-step1">
+              <button type="button" onclick="showClearDataConfirm()"
+                class="w-full h-9 rounded-xl bg-white border border-[#FDA4AF] text-[#BE123C] text-xs font-bold hover:bg-[#FFE4E6]">
+                ล้างข้อมูลทั้งหมดในเครื่อง
+              </button>
+            </div>
+            <div id="clear-data-step2" class="hidden flex items-center gap-2">
+              <button type="button" onclick="cancelClearDataConfirm()"
+                class="flex-1 h-9 rounded-xl bg-white border border-[#CBD5E1] text-[#334155] text-xs font-semibold">ยกเลิก</button>
+              <button type="button" onclick="executeClearAllData()"
+                class="flex-1 h-9 rounded-xl bg-[#BE123C] text-white text-xs font-bold">ยืนยันลบถาวร</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. APPLICATION JAVASCRIPT -->
   <script>
     const DEFAULT_LAT = 13.2080;
     const DEFAULT_LNG = 100.9550;
@@ -810,11 +925,11 @@
     };
 
     const SPOT_CATEGORIES = {
-      chado:  { label: 'ชะโด/ล่าเหยื่อ', color: '#188038', emoji: '🟢' },
-      kapong: { label: 'กะพง/ปากอ่าว',   color: '#1A73E8', emoji: '🔵' },
-      sea:    { label: 'ชายฝั่ง/ทะเล',   color: '#E37400', emoji: '🟠' },
-      dam:    { label: 'เขื่อน/อ่างเก็บน้ำ', color: '#8430CE', emoji: '🟣' },
-      secret: { label: 'หมายลับส่วนตัว',  color: '#D93025', emoji: '🔴' }
+      chado:  { label: 'ชะโด/ล่าเหยื่อ', color: '#0F766E', emoji: '🟢' },
+      kapong: { label: 'กะพง/ปากอ่าว',   color: '#0284C7', emoji: '🔵' },
+      sea:    { label: 'ชายฝั่ง/ทะเล',   color: '#D97706', emoji: '🟠' },
+      dam:    { label: 'เขื่อน/อ่างเก็บน้ำ', color: '#7C3AED', emoji: '🟣' },
+      secret: { label: 'หมายลับส่วนตัว',  color: '#E11D48', emoji: '🔴' }
     };
 
     const FRESHWATER_KEYWORDS = ['อ่างเก็บน้ำ', 'เขื่อน', 'บึง', 'แม่น้ำ', 'คลอง', 'กว๊าน', 'หนอง', 'บ่อ', 'ฝาย', 'ห้วย', 'reservoir', 'dam', 'lake', 'river'];
@@ -853,10 +968,11 @@
     ];
 
     let map = null, mainMarker = null, userLocationMarker = null;
-    let satelliteLayer = null, streetLayer = null, windLayerGroup = null;
-    let rainRadarLayer = null, savedSpotsLayer = null, reportsLayer = null, navRouteLayer = null;
+    let satelliteLayer = null, streetLayer = null, topoLayer = null;
+    let windLayerGroup = null, rainRadarLayer = null, savedSpotsLayer = null, reportsLayer = null, navRouteLayer = null;
 
-    let isSatellite = true, isCenterPinMode = false, showWindRain = false;
+    let currentMapType = 'sat';
+    let isCenterPinMode = false, showWindRain = false;
     let showSavedMarkers = true, showReportMarkers = true, offlineMode = false;
 
     let searchDebounceTimer = null, searchAbortCtrl = null, currentSearchItems = [];
@@ -893,7 +1009,7 @@
     }
 
     // =========================================================================
-    // 1. MAP (GOOGLE MAPS THAI + DROP PIN + BLUE DOT GPS)
+    // 1. MAP (ESRI BASEMAPS + ANTI-FREEZE + AUTO GPS START)
     // =========================================================================
     function fixMapSize() {
       if (!map) return;
@@ -904,14 +1020,20 @@
       if (typeof L === 'undefined') { showToast('ไม่สามารถโหลดแผนที่ได้ กรุณาตรวจสอบอินเทอร์เน็ต'); return; }
       map = L.map('map', { center: [DEFAULT_LAT, DEFAULT_LNG], zoom: 13, zoomControl: true, preferCanvas: true, tap: false });
 
-      satelliteLayer = L.tileLayer(
-        'https://mt{s}.google.com/vt/lyrs=y&hl=th&x={x}&y={y}&z={z}',
-        { attribution: '&copy; Google Maps', subdomains: ['0', '1', '2', '3'], maxZoom: 20 }
-      );
-      streetLayer = L.tileLayer(
-        'https://mt{s}.google.com/vt/lyrs=m&hl=th&x={x}&y={y}&z={z}',
-        { attribution: '&copy; Google Maps', subdomains: ['0', '1', '2', '3'], maxZoom: 20 }
-      );
+      satelliteLayer = L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri', maxNativeZoom: 17, maxZoom: 19
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+          maxNativeZoom: 17, maxZoom: 19, opacity: 0.9
+        })
+      ]);
+      streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri', maxNativeZoom: 18, maxZoom: 19
+      });
+      topoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri', maxNativeZoom: 18, maxZoom: 19
+      });
       satelliteLayer.addTo(map);
 
       windLayerGroup = L.layerGroup();
@@ -919,14 +1041,13 @@
       reportsLayer = L.layerGroup().addTo(map);
       navRouteLayer = L.layerGroup().addTo(map);
 
-      // Iconic Google Maps Red Tear-Drop Pin
       const pinIcon = L.divIcon({
-        className: 'gm-drop-pin',
-        html: `<div class="relative flex items-center justify-center w-10 h-10 -mt-10 -ml-5">
-          <svg class="w-10 h-10 drop-shadow-[0_3px_5px_rgba(0,0,0,0.4)]" viewBox="0 0 24 24">
-            <path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-            <circle cx="12" cy="9" r="2.6" fill="#7F1D1D"/>
-          </svg>
+        className: 'tf-pin',
+        html: `<div class="relative flex flex-col items-center w-9 h-11 -mt-10 -ml-[18px]">
+          <div class="w-8 h-8 rounded-full bg-[#0F766E] border-[3px] border-white shadow-[0_3px_10px_rgba(15,23,42,0.45)] flex items-center justify-center">
+            <div class="w-2.5 h-2.5 rounded-full bg-[#F59E0B] border border-white"></div>
+          </div>
+          <div class="w-1 h-2.5 bg-[#0F172A] rounded-b-full -mt-0.5"></div>
         </div>`,
         iconSize: [0, 0]
       });
@@ -958,15 +1079,15 @@
       if (!map || typeof L === 'undefined') return;
       if (userLocationMarker) userLocationMarker.setLatLng([lat, lng]);
       else {
-        const blueDot = L.divIcon({
-          className: 'gm-blue-dot',
+        const gpsDot = L.divIcon({
+          className: 'tf-gps-dot',
           html: `<div class="relative flex items-center justify-center w-8 h-8 -mt-4 -ml-4">
-            <span class="pin-pulse absolute w-7 h-7 rounded-full bg-[#4285F4]/35"></span>
-            <div class="relative w-4 h-4 rounded-full bg-[#4285F4] border-[2.5px] border-white shadow-md"></div>
+            <span class="pin-pulse absolute w-7 h-7 rounded-full bg-[#14B8A6]/40"></span>
+            <div class="relative w-4 h-4 rounded-full bg-[#0891B2] border-[2.5px] border-white shadow-md"></div>
           </div>`,
           iconSize: [0, 0]
         });
-        userLocationMarker = L.marker([lat, lng], { icon: blueDot, interactive: false }).addTo(map);
+        userLocationMarker = L.marker([lat, lng], { icon: gpsDot, interactive: false }).addTo(map);
       }
     }
 
@@ -1054,7 +1175,7 @@
       if (!map || !navRouteLayer) return;
       lastRouteFetchTime = Date.now();
       navRouteLayer.clearLayers();
-      L.polyline([[fromLat, fromLng], [toLat, toLng]], { color: '#4285F4', weight: 4, dashArray: '8, 8', opacity: 0.85 }).addTo(navRouteLayer);
+      L.polyline([[fromLat, fromLng], [toLat, toLng]], { color: '#14B8A6', weight: 4, dashArray: '8, 8', opacity: 0.9 }).addTo(navRouteLayer);
       if (fitMap) map.fitBounds(L.latLngBounds([[fromLat, fromLng], [toLat, toLng]]), { padding: [70, 140], maxZoom: 15 });
       if (offlineMode) return;
       try {
@@ -1063,8 +1184,8 @@
           const route = data.routes[0];
           const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
           navRouteLayer.clearLayers();
-          L.polyline(coords, { color: '#174EA6', weight: 9, opacity: 0.9 }).addTo(navRouteLayer);
-          const roadLine = L.polyline(coords, { color: '#4285F4', weight: 5.5, opacity: 1 }).addTo(navRouteLayer);
+          L.polyline(coords, { color: '#0F172A', weight: 9, opacity: 0.85 }).addTo(navRouteLayer);
+          const roadLine = L.polyline(coords, { color: '#14B8A6', weight: 5, opacity: 1 }).addTo(navRouteLayer);
           const distKm = route.distance / 1000, mins = Math.max(1, Math.round(route.duration / 60));
           document.getElementById('nav-hud-dist').textContent = distKm < 1 ? `${Math.round(route.distance)} ม.` : `${distKm.toFixed(1)} กม.`;
           document.getElementById('nav-hud-eta').textContent = mins >= 60 ? `${Math.floor(mins / 60)} ชม. ${mins % 60} น.` : `${mins} นาที`;
@@ -1096,35 +1217,36 @@
     // =========================================================================
     // 1.8 LAYER & MAP CONTROLS
     // =========================================================================
-    function setMapLayerType(satellite) {
+    function setMapLayerType(type) {
       if (!map) return;
-      isSatellite = satellite;
-      if (satellite) {
-        if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
-        if (!map.hasLayer(satelliteLayer)) satelliteLayer.addTo(map);
-      } else {
-        if (map.hasLayer(satelliteLayer)) map.removeLayer(satelliteLayer);
-        if (!map.hasLayer(streetLayer)) streetLayer.addTo(map);
-      }
+      currentMapType = type;
+      [satelliteLayer, streetLayer, topoLayer].forEach(l => { if (l && map.hasLayer(l)) map.removeLayer(l); });
+      if (type === 'sat') satelliteLayer.addTo(map);
+      else if (type === 'street') streetLayer.addTo(map);
+      else topoLayer.addTo(map);
       syncLayerModalUI();
       fixMapSize();
     }
 
     function syncLayerModalUI() {
-      const sat = document.getElementById('layer-card-sat'), str = document.getElementById('layer-card-street');
-      sat.className = isSatellite
-        ? 'p-3 rounded-2xl border-2 border-[#1A73E8] bg-[#E8F0FE] text-center space-y-1 transition'
-        : 'p-3 rounded-2xl border-2 border-[#E8EAED] bg-[#F8F9FA] text-center space-y-1 transition';
-      str.className = !isSatellite
-        ? 'p-3 rounded-2xl border-2 border-[#1A73E8] bg-[#E8F0FE] text-center space-y-1 transition'
-        : 'p-3 rounded-2xl border-2 border-[#E8EAED] bg-[#F8F9FA] text-center space-y-1 transition';
+      const cards = { sat: 'layer-card-sat', street: 'layer-card-street', topo: 'layer-card-topo' };
+      Object.entries(cards).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const on = currentMapType === k;
+        el.className = on
+          ? 'p-3 rounded-2xl border-2 border-[#0F766E] bg-[#F0FDFA] text-center space-y-1 transition'
+          : 'p-3 rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-center space-y-1 transition';
+        const p = el.querySelector('p');
+        if (p) p.className = on ? 'text-xs font-bold text-[#0F766E]' : 'text-xs font-semibold text-[#334155]';
+      });
 
       const styleTile = (id, on) => {
         const el = document.getElementById(id);
         if (!el) return;
         el.className = on
-          ? 'p-2.5 rounded-xl border border-[#1A73E8] bg-[#E8F0FE] text-xs font-semibold text-[#1A73E8] flex items-center gap-2'
-          : 'p-2.5 rounded-xl border border-[#DADCE0] bg-white text-xs font-semibold text-[#3C4043] flex items-center gap-2';
+          ? 'p-2.5 rounded-xl border border-[#0F766E] bg-[#F0FDFA] text-xs font-semibold text-[#0F766E] flex items-center gap-2'
+          : 'p-2.5 rounded-xl border border-[#CBD5E1] bg-white text-xs font-semibold text-[#334155] flex items-center gap-2';
       };
       styleTile('tile-wind', showWindRain);
       styleTile('tile-saved', showSavedMarkers);
@@ -1164,14 +1286,14 @@
       const overlay = document.getElementById('center-pin-overlay'), btn = document.getElementById('btn-center-pin'), lbl = document.getElementById('center-pin-label');
       if (isCenterPinMode) {
         overlay.classList.remove('hidden'); if (mainMarker) map.removeLayer(mainMarker);
-        btn.className = 'h-8 shrink-0 px-3.5 rounded-full bg-[#1A73E8] text-white text-xs font-medium gm-shadow flex items-center gap-1.5';
+        btn.className = 'h-8 shrink-0 px-3 rounded-xl bg-[#0F766E] text-white border border-[#0F766E] text-xs font-medium tf-shadow flex items-center gap-1.5';
         lbl.textContent = 'ล็อกหมุด: เปิด';
         const c = map.getCenter(); currentLat = c.lat; currentLng = c.lng;
         updateCoordsText(c.lat, c.lng); triggerDebouncedFetch(c.lat, c.lng);
         showToast('เปิดโหมดล็อกหมุดกลางจอ เลื่อนแผนที่ได้เลย');
       } else {
         overlay.classList.add('hidden'); if (mainMarker) mainMarker.setLatLng([currentLat, currentLng]).addTo(map);
-        btn.className = 'h-8 shrink-0 px-3.5 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] text-xs font-medium gm-shadow flex items-center gap-1.5';
+        btn.className = 'h-8 shrink-0 px-3 rounded-xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] text-xs font-medium tf-shadow flex items-center gap-1.5';
         lbl.textContent = 'ล็อกหมุด'; updateCoordsText(currentLat, currentLng);
       }
       syncLayerModalUI();
@@ -1182,11 +1304,11 @@
       showWindRain = !showWindRain;
       const btn = document.getElementById('btn-wind-rain'), legend = document.getElementById('wind-legend');
       if (showWindRain) {
-        btn.className = 'h-8 shrink-0 px-3.5 rounded-full bg-[#1A73E8] text-white text-xs font-medium gm-shadow flex items-center gap-1.5';
+        btn.className = 'h-8 shrink-0 px-3 rounded-xl bg-[#0F766E] text-white border border-[#0F766E] text-xs font-medium tf-shadow flex items-center gap-1.5';
         legend.classList.remove('hidden'); windLayerGroup.addTo(map); renderWindVectors(); await loadRainViewerLayer();
         showToast('เปิดชั้นลมและเรดาร์ฝนแล้ว');
       } else {
-        btn.className = 'h-8 shrink-0 px-3.5 rounded-full bg-white hover:bg-[#F8F9FA] text-[#3C4043] text-xs font-medium gm-shadow flex items-center gap-1.5';
+        btn.className = 'h-8 shrink-0 px-3 rounded-xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#0F172A] text-xs font-medium tf-shadow flex items-center gap-1.5';
         legend.classList.add('hidden'); map.removeLayer(windLayerGroup);
         if (rainRadarLayer) map.removeLayer(rainRadarLayer);
       }
@@ -1210,7 +1332,7 @@
       windLayerGroup.clearLayers();
       if (!showWindRain || !lastData) return;
       const bounds = map.getBounds(), windSpeed = lastData.weather.current.wind_speed_10m || 10, windDir = lastData.weather.current.wind_direction_10m || 180;
-      const color = windSpeed > 22 ? '#D93025' : windSpeed > 12 ? '#F29900' : '#188038';
+      const color = windSpeed > 22 ? '#E11D48' : windSpeed > 12 ? '#D97706' : '#0D9488';
       const latStep = (bounds.getNorth() - bounds.getSouth()) / 5, lngStep = (bounds.getEast() - bounds.getWest()) / 5;
       for (let r = 1; r <= 4; r++) {
         for (let c = 1; c <= 4; c++) {
@@ -1254,27 +1376,24 @@
     }
 
     // =========================================================================
-    // 2. GOOGLE MAPS BOTTOM SHEET & UNDERLINE TABS
+    // 2. BOTTOM SHEET & SEGMENTED TABS
     // =========================================================================
     function setSheetState(state) {
       sheetState = state;
-      const sheet = document.getElementById('bottom-sheet');
-      const fabs = document.getElementById('sheet-fabs');
-      sheet.style.height = state === 'peek' ? '154px' : state === 'half' ? '43dvh' : '86dvh';
+      const sheet = document.getElementById('bottom-sheet'), fabs = document.getElementById('sheet-fabs');
+      sheet.style.height = state === 'peek' ? '156px' : state === 'half' ? '43dvh' : '86dvh';
       fabs.style.opacity = state === 'full' ? '0' : '1';
       fabs.style.pointerEvents = state === 'full' ? 'none' : 'auto';
       fixMapSize();
     }
 
-    function cycleSheetState() {
-      setSheetState(sheetState === 'peek' ? 'half' : sheetState === 'half' ? 'full' : 'peek');
-    }
+    function cycleSheetState() { setSheetState(sheetState === 'peek' ? 'half' : sheetState === 'half' ? 'full' : 'peek'); }
 
     function initSheetDrag() {
       const handle = document.getElementById('sheet-handle'), sheet = document.getElementById('bottom-sheet');
       let startY = 0, startH = 0, dragging = false;
       const onStart = (y) => { dragging = true; startY = y; startH = sheet.getBoundingClientRect().height; sheet.classList.add('dragging'); };
-      const onMove = (y) => { if (!dragging) return; sheet.style.height = `${Math.max(140, Math.min(window.innerHeight * 0.88, startH + (startY - y)))}px`; };
+      const onMove = (y) => { if (!dragging) return; sheet.style.height = `${Math.max(142, Math.min(window.innerHeight * 0.88, startH + (startY - y)))}px`; };
       const onEnd = () => {
         if (!dragging) return;
         dragging = false; sheet.classList.remove('dragging');
@@ -1294,8 +1413,8 @@
       ['overview', 'calendar', 'spots', 'catchlog'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`tab-btn-${t}`).className = t === tab
-          ? 'pb-2.5 pt-1 text-xs font-semibold text-[#1A73E8] border-b-[3px] border-[#1A73E8] truncate'
-          : 'pb-2.5 pt-1 text-xs font-medium text-[#5F6368] border-b-[3px] border-transparent truncate';
+          ? 'py-1.5 px-1 rounded-lg bg-white text-[#0F766E] shadow-sm text-[11px] font-bold truncate'
+          : 'py-1.5 px-1 rounded-lg text-[#64748B] text-[11px] font-medium truncate';
       });
       if (sheetState === 'peek') setSheetState('half');
       if (tab === 'catchlog') renderCatchAnalytics();
@@ -1303,7 +1422,44 @@
     }
 
     // =========================================================================
-    // 3. HIGH-PRECISION DATA PIPELINE
+    // 2.5 ABOUT & PRIVACY POLICY MODAL CONTROLS
+    // =========================================================================
+    function switchAboutTab(tab) {
+      const isCredits = tab === 'credits';
+      document.getElementById('about-tab-credits').classList.toggle('hidden', !isCredits);
+      document.getElementById('about-tab-privacy').classList.toggle('hidden', isCredits);
+      document.getElementById('about-btn-credits').className = isCredits
+        ? 'py-1.5 rounded-lg bg-white text-[#0F766E] shadow-sm text-xs font-bold'
+        : 'py-1.5 rounded-lg text-[#64748B] text-xs font-medium';
+      document.getElementById('about-btn-privacy').className = !isCredits
+        ? 'py-1.5 rounded-lg bg-white text-[#0F766E] shadow-sm text-xs font-bold'
+        : 'py-1.5 rounded-lg text-[#64748B] text-xs font-medium';
+      cancelClearDataConfirm();
+    }
+
+    function showClearDataConfirm() {
+      document.getElementById('clear-data-step1').classList.add('hidden');
+      document.getElementById('clear-data-step2').classList.remove('hidden');
+    }
+
+    function cancelClearDataConfirm() {
+      document.getElementById('clear-data-step2').classList.add('hidden');
+      document.getElementById('clear-data-step1').classList.remove('hidden');
+    }
+
+    function executeClearAllData() {
+      Object.values(KEYS).forEach(k => { try { localStorage.removeItem(k); } catch {} });
+      cancelClearDataConfirm();
+      renderSavedSpots();
+      renderCommunityReports();
+      renderCatchAnalytics();
+      renderOfflineCacheList();
+      closeModal('modal-about');
+      showToast('ล้างข้อมูลส่วนตัวทั้งหมดในเครื่องเรียบร้อยแล้ว');
+    }
+
+    // =========================================================================
+    // 3. DATA PIPELINE
     // =========================================================================
     async function fetchAllData(lat, lng, customName = null) {
       const loader = document.getElementById('top-loading');
@@ -1462,7 +1618,7 @@
     function buildMoonSVG(phase) {
       const r = 22, cx = 24, cy = 24, rx = Math.abs(Math.cos(phase * 2 * Math.PI)) * r, isWax = phase <= 0.5;
       const sO = isWax ? 1 : 0, sI = (phase < 0.25 || phase > 0.75) ? (isWax ? 0 : 1) : (isWax ? 1 : 0);
-      return `<svg viewBox="0 0 48 48" class="w-12 h-12"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#202124"/><path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 ${sO} ${cx} ${cy + r} A ${rx} ${r} 0 0 ${sI} ${cx} ${cy - r} Z" fill="#FBBC04"/></svg>`;
+      return `<svg viewBox="0 0 48 48" class="w-12 h-12"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#0F172A"/><path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 ${sO} ${cx} ${cy + r} A ${rx} ${r} 0 0 ${sI} ${cx} ${cy - r} Z" fill="#F59E0B"/></svg>`;
     }
     function hourDist(a, b) { const d = Math.abs(a - b); return Math.min(d, 24 - d); }
     function isInGoldenHour(hr, astro) { return (hr >= astro.sunRiseHr - 0.75 && hr <= astro.sunRiseHr + 1.5) || (hr >= astro.sunSetHr - 1.5 && hr <= astro.sunSetHr + 0.5); }
@@ -1520,8 +1676,8 @@
       }
       if (golden && total >= 75) reason = 'ช่วงแสงทองเปลี่ยนเวลา • ' + reason;
       const label = total >= 80 ? 'ปลากินจัด!' : total >= 65 ? 'เหมาะตกปลา' : total < 50 ? 'ไม่แนะนำ' : 'ปานกลาง';
-      const color = total >= 80 ? '#188038' : total >= 65 ? '#1A73E8' : total < 50 ? '#D93025' : '#E37400';
-      const tintBg = total >= 80 ? '#E6F4EA' : total >= 65 ? '#E8F0FE' : total < 50 ? '#FCE8E6' : '#FEF7E0';
+      const color = total >= 80 ? '#0F766E' : total >= 65 ? '#0284C7' : total < 50 ? '#E11D48' : '#D97706';
+      const tintBg = total >= 80 ? '#CCFBF1' : total >= 65 ? '#E0F2FE' : total < 50 ? '#FFE4E6' : '#FEF3C7';
       return { total, label, color, tintBg, pressTrend, reason, breakdown, golden };
     }
 
@@ -1542,15 +1698,15 @@
         ? (isNight ? 'กรอช้ามากสม่ำเสมอ' : isGolden ? 'เคาะผิวน้ำเป็นจังหวะ' : isWindy ? 'เจิร์กช้าชิดหน้าดิน' : 'กรอสลับหยุด (Stop & Go)')
         : (isMurky ? 'กรอช้าเน้นแรงสั่น' : isGolden ? 'กรอผิวน้ำสร้างคลื่น' : isBright ? 'กรอเนียนตามแนวสาหร่าย' : 'กรอสลับกระตุกเบาๆ');
       const colors = (isMurky || isNight)
-        ? [{ name: 'ดำตัดเงา', hex: '#202124' }, { name: 'เขียวสะท้อน', hex: '#84CC16' }, { name: 'ส้ม/แดง', hex: '#F97316' }]
+        ? [{ name: 'ดำตัดเงา', hex: '#0F172A' }, { name: 'เขียวสะท้อน', hex: '#84CC16' }, { name: 'ส้ม/แดง', hex: '#F97316' }]
         : isBright
-        ? [{ name: 'ธรรมชาติ/เงิน', hex: '#9AA0A6' }, { name: 'ใส/มุก', hex: '#E8EAED' }, { name: 'เขียวหลังดำ', hex: '#188038' }]
-        : [{ name: 'ทองหลังดำ', hex: '#FBBC04' }, { name: 'ชมพู/หัวแดง', hex: '#EC4899' }, { name: 'ธรรมชาติ', hex: '#5F6368' }];
+        ? [{ name: 'ธรรมชาติ/เงิน', hex: '#94A3B8' }, { name: 'ใส/มุก', hex: '#E2E8F0' }, { name: 'เขียวหลังดำ', hex: '#0F766E' }]
+        : [{ name: 'ทองหลังดำ', hex: '#F59E0B' }, { name: 'ชมพู/หัวแดง', hex: '#EC4899' }, { name: 'ธรรมชาติ', hex: '#64748B' }];
       return { condTag, waterClarity, type, colors, retrieve };
     }
 
     // =========================================================================
-    // 6. RENDER PLACE CARD & CHARTS
+    // 6. RENDER DASHBOARD & CHARTS
     // =========================================================================
     function renderAll(data) {
       const { locationName, weather, marine, astro, usedFallback } = data;
@@ -1583,7 +1739,7 @@
 
       const wmBadge = document.getElementById('water-mode-badge');
       wmBadge.textContent = waterMode === 'salt' ? 'น้ำเค็ม' : 'น้ำจืด';
-      wmBadge.style.color = waterMode === 'salt' ? '#1A73E8' : '#188038';
+      wmBadge.style.color = waterMode === 'salt' ? '#0284C7' : '#0F766E';
 
       const peekPill = document.getElementById('peek-score-pill');
       peekPill.textContent = score.total; peekPill.style.backgroundColor = score.color;
@@ -1598,9 +1754,9 @@
 
       document.getElementById('score-breakdown').innerHTML = score.breakdown.map(b => `
         <div>
-          <div class="flex justify-between text-[11px] font-medium mb-1"><span class="text-[#5F6368]">${b.label}</span><span class="font-semibold text-[#202124]">${b.val}%</span></div>
-          <div class="w-full h-1.5 bg-[#E8EAED] rounded-full overflow-hidden">
-            <div class="h-full rounded-full" style="width:${b.val}%; background:${b.val >= 80 ? '#188038' : b.val >= 65 ? '#1A73E8' : '#F29900'}"></div>
+          <div class="flex justify-between text-[11px] font-medium mb-1"><span class="text-[#64748B]">${b.label}</span><span class="font-semibold text-[#0F172A]">${b.val}%</span></div>
+          <div class="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+            <div class="h-full rounded-full" style="width:${b.val}%; background:${b.val >= 80 ? '#0F766E' : b.val >= 65 ? '#0284C7' : '#D97706'}"></div>
           </div>
         </div>
       `).join('');
@@ -1620,7 +1776,7 @@
       document.getElementById('lure-type').textContent = lure.type;
       document.getElementById('lure-retrieve').textContent = lure.retrieve;
       document.getElementById('lure-colors').innerHTML = lure.colors.map(c =>
-        `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#E8EAED] text-[10px] font-medium"><span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${c.hex}"></span>${c.name}</span>`
+        `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-[#E2E8F0] text-[10px] font-medium"><span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${c.hex}"></span>${c.name}</span>`
       ).join('');
 
       document.getElementById('moon-svg-box').innerHTML = buildMoonSVG(astro.phase);
@@ -1679,17 +1835,17 @@
         data: {
           labels,
           datasets: [
-            { type: 'bar', label: 'คะแนน', data: scores, backgroundColor: 'rgba(24,128,56,0.28)', borderColor: '#188038', borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
-            { type: 'line', label: 'อุณหภูมิ (°C)', data: temps, borderColor: '#F29900', borderWidth: 2.5, tension: 0.35, pointRadius: 1.5, yAxisID: 'y1' },
-            { type: 'line', label: 'ความกดอากาศ', data: press, borderColor: '#1A73E8', borderWidth: 1.8, borderDash: [4, 4], tension: 0.3, pointRadius: 0, yAxisID: 'y2' }
+            { type: 'bar', label: 'คะแนน', data: scores, backgroundColor: 'rgba(15,118,110,0.28)', borderColor: '#0F766E', borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
+            { type: 'line', label: 'อุณหภูมิ (°C)', data: temps, borderColor: '#D97706', borderWidth: 2.5, tension: 0.35, pointRadius: 1.5, yAxisID: 'y1' },
+            { type: 'line', label: 'ความกดอากาศ', data: press, borderColor: '#0284C7', borderWidth: 1.8, borderDash: [4, 4], tension: 0.3, pointRadius: 0, yAxisID: 'y2' }
           ]
         },
         options: {
           responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: '#5F6368', font: { size: 10 }, maxTicksLimit: 8 }, grid: { display: false } },
-            y: { min: 0, max: 100, ticks: { color: '#188038', font: { size: 10 } }, grid: { color: '#F1F3F4' } },
-            y1: { position: 'right', ticks: { color: '#F29900', font: { size: 10 } }, grid: { drawOnChartArea: false } },
+            x: { ticks: { color: '#64748B', font: { size: 10 }, maxTicksLimit: 8 }, grid: { display: false } },
+            y: { min: 0, max: 100, ticks: { color: '#0F766E', font: { size: 10 } }, grid: { color: '#F1F5F9' } },
+            y1: { position: 'right', ticks: { color: '#D97706', font: { size: 10 } }, grid: { drawOnChartArea: false } },
             y2: { display: false }
           }
         }
@@ -1746,15 +1902,15 @@
         data: {
           labels,
           datasets: [
-            { label: 'ระดับน้ำ (ม.)', data: levels, borderColor: '#1A73E8', backgroundColor: 'rgba(26,115,232,0.12)', borderWidth: 2.5, fill: true, tension: 0.4, pointRadius: 0 },
-            { label: 'น้ำเดิน', data: primePoints, borderColor: '#188038', backgroundColor: 'rgba(24,128,56,0.22)', borderWidth: 3.5, fill: true, tension: 0.4, pointRadius: 0 }
+            { label: 'ระดับน้ำ (ม.)', data: levels, borderColor: '#0284C7', backgroundColor: 'rgba(2,132,199,0.14)', borderWidth: 2.5, fill: true, tension: 0.4, pointRadius: 0 },
+            { label: 'น้ำเดิน', data: primePoints, borderColor: '#0F766E', backgroundColor: 'rgba(15,118,110,0.24)', borderWidth: 3.5, fill: true, tension: 0.4, pointRadius: 0 }
           ]
         },
         options: {
           responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: '#5F6368', font: { size: 10 }, maxTicksLimit: 7 }, grid: { display: false } },
-            y: { ticks: { color: '#1A73E8', font: { size: 10 } }, grid: { color: '#F1F3F4' } }
+            x: { ticks: { color: '#64748B', font: { size: 10 }, maxTicksLimit: 7 }, grid: { display: false } },
+            y: { ticks: { color: '#0284C7', font: { size: 10 } }, grid: { color: '#F1F5F9' } }
           }
         }
       });
@@ -1775,13 +1931,13 @@
         const pop = d.precipitation_probability_max[i] ?? 20, wind = d.wind_speed_10m_max[i] ?? 10, gust = d.wind_gusts_10m_max?.[i] ?? wind;
         const base = astro.isSpringTide ? 86 : astro.isTransitionTide ? 76 : 68;
         const sc = Math.max(35, Math.min(96, base - (pop > 70 ? 18 : pop > 45 ? 7 : 0) - (wind > 24 || gust > 35 ? 16 : wind > 18 ? 6 : 0)));
-        const bg = sc >= 80 ? '#188038' : sc >= 65 ? '#1A73E8' : '#E37400';
-        rows.push(`<div class="bg-[#F8F9FA] rounded-xl p-2.5 flex items-center justify-between gap-2">
+        const bg = sc >= 80 ? '#0F766E' : sc >= 65 ? '#0284C7' : '#D97706';
+        rows.push(`<div class="bg-[#F8FAFC] rounded-xl p-2.5 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="text-xl">${astro.moonEmoji}</span>
             <div class="min-w-0">
-              <p class="text-xs font-bold text-[#202124]">${i === startDayIdx ? 'วันนี้' : dayNames[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1} • <span class="text-[#B06000]">${astro.thaiLunar}</span></p>
-              <p class="text-[11px] text-[#5F6368]">${astro.tideStatus} • ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°C • ฝน ${pop}%</p>
+              <p class="text-xs font-bold text-[#0F172A]">${i === startDayIdx ? 'วันนี้' : dayNames[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1} • <span class="text-[#B45309]">${astro.thaiLunar}</span></p>
+              <p class="text-[11px] text-[#64748B]">${astro.tideStatus} • ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°C • ฝน ${pop}%</p>
             </div>
           </div>
           <div class="shrink-0 w-10 h-8 rounded-lg text-white font-bold text-xs flex items-center justify-center" style="background:${bg}">${sc}</div>
@@ -1807,12 +1963,12 @@
         const dt = new Date(calYear, calMonth, day, 12, 0, 0);
         const astro = calculateAstronomy(currentLat, currentLng, dt, true);
         const isToday = dt.toDateString() === today.toDateString();
-        const dotColor = astro.isSpringTide ? '#188038' : astro.isTransitionTide ? '#1A73E8' : '#F29900';
+        const dotColor = astro.isSpringTide ? '#0F766E' : astro.isTransitionTide ? '#0284C7' : '#D97706';
         const shortLunar = astro.lunarDay === 0 || astro.lunarDay >= 30 ? 'แ15' : astro.lunarDay <= 15 ? `ข${astro.lunarDay}` : `แ${astro.lunarDay - 15}`;
-        html += `<div class="p-1.5 rounded-xl ${isToday ? 'bg-[#E8F0FE] ring-2 ring-[#1A73E8]' : 'bg-[#F8F9FA]'} text-center flex flex-col items-center">
-          <span class="text-xs font-semibold text-[#202124]">${day}</span>
+        html += `<div class="p-1.5 rounded-xl ${isToday ? 'bg-[#F0FDFA] ring-2 ring-[#0F766E]' : 'bg-[#F8FAFC]'} text-center flex flex-col items-center">
+          <span class="text-xs font-semibold text-[#0F172A]">${day}</span>
           <span class="text-sm leading-none my-0.5">${astro.moonEmoji}</span>
-          <span class="text-[9px] text-[#5F6368]">${shortLunar}</span>
+          <span class="text-[9px] text-[#64748B]">${shortLunar}</span>
           <span class="w-1.5 h-1.5 rounded-full mt-0.5" style="background:${dotColor}"></span>
         </div>`;
       }
@@ -1847,18 +2003,18 @@
         });
       }
       const list = document.getElementById('saved-spots-list');
-      if (!spots.length) { list.innerHTML = `<p class="text-xs text-[#5F6368] text-center py-4">ยังไม่มีหมายที่บันทึกไว้</p>`; return; }
+      if (!spots.length) { list.innerHTML = `<p class="text-xs text-[#64748B] text-center py-4">ยังไม่มีหมายที่บันทึกไว้</p>`; return; }
       list.innerHTML = spots.map((s, idx) => {
         const c = SPOT_CATEGORIES[s.cat] || SPOT_CATEGORIES.chado;
-        return `<div class="bg-[#F8F9FA] rounded-xl p-3 flex items-center justify-between gap-2">
+        return `<div class="bg-[#F8FAFC] rounded-xl p-3 flex items-center justify-between gap-2">
           <div class="min-w-0 flex-1 cursor-pointer" onclick="jumpToSavedSpotByIndex(${idx})">
-            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></span><h4 class="text-xs font-bold text-[#202124] truncate">${escapeHtml(s.name)}</h4></div>
-            ${s.note ? `<p class="text-[11px] text-[#5F6368] mt-0.5 truncate">${escapeHtml(s.note)}</p>` : ''}
-            <p class="text-[10px] text-[#80868B] mt-0.5">${s.lat.toFixed(4)}, ${s.lng.toFixed(4)} • ${escapeHtml(s.savedAt)}</p>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></span><h4 class="text-xs font-bold text-[#0F172A] truncate">${escapeHtml(s.name)}</h4></div>
+            ${s.note ? `<p class="text-[11px] text-[#64748B] mt-0.5 truncate">${escapeHtml(s.note)}</p>` : ''}
+            <p class="text-[10px] text-[#94A3B8] mt-0.5">${s.lat.toFixed(4)}, ${s.lng.toFixed(4)} • ${escapeHtml(s.savedAt)}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="navigateSavedSpotByIndex(${idx})" class="w-9 h-9 rounded-full bg-[#E8F0FE] text-[#1A73E8] flex items-center justify-center text-sm" title="นำทาง">🚗</button>
-            <button type="button" onclick="deleteSpot(${s.id})" class="w-8 h-8 rounded-full hover:bg-[#FCE8E6] text-[#D93025] text-xs font-bold">✕</button>
+            <button type="button" onclick="navigateSavedSpotByIndex(${idx})" class="w-9 h-9 rounded-xl bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center text-sm" title="นำทาง">🧭</button>
+            <button type="button" onclick="deleteSpot(${s.id})" class="w-8 h-8 rounded-xl hover:bg-[#FFE4E6] text-[#E11D48] text-xs font-bold">✕</button>
           </div>
         </div>`;
       }).join('');
@@ -1880,18 +2036,18 @@
       if (reportsLayer) {
         reportsLayer.clearLayers();
         reports.forEach(r => {
-          if (r.blurred) L.circle([r.lat, r.lng], { radius: 1000, color: '#E37400', fillColor: '#FBBC04', fillOpacity: 0.14, weight: 1.5 }).bindPopup(`<b>📢 ${escapeHtml(r.status)}</b><br/>${escapeHtml(r.detail)}`).addTo(reportsLayer);
+          if (r.blurred) L.circle([r.lat, r.lng], { radius: 1000, color: '#D97706', fillColor: '#F59E0B', fillOpacity: 0.14, weight: 1.5 }).bindPopup(`<b>📢 ${escapeHtml(r.status)}</b><br/>${escapeHtml(r.detail)}`).addTo(reportsLayer);
           else {
-            const icon = L.divIcon({ className: 'rep-pin', html: `<div class="w-6 h-6 rounded-full bg-[#E37400] border-2 border-white shadow flex items-center justify-center text-[10px]">📢</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+            const icon = L.divIcon({ className: 'rep-pin', html: `<div class="w-6 h-6 rounded-full bg-[#D97706] border-2 border-white shadow flex items-center justify-center text-[10px]">📢</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
             L.marker([r.lat, r.lng], { icon }).bindPopup(`<b>📢 ${escapeHtml(r.status)}</b><br/>${escapeHtml(r.detail)}`).addTo(reportsLayer);
           }
         });
       }
       const el = document.getElementById('community-reports-list');
-      if (!reports.length) { el.innerHTML = `<p class="text-xs text-[#5F6368] text-center py-3">ยังไม่มีรายงานหน้างาน</p>`; return; }
-      el.innerHTML = reports.map(r => `<div class="bg-[#F8F9FA] rounded-xl p-3 cursor-pointer" onclick="if(map) map.setView([${r.lat}, ${r.lng}], 13)">
-        <div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-full bg-[#FEF7E0] text-[#B06000] text-[10px] font-semibold">${escapeHtml(r.status)}</span><span class="text-[10px] text-[#80868B]">${escapeHtml(r.time)}</span></div>
-        <p class="text-xs text-[#202124] mt-1">${escapeHtml(r.detail)}</p>
+      if (!reports.length) { el.innerHTML = `<p class="text-xs text-[#64748B] text-center py-3">ยังไม่มีรายงานหน้างาน</p>`; return; }
+      el.innerHTML = reports.map(r => `<div class="bg-[#F8FAFC] rounded-xl p-3 cursor-pointer" onclick="if(map) map.setView([${r.lat}, ${r.lng}], 13)">
+        <div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-lg bg-[#FEF3C7] text-[#B45309] text-[10px] font-semibold">${escapeHtml(r.status)}</span><span class="text-[10px] text-[#94A3B8]">${escapeHtml(r.time)}</span></div>
+        <p class="text-xs text-[#0F172A] mt-1">${escapeHtml(r.detail)}</p>
       </div>`).join('');
     }
 
@@ -1955,7 +2111,7 @@
         document.getElementById('stat-pressure').textContent = '-- hPa';
         document.getElementById('stat-lure').textContent = '--';
         if (chartAnalytics) { chartAnalytics.destroy(); chartAnalytics = null; }
-        document.getElementById('catch-log-list').innerHTML = `<p class="text-xs text-[#5F6368] text-center py-4">ยังไม่มีประวัติการตกปลา</p>`;
+        document.getElementById('catch-log-list').innerHTML = `<p class="text-xs text-[#64748B] text-center py-4">ยังไม่มีประวัติการตกปลา</p>`;
         return;
       }
       const maxW = Math.max(...catches.map(c => c.weight)), pressures = catches.map(c => c.pressure);
@@ -1973,26 +2129,26 @@
           if (chartAnalytics) chartAnalytics.destroy();
           chartAnalytics = new Chart(canvas.getContext('2d'), {
             type: 'bar',
-            data: { labels: Object.keys(speciesCounts), datasets: [{ data: Object.values(speciesCounts), backgroundColor: ['#1A73E8', '#188038', '#F29900', '#8430CE', '#D93025'], borderRadius: 6 }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#5F6368', font: { size: 11 } }, grid: { display: false } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: '#5F6368' }, grid: { color: '#F1F3F4' } } } }
+            data: { labels: Object.keys(speciesCounts), datasets: [{ data: Object.values(speciesCounts), backgroundColor: ['#0F766E', '#0284C7', '#D97706', '#7C3AED', '#E11D48'], borderRadius: 6 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#64748B', font: { size: 11 } }, grid: { display: false } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: '#64748B' }, grid: { color: '#F1F5F9' } } } }
           });
         }
       }
       document.getElementById('catch-log-list').innerHTML = catches.map(c => `
-        <div class="bg-[#F8F9FA] rounded-xl p-3 flex items-start gap-3">
-          ${c.photo ? `<img src="${c.photo}" alt="รูปปลา" class="w-14 h-14 rounded-xl object-cover shrink-0" />` : `<div class="w-14 h-14 rounded-xl bg-white border border-[#E8EAED] flex items-center justify-center text-2xl shrink-0">🐟</div>`}
+        <div class="bg-[#F8FAFC] rounded-xl p-3 flex items-start gap-3">
+          ${c.photo ? `<img src="${c.photo}" alt="รูปปลา" class="w-14 h-14 rounded-xl object-cover shrink-0" />` : `<div class="w-14 h-14 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center text-2xl shrink-0">🐟</div>`}
           <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold text-[#202124]">${escapeHtml(c.species)} • <span class="text-[#188038]">${c.weight} กก.</span></h4><button type="button" onclick="deleteCatch(${c.id})" class="text-[11px] text-[#D93025] font-semibold">ลบ</button></div>
-            <p class="text-[11px] font-medium text-[#B06000]">🎣 ${escapeHtml(c.lure)}</p>
-            ${c.note ? `<p class="text-[11px] text-[#3C4043]">${escapeHtml(c.note)}</p>` : ''}
-            <p class="text-[10px] text-[#80868B] mt-0.5">${escapeHtml(c.date)} • ${c.temp}°C • ${c.pressure} hPa • ${escapeHtml(c.lunar)}</p>
+            <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold text-[#0F172A]">${escapeHtml(c.species)} • <span class="text-[#0F766E]">${c.weight} กก.</span></h4><button type="button" onclick="deleteCatch(${c.id})" class="text-[11px] text-[#E11D48] font-semibold">ลบ</button></div>
+            <p class="text-[11px] font-medium text-[#B45309]">🎣 ${escapeHtml(c.lure)}</p>
+            ${c.note ? `<p class="text-[11px] text-[#334155]">${escapeHtml(c.note)}</p>` : ''}
+            <p class="text-[10px] text-[#94A3B8] mt-0.5">${escapeHtml(c.date)} • ${c.temp}°C • ${c.pressure} hPa • ${escapeHtml(c.lunar)}</p>
           </div>
         </div>
       `).join('');
     }
 
     // =========================================================================
-    // 10. AI FISH ID, TRUE-NORTH COMPASS, ALERTS & OFFLINE
+    // 10. AI FISH ID, COMPASS, ALERTS & OFFLINE
     // =========================================================================
     function saveGeminiKey() { const k = document.getElementById('input-gemini-key').value.trim(); safeSetStorage(KEYS.GEMINI_KEY, k); showToast(k ? 'บันทึก API Key ในเครื่องแล้ว' : 'ล้าง API Key แล้ว'); }
     function handleAiFishImage(e) {
@@ -2032,7 +2188,7 @@
       document.getElementById('ai-res-habitat').textContent = parsed.habitat || 'น้ำจืด/ทะเล';
       const safetyEl = document.getElementById('ai-res-safety');
       safetyEl.textContent = (parsed.isDangerous ? '⚠️ คำเตือน: ' : '✅ ปลอดภัย: ') + (parsed.safetyNote || '-');
-      safetyEl.className = parsed.isDangerous ? 'p-2 rounded-xl font-semibold bg-[#FCE8E6] text-[#C5221F]' : 'p-2 rounded-xl font-semibold bg-[#E6F4EA] text-[#137333]';
+      safetyEl.className = parsed.isDangerous ? 'p-2 rounded-xl font-semibold bg-[#FFE4E6] text-[#BE123C]' : 'p-2 rounded-xl font-semibold bg-[#CCFBF1] text-[#0F766E]';
       document.getElementById('ai-res-release').textContent = parsed.releaseSize || '-';
       document.getElementById('ai-res-tech').textContent = parsed.technique || '-';
       resBox.classList.remove('hidden');
@@ -2097,7 +2253,7 @@
     }
     function triggerTestAlert(msg = '🔔 อีก 30 นาทีจะเข้าช่วง Major Feeding Time ปลากินจัด!') {
       showToast(msg);
-      if ('Notification' in window && Notification.permission === 'granted') new Notification('ThaiFish Maps', { body: msg });
+      if ('Notification' in window && Notification.permission === 'granted') new Notification('ThaiFish Pro', { body: msg });
     }
 
     function getOfflineCache() { try { return JSON.parse(localStorage.getItem(KEYS.OFFLINE) || '[]'); } catch { return []; } }
@@ -2112,19 +2268,19 @@
       offlineMode = !offlineMode;
       const btn = document.getElementById('btn-offline-mode'), txt = document.getElementById('offline-icon-txt'), badge = document.getElementById('offline-badge');
       if (offlineMode) {
-        btn.className = 'shrink-0 w-8 h-8 rounded-full bg-[#E37400] text-white text-[11px] font-bold flex items-center justify-center shadow-sm transition';
+        btn.className = 'shrink-0 w-8 h-8 rounded-xl bg-[#D97706] text-white text-xs font-bold flex items-center justify-center transition';
         txt.textContent = '📴'; badge.classList.remove('hidden'); showToast('เข้าสู่โหมดออฟไลน์ โหลดข้อมูลจากแคชในเครื่อง');
       } else {
-        btn.className = 'shrink-0 w-8 h-8 rounded-full bg-[#1A73E8] text-white text-[11px] font-bold flex items-center justify-center shadow-sm transition';
-        txt.textContent = '🐟'; badge.classList.add('hidden'); showToast('กลับสู่โหมดออนไลน์แล้ว');
+        btn.className = 'shrink-0 w-8 h-8 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-bold flex items-center justify-center transition';
+        txt.textContent = '📡'; badge.classList.add('hidden'); showToast('กลับสู่โหมดออนไลน์แล้ว');
       }
       fetchAllData(currentLat, currentLng);
     }
     function jumpToOfflineCacheByIndex(idx) { const c = getOfflineCache()[idx]; if (c) { closeModal('modal-offline'); jumpToSpot(c.lat, c.lng, c.name); } }
     function renderOfflineCacheList() {
       const list = getOfflineCache(), el = document.getElementById('offline-cache-list');
-      if (!list.length) { el.innerHTML = `<p class="text-xs text-[#5F6368] text-center py-3">ยังไม่มีข้อมูลที่แคชไว้</p>`; return; }
-      el.innerHTML = list.map((c, idx) => `<div class="bg-[#F8F9FA] rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0 cursor-pointer" onclick="jumpToOfflineCacheByIndex(${idx})"><p class="text-xs font-semibold text-[#202124] truncate">${escapeHtml(c.name)}</p><p class="text-[10px] text-[#80868B]">${escapeHtml(c.savedAt)}</p></div><button type="button" onclick="deleteOfflineCache(${c.id})" class="text-xs text-[#D93025] font-semibold px-2">ลบ</button></div>`).join('');
+      if (!list.length) { el.innerHTML = `<p class="text-xs text-[#64748B] text-center py-3">ยังไม่มีข้อมูลที่แคชไว้</p>`; return; }
+      el.innerHTML = list.map((c, idx) => `<div class="bg-[#F8FAFC] rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0 cursor-pointer" onclick="jumpToOfflineCacheByIndex(${idx})"><p class="text-xs font-semibold text-[#0F172A] truncate">${escapeHtml(c.name)}</p><p class="text-[10px] text-[#94A3B8]">${escapeHtml(c.savedAt)}</p></div><button type="button" onclick="deleteOfflineCache(${c.id})" class="text-xs text-[#E11D48] font-semibold px-2">ลบ</button></div>`).join('');
     }
     function deleteOfflineCache(id) { safeSetStorage(KEYS.OFFLINE, JSON.stringify(getOfflineCache().filter(c => c.id !== id))); renderOfflineCacheList(); }
 
@@ -2136,6 +2292,7 @@
     function openModal(id) {
       if (id === 'modal-offline') renderOfflineCacheList();
       if (id === 'modal-layers') syncLayerModalUI();
+      if (id === 'modal-about') { switchAboutTab('credits'); }
       if (id === 'modal-ai-fish') document.getElementById('input-gemini-key').value = localStorage.getItem(KEYS.GEMINI_KEY) || '';
       document.getElementById(id).classList.remove('hidden');
     }
@@ -2143,7 +2300,7 @@
     function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.remove('hidden'); clearTimeout(t._tmr); t._tmr = setTimeout(() => t.classList.add('hidden'), 2600); }
 
     // =========================================================================
-    // 11. GOOGLE MAPS STYLE SEARCH DROPDOWN
+    // 11. SEARCH BAR
     // =========================================================================
     function initMapSearch() {
       document.addEventListener('pointerdown', (e) => { const w = document.getElementById('map-search-wrapper'); if (w && !w.contains(e.target)) closeSearchDropdown(); });
@@ -2173,15 +2330,15 @@
     }
 
     function renderSearchRow(idx, icon, title, sub) {
-      return `<div class="flex items-center gap-1.5 py-1.5 border-b border-[#F1F3F4] last:border-0">
-        <button type="button" onclick="pickSearchItem(${idx}, false)" class="flex-1 flex items-center gap-3 text-left min-w-0 hover:bg-[#F8F9FA] rounded-xl p-1.5 transition">
-          <span class="w-8 h-8 rounded-full bg-[#F1F3F4] flex items-center justify-center text-sm shrink-0">${icon}</span>
+      return `<div class="flex items-center gap-1.5 py-1.5 border-b border-[#F1F5F9] last:border-0">
+        <button type="button" onclick="pickSearchItem(${idx}, false)" class="flex-1 flex items-center gap-3 text-left min-w-0 hover:bg-[#F8FAFC] rounded-xl p-1.5 transition">
+          <span class="w-8 h-8 rounded-xl bg-[#F1F5F9] flex items-center justify-center text-sm shrink-0">${icon}</span>
           <div class="min-w-0">
-            <p class="text-xs sm:text-sm font-semibold text-[#202124] truncate">${escapeHtml(title)}</p>
-            ${sub ? `<p class="text-[11px] text-[#5F6368] truncate">${escapeHtml(sub)}</p>` : ''}
+            <p class="text-xs sm:text-sm font-semibold text-[#0F172A] truncate">${escapeHtml(title)}</p>
+            ${sub ? `<p class="text-[11px] text-[#64748B] truncate">${escapeHtml(sub)}</p>` : ''}
           </div>
         </button>
-        <button type="button" onclick="pickSearchItem(${idx}, true)" title="นำทาง" class="shrink-0 w-9 h-9 rounded-full bg-[#E8F0FE] hover:bg-[#D2E3FC] text-[#1A73E8] flex items-center justify-center text-sm">🚗</button>
+        <button type="button" onclick="pickSearchItem(${idx}, true)" title="นำทาง" class="shrink-0 w-9 h-9 rounded-xl bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] flex items-center justify-center text-sm">🧭</button>
       </div>`;
     }
 
@@ -2190,9 +2347,9 @@
       const dd = document.getElementById('search-dropdown'), recents = getRecentSearches();
       let html = '';
       if (recents.length > 0) {
-        html += `<div><div class="flex items-center justify-between px-1 mb-1"><span class="text-[11px] font-semibold text-[#5F6368]">ล่าสุด</span><button type="button" onclick="clearRecentSearches()" class="text-[11px] font-semibold text-[#1A73E8]">ล้าง</button></div>${recents.map(r => renderSearchRow(registerSearchItem(r.lat, r.lng, r.name), '🕒', r.name, `${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`)).join('')}</div>`;
+        html += `<div><div class="flex items-center justify-between px-1 mb-1"><span class="text-[11px] font-semibold text-[#64748B]">ล่าสุด</span><button type="button" onclick="clearRecentSearches()" class="text-[11px] font-semibold text-[#0F766E]">ล้าง</button></div>${recents.map(r => renderSearchRow(registerSearchItem(r.lat, r.lng, r.name), '🕒', r.name, `${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`)).join('')}</div>`;
       }
-      html += `<div><p class="text-[11px] font-semibold text-[#5F6368] px-1 mb-1">หมายยอดนิยม</p>${THAI_FISHING_SPOTS.slice(0, 6).map(p => renderSearchRow(registerSearchItem(p.lat, p.lng, p.name), '📍', p.name, p.tag)).join('')}</div>`;
+      html += `<div><p class="text-[11px] font-semibold text-[#64748B] px-1 mb-1">หมายยอดนิยม</p>${THAI_FISHING_SPOTS.slice(0, 6).map(p => renderSearchRow(registerSearchItem(p.lat, p.lng, p.name), '🎣', p.name, p.tag)).join('')}</div>`;
       dd.innerHTML = html;
     }
 
@@ -2209,8 +2366,8 @@
       if (localSpots.length > 0) topHtml += localSpots.slice(0, 5).map(p => renderSearchRow(registerSearchItem(p.lat, p.lng, p.name), '🎣', p.name, p.tag)).join('');
 
       if (gps) { dd.innerHTML = topHtml; return; }
-      dd.innerHTML = topHtml + `<div class="text-center py-2.5 text-xs text-[#1A73E8] font-medium">กำลังค้นหา "${escapeHtml(query)}"...</div>`;
-      if (offlineMode) { dd.innerHTML = topHtml || `<p class="text-xs text-[#5F6368] text-center py-3">โหมดออฟไลน์ — แสดงเฉพาะหมายในเครื่อง</p>`; return; }
+      dd.innerHTML = topHtml + `<div class="text-center py-2.5 text-xs text-[#0F766E] font-medium">กำลังค้นหา "${escapeHtml(query)}"...</div>`;
+      if (offlineMode) { dd.innerHTML = topHtml || `<p class="text-xs text-[#64748B] text-center py-3">โหมดออฟไลน์ — แสดงเฉพาะหมายในเครื่อง</p>`; return; }
 
       if (searchAbortCtrl) searchAbortCtrl.abort();
       searchAbortCtrl = new AbortController();
@@ -2234,10 +2391,10 @@
           });
         }
 
-        if (!items.length && !topHtml) { dd.innerHTML = `<p class="text-xs text-[#5F6368] text-center py-3">ไม่พบสถานที่ "${escapeHtml(query)}"</p>`; return; }
+        if (!items.length && !topHtml) { dd.innerHTML = `<p class="text-xs text-[#64748B] text-center py-3">ไม่พบสถานที่ "${escapeHtml(query)}"</p>`; return; }
         dd.innerHTML = topHtml + items.slice(0, 7).map(p => renderSearchRow(registerSearchItem(p.lat, p.lng, p.title), '📍', p.title, p.sub)).join('');
       } catch (err) {
-        if (err.name !== 'AbortError') dd.innerHTML = topHtml || `<p class="text-xs text-[#D93025] text-center py-2">เชื่อมต่อระบบค้นหาไม่ได้ชั่วคราว</p>`;
+        if (err.name !== 'AbortError') dd.innerHTML = topHtml || `<p class="text-xs text-[#E11D48] text-center py-2">เชื่อมต่อระบบค้นหาไม่ได้ชั่วคราว</p>`;
       }
     }
 
