@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ThaiFish Pro — พยากรณ์และวางแผนตกปลา</title>
+  <title>ThaiFish Pro — พยากรณ์และนำทางตกปลา</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,6 +15,7 @@
     :root {
       --teal: #0F766E;
       --teal-dark: #115E59;
+      --teal-bright: #14B8A6;
       --teal-soft: #F0FDFA;
       --teal-tint: #CCFBF1;
       --sky: #0284C7;
@@ -29,7 +30,7 @@
       --line: #E2E8F0;
       --bg: #F8FAFC;
       --shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
-      --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.22);
+      --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.24);
     }
     * { box-sizing: border-box; }
     html, body {
@@ -64,10 +65,26 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .spin { animation: spin 0.9s linear infinite; }
 
-    /* Top Floating Search */
+    /* Top Area */
     .top-bar { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 30; pointer-events: none; max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
     .alert-bar { pointer-events: auto; background: #BE123C; color: #fff; border-radius: 14px; padding: 7px 12px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }
     .alert-close { background: rgba(255,255,255,0.2); color: #fff; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+
+    /* In-App Turn-by-Turn Navigation HUD */
+    #nav-hud { pointer-events: auto; background: var(--ink); color: #fff; border: 1.5px solid var(--teal-bright); border-radius: 20px; padding: 12px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 10px; }
+    .nav-turn-row { display: flex; align-items: center; gap: 12px; }
+    .nav-turn-badge { width: 48px; height: 48px; border-radius: 14px; background: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+    .nav-turn-dist { font-size: 18px; font-weight: 700; color: #5EEAD4; line-height: 1.15; }
+    .nav-turn-instr { font-size: 13px; font-weight: 600; color: #fff; margin-top: 2px; line-height: 1.3; }
+    .nav-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: rgba(255,255,255,0.08); border-radius: 12px; padding: 7px 8px; text-align: center; }
+    .nav-stat-lbl { font-size: 10px; color: #94A3B8; }
+    .nav-stat-val { font-size: 13px; font-weight: 700; color: #fff; margin-top: 1px; }
+    .nav-ctrl-row { display: flex; align-items: center; gap: 6px; }
+    .nav-btn { height: 34px; padding: 0 11px; border-radius: 10px; background: rgba(255,255,255,0.14); color: #fff; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .nav-btn.on { background: var(--teal); color: #fff; }
+    .nav-btn.stop { background: #BE123C; color: #fff; font-weight: 700; margin-left: auto; padding: 0 14px; }
+
+    /* Search Bar */
     .search-wrap { pointer-events: auto; position: relative; width: 100%; }
     .search-box { background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border: 1px solid #CBD5E1; border-radius: 16px; height: 48px; padding: 0 8px 0 10px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 8px; }
     .brand-badge { width: 32px; height: 32px; border-radius: 11px; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -86,8 +103,9 @@
     .sr-sub { font-size: 11px; color: var(--muted); margin: 0; }
     .sr-nav { width: 34px; height: 34px; border-radius: 10px; background: var(--teal-tint); color: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
 
-    /* Top-Right Tool FABs (Only 2: Layers & Compass) */
-    .map-fabs { position: fixed; right: 12px; top: 76px; z-index: 20; display: flex; flex-direction: column; gap: 8px; }
+    /* Top-Right Map FABs */
+    .map-fabs { position: fixed; right: 12px; top: 76px; z-index: 20; display: flex; flex-direction: column; gap: 8px; transition: top 0.25s; }
+    .map-fabs.nav-offset { top: 208px; }
     .fab-sq { width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,0.96); border: 1px solid #CBD5E1; color: var(--ink); box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; }
     .fab-sq:active { transform: scale(0.95); }
 
@@ -115,13 +133,11 @@
     .coords-txt { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
     .btn-toggle-sheet { width: 34px; height: 34px; border-radius: 11px; background: #F1F5F9; color: var(--ink-2); font-size: 14px; font-weight: 700; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 
-    /* Action Pills (3 distinct actions only) */
     .action-strip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0; scrollbar-width: none; }
     .action-strip::-webkit-scrollbar { display: none; }
     .pill-btn { height: 32px; padding: 0 12px; border-radius: 11px; background: #F1F5F9; color: var(--ink-2); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .pill-btn.primary { background: var(--teal-tint); color: var(--teal); }
 
-    /* Segmented Tabs */
     .seg-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #F1F5F9; padding: 4px; border-radius: 12px; }
     .seg-btn { padding: 6px 4px; border-radius: 9px; font-size: 11px; font-weight: 500; color: var(--muted); text-align: center; }
     .seg-btn.active { background: #fff; color: var(--teal); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
@@ -133,7 +149,6 @@
     .card-title { font-size: 14px; font-weight: 700; margin: 0; color: var(--ink); }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
-    /* Score Hero */
     .hero-top { display: flex; align-items: center; gap: 14px; }
     .hero-box { width: 64px; height: 64px; border-radius: 16px; background: var(--teal); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
     .hero-num { font-size: 28px; font-weight: 700; line-height: 1; }
@@ -143,7 +158,6 @@
     .bar-track { width: 100%; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 4px; }
     .bar-fill { height: 100%; border-radius: 99px; }
 
-    /* Grids */
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -155,24 +169,20 @@
     .soft-box { background: var(--bg); border: 1px solid #F1F5F9; border-radius: 12px; padding: 10px; }
     .chip-color { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 8px; background: #fff; border: 1px solid var(--line); font-size: 10px; font-weight: 500; }
 
-    /* Charts */
     .chart-h-lg { height: 205px; width: 100%; margin-top: 8px; }
     .chart-h-md { height: 175px; width: 100%; margin-top: 8px; }
     .chart-h-sm { height: 155px; width: 100%; margin-top: 8px; }
 
-    /* Calendar */
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
     .cal-cell { padding: 6px 2px; border-radius: 11px; background: var(--bg); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .cal-cell.today { background: var(--teal-soft); box-shadow: inset 0 0 0 2px var(--teal); }
 
-    /* Lists */
     .list-item { background: var(--bg); border-radius: 13px; padding: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .list-item + .list-item { margin-top: 8px; }
     .score-tag { width: 40px; height: 32px; border-radius: 9px; color: #fff; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .thumb { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
     .thumb-empty { width: 54px; height: 54px; border-radius: 12px; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
 
-    /* Footer */
     .sheet-footer { text-align: center; padding: 6px 0 14px; }
     .footer-btn { font-size: 11px; color: var(--muted); padding: 6px 12px; border-radius: 10px; }
     .footer-btn:hover { background: #fff; color: var(--teal); }
@@ -194,13 +204,11 @@
     .btn-ghost { height: 42px; padding: 0 16px; border-radius: 12px; background: #F1F5F9; color: var(--ink-2); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-danger { height: 38px; padding: 0 14px; border-radius: 11px; background: #BE123C; color: #fff; font-size: 12px; font-weight: 700; }
 
-    /* Layer Picker Tiles */
     .layer-opt { padding: 12px 6px; border-radius: 16px; border: 2px solid var(--line); background: var(--bg); text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-2); }
     .layer-opt.on { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); font-weight: 700; }
     .tile-toggle { padding: 10px 12px; border-radius: 12px; border: 1px solid #CBD5E1; background: #fff; font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
     .tile-toggle.on { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
 
-    /* Compass Dial */
     .compass-ring { position: relative; width: 156px; height: 156px; margin: 4px auto; border-radius: 50%; background: var(--bg); border: 4px solid var(--line); display: flex; align-items: center; justify-content: center; }
     .dir-mark { position: absolute; font-size: 12px; font-weight: 700; color: var(--muted); }
     .dir-n { top: 6px; color: var(--rose); } .dir-s { bottom: 6px; } .dir-w { left: 10px; } .dir-e { right: 10px; }
@@ -231,13 +239,49 @@
     </div>
   </div>
 
-  <!-- 2. CLEAN FLOATING SEARCH BAR (ZERO CLUTTER) -->
+  <!-- 2. TOP BAR (SEARCH BAR OR IN-APP NAVIGATION HUD) -->
   <header class="top-bar">
+
+    <!-- IN-APP TURN-BY-TURN NAVIGATION HUD -->
+    <div id="nav-hud" class="hidden">
+      <div class="nav-turn-row">
+        <div id="nav-turn-icon" class="nav-turn-badge">⬆️</div>
+        <div style="min-width:0; flex:1;">
+          <div id="nav-turn-dist" class="nav-turn-dist">กำลังคำนวณเส้นทาง...</div>
+          <div id="nav-turn-instr" class="nav-turn-instr">เตรียมออกเดินทางไปยังหมายตกปลา</div>
+        </div>
+      </div>
+
+      <div class="nav-stats-row">
+        <div>
+          <div class="nav-stat-lbl">เวลาถึง</div>
+          <div id="nav-hud-eta" class="nav-stat-val" style="color:#FBBF24;">-- นาที</div>
+        </div>
+        <div>
+          <div class="nav-stat-lbl">ระยะคงเหลือ</div>
+          <div id="nav-hud-dist" class="nav-stat-val" style="color:#5EEAD4;">-- กม.</div>
+        </div>
+        <div>
+          <div class="nav-stat-lbl">ความเร็ว</div>
+          <div id="nav-hud-speed" class="nav-stat-val">0 กม./ชม.</div>
+        </div>
+      </div>
+
+      <div class="nav-ctrl-row">
+        <button type="button" id="btn-nav-voice" class="nav-btn on" onclick="toggleNavVoice()">🔊 เสียง: เปิด</button>
+        <button type="button" id="btn-nav-follow" class="nav-btn on" onclick="toggleNavFollow()">🎯 ตามรถ</button>
+        <button type="button" class="nav-btn" onclick="openExternalMaps(navTarget.lat, navTarget.lng)" title="เปิดใน Google Maps">🗺️ Maps</button>
+        <button type="button" class="nav-btn stop" onclick="stopLiveNavigation()">⏹ หยุด</button>
+      </div>
+    </div>
+
+    <!-- Safety Alert Banner -->
     <div id="safety-alert-banner" class="alert-bar hidden">
       <span id="safety-alert-text" class="truncate">⚠️ แจ้งเตือนความปลอดภัย</span>
       <button type="button" class="alert-close" onclick="document.getElementById('safety-alert-banner').classList.add('hidden')">ปิด</button>
     </div>
 
+    <!-- Search Bar (Hidden while Navigating to keep Map Clear) -->
     <div id="map-search-wrapper" class="search-wrap">
       <div class="search-box">
         <div class="brand-badge" aria-hidden="true">
@@ -261,8 +305,8 @@
     </div>
   </header>
 
-  <!-- 3. TOP-RIGHT MAP FABs (ONLY LAYERS & COMPASS) -->
-  <div class="map-fabs">
+  <!-- 3. TOP-RIGHT MAP FABs -->
+  <div id="map-fabs" class="map-fabs">
     <button type="button" class="fab-sq" onclick="openModal('modal-layers')" title="รูปแบบและชั้นแผนที่">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
@@ -280,7 +324,7 @@
 
   <!-- 4. DRAGGABLE BOTTOM SHEET -->
   <section id="bottom-sheet">
-    <!-- Riding Bottom-Right FABs (GPS & External Turn-by-Turn Navigation) -->
+    <!-- Riding Bottom-Right FABs (GPS & In-App Navigation) -->
     <div id="sheet-fabs">
       <button type="button" class="fab-sq" onclick="locateUser(true)" title="ตำแหน่งปัจจุบัน (GPS)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.2">
@@ -289,7 +333,7 @@
           <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" stroke-linecap="round"></path>
         </svg>
       </button>
-      <button type="button" class="fab-nav" onclick="openExternalMaps(currentLat, currentLng)" title="เปิดนำทางด้วย Google Maps">
+      <button type="button" class="fab-nav" onclick="startLiveNavigation(currentLat, currentLng, currentLocationName)" title="นำทางในแอปไปยังหมายนี้">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
         <span>นำทาง</span>
       </button>
@@ -533,10 +577,10 @@
         </div>
       </div>
 
-      <!-- Footer Link (Single place for About & Privacy) -->
+      <!-- Footer -->
       <div class="sheet-footer">
         <button type="button" class="footer-btn" onclick="openModal('modal-about')">
-          ℹ️ ThaiFish Pro v2.1 • เครดิตข้อมูล &amp; นโยบายความเป็นส่วนตัว
+          ℹ️ ThaiFish Pro v2.2 • เครดิตข้อมูล &amp; นโยบายความเป็นส่วนตัว
         </button>
       </div>
     </div>
@@ -638,7 +682,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Compass (Real Sensor Only - No Desktop Slider) -->
+  <!-- MODAL 4: Compass -->
   <div id="modal-compass" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-compass')">
     <div class="modal-card" style="max-width:360px; text-align:center;">
       <div class="row-between">
@@ -666,8 +710,9 @@
           <div id="compass-bearing" style="font-size:16px; font-weight:700; color:var(--teal);">--°</div>
         </div>
       </div>
+      <button type="button" class="btn-primary" style="width:100%;" onclick="closeModal('modal-compass'); startLiveNavigation(currentLat, currentLng, currentLocationName)">🧭 เริ่มนำทางในแอป</button>
       <div class="grid-2">
-        <button type="button" class="btn-primary" onclick="openExternalMaps(currentLat, currentLng)">🗺️ นำทาง</button>
+        <button type="button" class="btn-ghost" onclick="openExternalMaps(currentLat, currentLng)">🗺️ Maps ภายนอก</button>
         <button type="button" class="btn-ghost" onclick="copySpotCoords(currentLat, currentLng)">📋 คัดลอกพิกัด</button>
       </div>
     </div>
@@ -691,8 +736,8 @@
     <div class="modal-card" style="max-width:500px;">
       <div class="row-between">
         <div>
-          <h3 class="card-title" style="font-size:16px;">ThaiFish Pro v2.1</h3>
-          <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">แอพพยากรณ์และวางแผนตกปลา</p>
+          <h3 class="card-title" style="font-size:16px;">ThaiFish Pro v2.2</h3>
+          <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">แอพพยากรณ์และนำทางตกปลา</p>
         </div>
         <button type="button" class="modal-close" onclick="closeModal('modal-about')">✕</button>
       </div>
@@ -702,33 +747,32 @@
         <button type="button" id="about-btn-privacy" class="seg-btn" onclick="switchAboutTab('privacy')">นโยบายความเป็นส่วนตัว</button>
       </div>
 
-      <!-- TAB A: Credits & Legal Disclaimers -->
       <div id="about-tab-credits" class="section-stack" style="font-size:11.5px; color:var(--ink-2); line-height:1.55;">
         <div class="soft-box">
           <div style="font-weight:700; color:var(--ink); margin-bottom:5px;">📚 แหล่งข้อมูลและไลบรารี (Attribution)</div>
           <div>• <strong>แผนที่และค้นหาสถานที่:</strong> Esri ArcGIS Online (World Imagery, Street, Topo) — &copy; Esri</div>
           <div>• <strong>สภาพอากาศและคลื่นทะเล:</strong> Open-Meteo Forecast &amp; Marine API (CC BY 4.0)</div>
+          <div>• <strong>เส้นทางนำทางในแอป:</strong> OSRM (Open Source Routing Machine) / &copy; OpenStreetMap Contributors</div>
           <div>• <strong>เรดาร์กลุ่มฝน:</strong> RainViewer Public Weather Maps API</div>
           <div>• <strong>ชื่อตำบล/อำเภอ:</strong> BigDataCloud Reverse Geocoding API</div>
           <div>• <strong>คำนวณดาราศาสตร์ &amp; กราฟ:</strong> SunCalc.js, Leaflet.js, Chart.js</div>
         </div>
         <div style="background:var(--amber-soft); border:1px solid #FDE68A; border-radius:12px; padding:11px; color:#78350F;">
           <div style="font-weight:700; color:#92400E; margin-bottom:4px;">⚠️ ข้อจำกัดความรับผิดชอบและกฎหมายพื้นที่</div>
-          <div>1. ข้อมูลพยากรณ์ คะแนนตกปลา และระดับน้ำทะเลเป็นเพียงค่าประมาณการ ไม่ใช้ทดแทนประกาศเตือนภัยจากกรมอุตุนิยมวิทยาหรือตารางน้ำกรมอุทกศาสตร์ โปรดประเมินความปลอดภัยหน้างานทุกครั้ง</div>
+          <div>1. ข้อมูลพยากรณ์ คะแนนตกปลา ระดับน้ำทะเล และเส้นทางนำทางเป็นเพียงข้อมูลช่วยวางแผน โปรดสังเกตป้ายจราจรและสภาพอากาศหน้างานจริงทุกครั้ง</div>
           <div style="margin-top:4px;">2. ผู้ใช้งานมีหน้าที่ตรวจสอบกฎระเบียบพื้นที่ เขตอุทยานแห่งชาติ เขตทหาร เขตอภัยทาน ฤดูสัตว์น้ำมีไข่ และไม่บุกรุกพื้นที่ส่วนบุคคลด้วยตนเอง</div>
         </div>
         <div class="soft-box">
           <div style="font-weight:700; color:var(--ink);">✉️ ติดต่อผู้พัฒนา</div>
-          <div>อีเมล: <strong style="color:var(--teal);">your-email@example.com</strong> (เปลี่ยนเป็นอีเมลจริงของคุณก่อนเผยแพร่)</div>
+          <div>อีเมล: <strong style="color:var(--teal);">your-email@example.com</strong></div>
         </div>
       </div>
 
-      <!-- TAB B: Privacy Policy -->
       <div id="about-tab-privacy" class="section-stack hidden" style="font-size:11.5px; color:var(--ink-2); line-height:1.55;">
         <div class="soft-box" style="display:flex; flex-direction:column; gap:8px;">
-          <div><strong>1. สิทธิ์ที่แอปขอใช้งาน:</strong> ตำแหน่ง GPS (ใช้แสดงจุดปัจจุบัน ดึงสภาพอากาศ และคำนวณระยะห่าง), รูปภาพ (เฉพาะเมื่อผู้ใช้เลือกแนบรูปลงสมุดปลา), และเซนเซอร์เข็มทิศ</div>
+          <div><strong>1. สิทธิ์ที่แอปขอใช้งาน:</strong> ตำแหน่ง GPS (ใช้แสดงจุดปัจจุบัน ดึงสภาพอากาศ และนำทางในแอป), รูปภาพ (เฉพาะเมื่อผู้ใช้เลือกแนบรูปลงสมุดปลา), และเซนเซอร์เข็มทิศ</div>
           <div><strong>2. การเก็บข้อมูล (Local-First):</strong> หมายส่วนตัว สมุดปลา รูปภาพ แคชออฟไลน์ และประวัติการค้นหาถูกเก็บไว้ในเครื่องของคุณเท่านั้น ไม่มีเซิร์ฟเวอร์กลางเก็บหรือขายข้อมูลส่วนตัว</div>
-          <div><strong>3. บริการภายนอก:</strong> ขณะเชื่อมต่ออินเทอร์เน็ต แอปจะส่งเฉพาะพิกัดละติจูด/ลองจิจูดหรือคำค้นหาไปยัง Open-Meteo, Esri, BigDataCloud และ RainViewer เพื่อดึงข้อมูลสภาพอากาศและแผนที่</div>
+          <div><strong>3. บริการภายนอก:</strong> ขณะเชื่อมต่ออินเทอร์เน็ต แอปจะส่งเฉพาะพิกัดละติจูด/ลองจิจูดหรือคำค้นหาไปยัง Open-Meteo, Esri, OSRM, BigDataCloud และ RainViewer เพื่อคำนวณเส้นทาง อากาศ และแผนที่</div>
         </div>
         <div style="background:var(--rose-soft); border:1px solid #FECDD3; border-radius:12px; padding:12px;">
           <div style="font-weight:700; color:#BE123C; margin-bottom:4px;">🗑️ ล้างข้อมูลส่วนตัวทั้งหมดในเครื่อง</div>
@@ -745,7 +789,7 @@
     </div>
   </div>
 
-  <!-- 6. APPLICATION JAVASCRIPT (STREAMLINED & HIGH-PRECISION) -->
+  <!-- 6. APPLICATION JAVASCRIPT -->
   <script>
     const DEFAULT_LAT = 13.2080;
     const DEFAULT_LNG = 100.9550;
@@ -799,7 +843,7 @@
 
     let map = null, mainMarker = null, userLocationMarker = null;
     let satelliteLayer = null, streetLayer = null, topoLayer = null;
-    let windLayerGroup = null, rainRadarLayer = null, savedSpotsLayer = null;
+    let windLayerGroup = null, rainRadarLayer = null, savedSpotsLayer = null, navRouteLayer = null;
 
     let currentMapType = 'sat';
     let isCenterPinMode = false, showWindRain = false, showSavedMarkers = true;
@@ -815,6 +859,18 @@
 
     let userLat = DEFAULT_LAT, userLng = DEFAULT_LNG, deviceHeading = 0, hasAbsoluteCompass = false;
     let pendingCatchPhoto = '';
+
+    // In-App Turn-by-Turn Navigation State
+    let navWatchId = null;
+    let navTarget = null;
+    let navSteps = [];
+    let navStepIndex = 0;
+    let navVoiceOn = true;
+    let navFollowOn = true;
+    let navLastSpokenKey = '';
+    let navLastRouteAt = 0;
+    let navLastRoutePos = null;
+    let navWakeLock = null;
 
     function getLocalHourIso(date = new Date()) {
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${String(date.getHours()).padStart(2, '0')}`;
@@ -857,6 +913,7 @@
 
       windLayerGroup = L.layerGroup();
       savedSpotsLayer = L.layerGroup().addTo(map);
+      navRouteLayer = L.layerGroup().addTo(map);
 
       const pinIcon = L.divIcon({
         className: 'tf-pin',
@@ -868,15 +925,23 @@
 
       map.on('click', (e) => {
         closeSearchDropdown();
+        if (navTarget) return; // Don't accidentally move target pin while navigating
         if (isCenterPinMode) { map.panTo(e.latlng); return; }
         updatePin(e.latlng.lat, e.latlng.lng, true);
       });
+      map.on('dragstart', () => {
+        // If user manually pans the map while navigating, pause auto-follow
+        if (navTarget && navFollowOn) {
+          navFollowOn = false;
+          document.getElementById('btn-nav-follow').classList.remove('on');
+        }
+      });
       mainMarker.on('drag', (e) => { const p = e.target.getLatLng(); updateCoordsText(p.lat, p.lng); });
       mainMarker.on('dragend', (e) => { const p = e.target.getLatLng(); updatePin(p.lat, p.lng, false); });
-      map.on('move', () => { if (isCenterPinMode) { const c = map.getCenter(); updateCoordsText(c.lat, c.lng); } });
+      map.on('move', () => { if (isCenterPinMode && !navTarget) { const c = map.getCenter(); updateCoordsText(c.lat, c.lng); } });
       map.on('moveend', () => {
         if (showWindRain) renderWindVectors();
-        if (!isCenterPinMode) return;
+        if (!isCenterPinMode || navTarget) return;
         const c = map.getCenter();
         currentLat = c.lat; currentLng = c.lng; manualWaterOverride = false;
         triggerDebouncedFetch(c.lat, c.lng);
@@ -896,7 +961,7 @@
           html: `<div style="position:relative;display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:-15px 0 0 -15px;"><span class="pin-pulse" style="position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(20,184,166,0.4);"></span><div style="position:relative;width:15px;height:15px;border-radius:50%;background:#0891B2;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div></div>`,
           iconSize: [0, 0]
         });
-        userLocationMarker = L.marker([lat, lng], { icon: gpsDot, interactive: false }).addTo(map);
+        userLocationMarker = L.marker([lat, lng], { icon: gpsDot, interactive: false, zIndexOffset: 500 }).addTo(map);
       }
     }
 
@@ -930,6 +995,259 @@
       );
     }
 
+    // =========================================================================
+    // 1.5 IN-APP TURN-BY-TURN GPS NAVIGATION + THAI VOICE
+    // =========================================================================
+    function formatDistThai(meters) {
+      if (meters < 1000) return `${Math.max(10, Math.round(meters / 10) * 10)} ม.`;
+      return `${(meters / 1000).toFixed(1)} กม.`;
+    }
+
+    function formatThaiManeuver(step) {
+      const type = step?.maneuver?.type || '';
+      const mod = step?.maneuver?.modifier || '';
+      const road = step?.name ? ` เข้าสู่ ${step.name}` : '';
+
+      if (type === 'arrive') return { icon: '🏁', text: `ถึงจุดหมาย ${navTarget?.name || 'หมายตกปลา'}` };
+      if (type === 'roundabout' || type === 'rotary') {
+        const exit = step.maneuver.exit ? ` ทางออกที่ ${step.maneuver.exit}` : '';
+        return { icon: '🔄', text: `เข้าวงเวียน${exit}${road}` };
+      }
+      if (mod === 'uturn') return { icon: '↩️', text: `กลับรถ${road}` };
+      if (mod === 'sharp left') return { icon: '⬅️', text: `เลี้ยวซ้ายหักศอก${road}` };
+      if (mod === 'left') return { icon: '⬅️', text: `เลี้ยวซ้าย${road}` };
+      if (mod === 'slight left') return { icon: '↖️', text: `ชิดซ้าย${road}` };
+      if (mod === 'sharp right') return { icon: '➡️', text: `เลี้ยวขวาหักศอก${road}` };
+      if (mod === 'right') return { icon: '➡️', text: `เลี้ยวขวา${road}` };
+      if (mod === 'slight right') return { icon: '↗️', text: `ชิดขวา${road}` };
+      if (type === 'depart') return { icon: '⬆️', text: `ออกเดินทางตรงไป${road}` };
+      return { icon: '⬆️', text: `ตรงไปตามเส้นทาง${road}` };
+    }
+
+    function speakThai(text) {
+      if (!navVoiceOn || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'th-TH';
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function toggleNavVoice() {
+      navVoiceOn = !navVoiceOn;
+      const btn = document.getElementById('btn-nav-voice');
+      btn.classList.toggle('on', navVoiceOn);
+      btn.textContent = navVoiceOn ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+      if (!navVoiceOn && 'speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch {}
+    }
+
+    function toggleNavFollow() {
+      navFollowOn = !navFollowOn;
+      document.getElementById('btn-nav-follow').classList.toggle('on', navFollowOn);
+      if (navFollowOn && map) map.setView([userLat, userLng], Math.max(map.getZoom(), 16), { animate: true });
+    }
+
+    async function requestScreenWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !navWakeLock) {
+          navWakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch {}
+    }
+
+    function releaseScreenWakeLock() {
+      try { if (navWakeLock) { navWakeLock.release(); navWakeLock = null; } } catch {}
+    }
+
+    function startLiveNavigation(targetLat, targetLng, targetName) {
+      navTarget = { lat: targetLat, lng: targetLng, name: targetName || `พิกัด ${targetLat.toFixed(4)}, ${targetLng.toFixed(4)}` };
+      navSteps = [];
+      navStepIndex = 0;
+      navLastSpokenKey = '';
+      navFollowOn = true;
+
+      document.getElementById('nav-hud').classList.remove('hidden');
+      document.getElementById('map-search-wrapper').classList.add('hidden');
+      document.getElementById('map-fabs').classList.add('nav-offset');
+      document.getElementById('btn-nav-follow').classList.add('on');
+      document.getElementById('nav-turn-icon').textContent = '🧭';
+      document.getElementById('nav-turn-dist').textContent = 'กำลังค้นหาเส้นทาง...';
+      document.getElementById('nav-turn-instr').textContent = `ปลายทาง: ${navTarget.name}`;
+
+      setSheetState('peek');
+      if (mainMarker) mainMarker.setLatLng([targetLat, targetLng]).addTo(map);
+      if (isCenterPinMode) document.getElementById('center-pin-overlay').classList.add('hidden');
+
+      requestScreenWakeLock();
+      showToast(`เริ่มนำทางไปยัง "${navTarget.name}"`);
+      fetchInAppRoute(userLat, userLng, targetLat, targetLng, true);
+
+      if (navigator.geolocation) {
+        if (navWatchId !== null) navigator.geolocation.clearWatch(navWatchId);
+        navWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            userLat = pos.coords.latitude;
+            userLng = pos.coords.longitude;
+            const speedKmh = pos.coords.speed != null && pos.coords.speed > 0 ? Math.round(pos.coords.speed * 3.6) : 0;
+            if (pos.coords.heading != null && !isNaN(pos.coords.heading)) deviceHeading = pos.coords.heading;
+
+            updateUserGPSMarker(userLat, userLng);
+            if (navFollowOn && map) map.panTo([userLat, userLng], { animate: true, duration: 0.4 });
+            updateInAppNavProgress(userLat, userLng, speedKmh);
+          },
+          () => showToast('กรุณาเปิด GPS บนมือถือเพื่อติดตามตำแหน่งสด'),
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 2000 }
+        );
+      }
+    }
+
+    function stopLiveNavigation() {
+      if (navWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(navWatchId);
+        navWatchId = null;
+      }
+      navTarget = null;
+      navSteps = [];
+      if (navRouteLayer) navRouteLayer.clearLayers();
+      releaseScreenWakeLock();
+      if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch {}
+
+      document.getElementById('nav-hud').classList.add('hidden');
+      document.getElementById('map-search-wrapper').classList.remove('hidden');
+      document.getElementById('map-fabs').classList.remove('nav-offset');
+      if (isCenterPinMode) {
+        document.getElementById('center-pin-overlay').classList.remove('hidden');
+        if (mainMarker) map.removeLayer(mainMarker);
+      }
+      showToast('หยุดการนำทางแล้ว');
+    }
+
+    async function fetchInAppRoute(fromLat, fromLng, toLat, toLng, isInitial = false) {
+      if (!map || !navRouteLayer || !navTarget) return;
+      navLastRouteAt = Date.now();
+      navLastRoutePos = { lat: fromLat, lng: fromLng };
+
+      const straightMeters = haversineKm(fromLat, fromLng, toLat, toLng) * 1000;
+      const drawStraightFallback = () => {
+        navRouteLayer.clearLayers();
+        navSteps = [];
+        L.polyline([[fromLat, fromLng], [toLat, toLng]], { color: '#14B8A6', weight: 4, dashArray: '8, 8', opacity: 0.9 }).addTo(navRouteLayer);
+        document.getElementById('nav-turn-icon').textContent = '🧭';
+        document.getElementById('nav-turn-dist').textContent = `ตรงไป ${formatDistThai(straightMeters)}`;
+        document.getElementById('nav-turn-instr').textContent = `โหมดเส้นตรงไปยัง ${navTarget.name} (ทิศ ${Math.round(calcBearing(fromLat, fromLng, toLat, toLng))}°)`;
+        document.getElementById('nav-hud-dist').textContent = formatDistThai(straightMeters);
+        const mins = Math.max(1, Math.round((straightMeters / 1000) / 40 * 60));
+        document.getElementById('nav-hud-eta').textContent = mins >= 60 ? `${Math.floor(mins / 60)} ชม. ${mins % 60} น.` : `~${mins} นาที`;
+        if (isInitial) map.fitBounds(L.latLngBounds([[fromLat, fromLng], [toLat, toLng]]), { padding: [60, 170], maxZoom: 16 });
+      };
+
+      if (!navigator.onLine) { drawStraightFallback(); return; }
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson&steps=true`;
+        const data = await fetchWithTimeout(url, 6000);
+        if (!data?.routes?.length) { drawStraightFallback(); return; }
+
+        const route = data.routes[0];
+        const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+        navRouteLayer.clearLayers();
+        L.polyline(coords, { color: '#0F172A', weight: 9, opacity: 0.85 }).addTo(navRouteLayer);
+        const roadLine = L.polyline(coords, { color: '#14B8A6', weight: 5, opacity: 1 }).addTo(navRouteLayer);
+
+        navSteps = route.legs?.[0]?.steps || [];
+        navStepIndex = 0;
+
+        document.getElementById('nav-hud-dist').textContent = formatDistThai(route.distance);
+        const mins = Math.max(1, Math.round(route.duration / 60));
+        document.getElementById('nav-hud-eta').textContent = mins >= 60 ? `${Math.floor(mins / 60)} ชม. ${mins % 60} น.` : `${mins} นาที`;
+
+        updateTurnStepDisplay(fromLat, fromLng, isInitial);
+
+        if (isInitial) {
+          map.fitBounds(roadLine.getBounds(), { padding: [60, 180], maxZoom: 16 });
+        }
+      } catch {
+        drawStraightFallback();
+      }
+    }
+
+    function updateTurnStepDisplay(uLat, uLng, announce = false) {
+      if (!navTarget) return;
+      const distToTargetM = haversineKm(uLat, uLng, navTarget.lat, navTarget.lng) * 1000;
+
+      if (distToTargetM <= 45) {
+        document.getElementById('nav-turn-icon').textContent = '🏁';
+        document.getElementById('nav-turn-dist').textContent = 'ถึงหมายแล้ว!';
+        document.getElementById('nav-turn-instr').textContent = navTarget.name;
+        document.getElementById('nav-hud-dist').textContent = `${Math.round(distToTargetM)} ม.`;
+        document.getElementById('nav-hud-eta').textContent = 'ถึงแล้ว';
+        if (navLastSpokenKey !== 'arrived') {
+          navLastSpokenKey = 'arrived';
+          speakThai(`ถึงหมายตกปลา ${navTarget.name} แล้วครับ`);
+          showToast('🏁 ถึงหมายตกปลาแล้ว!');
+        }
+        return;
+      }
+
+      if (!navSteps.length) {
+        document.getElementById('nav-turn-icon').textContent = '🧭';
+        document.getElementById('nav-turn-dist').textContent = `ตรงไป ${formatDistThai(distToTargetM)}`;
+        document.getElementById('nav-turn-instr').textContent = `ปลายทาง: ${navTarget.name} (ทิศ ${Math.round(calcBearing(uLat, uLng, navTarget.lat, navTarget.lng))}°)`;
+        document.getElementById('nav-hud-dist').textContent = formatDistThai(distToTargetM);
+        return;
+      }
+
+      // Advance to the next step once user passes close to the current maneuver point
+      while (navStepIndex < navSteps.length - 1) {
+        const loc = navSteps[navStepIndex + 1]?.maneuver?.location;
+        if (!loc) break;
+        const dNext = haversineKm(uLat, uLng, loc[1], loc[0]) * 1000;
+        if (dNext < 35) navStepIndex++;
+        else break;
+      }
+
+      const nextStep = navSteps[Math.min(navStepIndex + 1, navSteps.length - 1)] || navSteps[navStepIndex];
+      const mLoc = nextStep?.maneuver?.location;
+      const distToTurn = mLoc ? haversineKm(uLat, uLng, mLoc[1], mLoc[0]) * 1000 : distToTargetM;
+      const mv = formatThaiManeuver(nextStep);
+
+      document.getElementById('nav-turn-icon').textContent = mv.icon;
+      document.getElementById('nav-turn-dist').textContent = `อีก ${formatDistThai(distToTurn)}`;
+      document.getElementById('nav-turn-instr').textContent = mv.text;
+
+      // Estimate remaining route distance from current step onward
+      let remDist = distToTurn;
+      let remDur = (distToTurn / 1000) / 40 * 3600;
+      for (let i = navStepIndex + 1; i < navSteps.length; i++) {
+        remDist += (navSteps[i].distance || 0);
+        remDur += (navSteps[i].duration || 0);
+      }
+      document.getElementById('nav-hud-dist').textContent = formatDistThai(remDist);
+      const mins = Math.max(1, Math.round(remDur / 60));
+      document.getElementById('nav-hud-eta').textContent = mins >= 60 ? `${Math.floor(mins / 60)} ชม. ${mins % 60} น.` : `${mins} นาที`;
+
+      // Speak instruction once when starting or approaching within 180m of the turn
+      const speakKey = `${navStepIndex}_${distToTurn <= 180 ? 'near' : 'far'}`;
+      if ((announce || distToTurn <= 180) && navLastSpokenKey !== speakKey) {
+        navLastSpokenKey = speakKey;
+        speakThai(`อีก ${formatDistThai(distToTurn)} ${mv.text}`);
+      }
+    }
+
+    function updateInAppNavProgress(uLat, uLng, speedKmh) {
+      if (!navTarget) return;
+      document.getElementById('nav-hud-speed').textContent = `${speedKmh} กม./ชม.`;
+      updateTurnStepDisplay(uLat, uLng, false);
+
+      // Periodic route refresh every 20s if user moved > 60m (auto-reroute if off-track)
+      const movedM = navLastRoutePos ? haversineKm(uLat, uLng, navLastRoutePos.lat, navLastRoutePos.lng) * 1000 : 999;
+      if (Date.now() - navLastRouteAt > 20000 && movedM > 60) {
+        fetchInAppRoute(uLat, uLng, navTarget.lat, navTarget.lng, false);
+      }
+    }
+
     function openExternalMaps(lat, lng) {
       const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
       const win = window.open(url, '_blank', 'noopener,noreferrer');
@@ -951,7 +1269,7 @@
     }
 
     // =========================================================================
-    // 1.5 LAYERS & MAP CONTROLS
+    // 1.8 LAYERS & MAP CONTROLS
     // =========================================================================
     function setMapLayerType(type) {
       if (!map) return;
@@ -993,7 +1311,7 @@
 
     function jumpToSpot(lat, lng, name) {
       if (map) { map.setView([lat, lng], 13); fixMapSize(); }
-      if (isCenterPinMode) {
+      if (isCenterPinMode && !navTarget) {
         currentLat = lat; currentLng = lng; manualWaterOverride = false;
         updateCoordsText(lat, lng); triggerDebouncedFetch(lat, lng, name);
       } else updatePin(lat, lng, false, name);
@@ -1075,7 +1393,13 @@
         (pos) => {
           userLat = pos.coords.latitude; userLng = pos.coords.longitude;
           updateUserGPSMarker(userLat, userLng);
-          jumpToSpot(userLat, userLng, null);
+          if (navTarget) {
+            navFollowOn = true;
+            document.getElementById('btn-nav-follow').classList.add('on');
+            if (map) map.setView([userLat, userLng], 16, { animate: true });
+          } else {
+            jumpToSpot(userLat, userLng, null);
+          }
           if (notify) showToast('ย้ายแผนที่มายังตำแหน่งปัจจุบันแล้ว');
         },
         () => { if (notify) showToast('ไม่สามารถเข้าถึง GPS ได้ กรุณาเปิดตำแหน่งที่ตั้งบนมือถือ'); },
@@ -1165,7 +1489,6 @@
           customName ? Promise.resolve(null) : fetchWithTimeout(bdcUrl, 4500)
         ]);
 
-        // Auto-fallback to Offline Cache if weather API unreachable
         if (!weatherRes || !weatherRes.current) {
           const cached = findNearestOfflineCache(lat, lng);
           if (cached) {
@@ -1176,7 +1499,6 @@
             showToast(`ไม่มีสัญญาณ • โหลดแคชออฟไลน์: ${cached.name}`);
             return;
           }
-          // Otherwise use simulated fallback
           currentLocationName = customName || `พิกัด ${fLat}, ${fLng}`;
           lastData = { lat, lng, locationName: currentLocationName, weather: createFallbackWeather(), marine: null, astro: calculateAstronomy(lat, lng, new Date(), false), usedFallback: true };
           renderAll(lastData);
@@ -1657,7 +1979,7 @@
     }
 
     // =========================================================================
-    // 8. SAVED SPOTS
+    // 8. SAVED SPOTS (DIRECT IN-APP NAVIGATION)
     // =========================================================================
     function getSavedSpots() { try { return JSON.parse(localStorage.getItem(KEYS.SPOTS) || '[]'); } catch { return []; } }
     function openSaveSpotModal() { document.getElementById('input-spot-name').value = currentLocationName; document.getElementById('input-spot-note').value = ''; openModal('modal-save-spot'); }
@@ -1670,7 +1992,7 @@
     }
     function deleteSpot(id) { safeSetStorage(KEYS.SPOTS, JSON.stringify(getSavedSpots().filter(s => s.id !== id))); renderSavedSpots(); showToast('ลบหมายส่วนตัวแล้ว'); }
     function jumpToSavedSpotByIndex(idx) { const s = getSavedSpots()[idx]; if (s) jumpToSpot(s.lat, s.lng, s.name); }
-    function navigateSavedSpotByIndex(idx) { const s = getSavedSpots()[idx]; if (s) openExternalMaps(s.lat, s.lng); }
+    function navigateSavedSpotByIndex(idx) { const s = getSavedSpots()[idx]; if (s) startLiveNavigation(s.lat, s.lng, s.name); }
 
     function renderSavedSpots() {
       const spots = getSavedSpots();
@@ -1694,7 +2016,7 @@
             <div style="font-size:10px;color:#94A3B8;margin-top:2px;">${s.lat.toFixed(4)}, ${s.lng.toFixed(4)} • ${escapeHtml(s.savedAt)}</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            <button type="button" class="sr-nav" onclick="navigateSavedSpotByIndex(${idx})" title="เปิดนำทาง">🗺️</button>
+            <button type="button" class="sr-nav" onclick="navigateSavedSpotByIndex(${idx})" title="นำทางในแอป">🧭</button>
             <button type="button" class="btn-clear" style="color:var(--rose);" onclick="deleteSpot(${s.id})" title="ลบ">✕</button>
           </div>
         </div>`;
@@ -1863,7 +2185,7 @@
     function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.remove('hidden'); clearTimeout(t._tmr); t._tmr = setTimeout(() => t.classList.add('hidden'), 2600); }
 
     // =========================================================================
-    // 11. SEARCH BAR
+    // 11. SEARCH BAR (WITH DIRECT IN-APP NAVIGATION BUTTON)
     // =========================================================================
     function initMapSearch() {
       document.addEventListener('pointerdown', (e) => { const w = document.getElementById('map-search-wrapper'); if (w && !w.contains(e.target)) closeSearchDropdown(); });
@@ -1889,7 +2211,7 @@
     function pickSearchItem(idx, launchNav = false) {
       const item = currentSearchItems[idx]; if (!item) return;
       selectSearchResult(item.lat, item.lng, item.name, true);
-      if (launchNav) openExternalMaps(item.lat, item.lng);
+      if (launchNav) setTimeout(() => startLiveNavigation(item.lat, item.lng, item.name), 250);
     }
 
     function renderSearchRow(idx, icon, title, sub) {
@@ -1898,7 +2220,7 @@
           <span class="sr-icon">${icon}</span>
           <div style="min-width:0;flex:1;"><p class="sr-title truncate">${escapeHtml(title)}</p>${sub ? `<p class="sr-sub truncate">${escapeHtml(sub)}</p>` : ''}</div>
         </button>
-        <button type="button" class="sr-nav" onclick="pickSearchItem(${idx}, true)" title="เปิดนำทาง">🗺️</button>
+        <button type="button" class="sr-nav" onclick="pickSearchItem(${idx}, true)" title="นำทางในแอป">🧭</button>
       </div>`;
     }
 
@@ -1963,7 +2285,7 @@
       input.value = name; document.getElementById('btn-clear-search').classList.remove('hidden');
       if (shouldSave) saveRecentSearch({ lat, lng, name });
       if (map) { map.flyTo([lat, lng], 13, { duration: 1.0 }); fixMapSize(); }
-      if (isCenterPinMode) {
+      if (isCenterPinMode && !navTarget) {
         currentLat = lat; currentLng = lng; manualWaterOverride = false;
         updateCoordsText(lat, lng); triggerDebouncedFetch(lat, lng, name);
       } else updatePin(lat, lng, false, name);
