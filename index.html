@@ -34,7 +34,7 @@
     }
     * { box-sizing: border-box; }
     html, body {
-      height: 100dvh; width: 100%; margin: 0; padding: 0; overflow: hidden;
+      height: 100vh; height: 100dvh; width: 100%; margin: 0; padding: 0; overflow: hidden;
       font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
       background: #E2E8F0; color: var(--ink);
       -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
@@ -45,7 +45,7 @@
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* Map */
-    #map { width: 100%; height: 100dvh; z-index: 0; background: #CBD5E1; touch-action: pan-x pan-y; }
+    #map { width: 100%; height: 100vh; height: 100dvh; z-index: 0; background: #CBD5E1; touch-action: pan-x pan-y; }
     .leaflet-top.leaflet-left { top: 76px; left: 6px; }
     .leaflet-control-zoom { border: 1px solid #CBD5E1 !important; box-shadow: var(--shadow) !important; border-radius: 14px !important; overflow: hidden; }
     .leaflet-control-zoom a { width: 36px !important; height: 36px !important; line-height: 36px !important; font-size: 18px !important; font-weight: 600 !important; color: var(--ink) !important; border: none !important; background: #fff !important; }
@@ -57,7 +57,7 @@
     .buoy-head { width: 38px; height: 38px; border-radius: 50%; background: var(--teal); border: 3px solid #fff; box-shadow: 0 3px 10px rgba(15,23,42,0.45); display: flex; align-items: center; justify-content: center; }
     .buoy-dot { width: 11px; height: 11px; border-radius: 50%; background: #F59E0B; border: 1.5px solid #fff; }
     .buoy-stem { width: 4px; height: 12px; background: var(--ink); border-radius: 0 0 4px 4px; margin-top: -2px; }
-    #wind-legend { position: fixed; left: 12px; bottom: 44dvh; z-index: 20; background: rgba(255,255,255,0.95); border: 1px solid #CBD5E1; border-radius: 14px; padding: 8px 12px; box-shadow: var(--shadow); font-size: 11px; color: var(--ink-2); }
+    #wind-legend { position: fixed; left: 12px; bottom: 44vh; bottom: 44dvh; z-index: 20; background: rgba(255,255,255,0.95); border: 1px solid #CBD5E1; border-radius: 14px; padding: 8px 12px; box-shadow: var(--shadow); font-size: 11px; color: var(--ink-2); }
     .legend-row { display: flex; align-items: center; gap: 10px; font-size: 10px; margin-top: 4px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .pin-pulse { animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
@@ -93,7 +93,7 @@
     .btn-clear { width: 30px; height: 30px; border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .btn-search { height: 34px; padding: 0 14px; border-radius: 11px; background: var(--teal); color: #fff; font-size: 12px; font-weight: 600; flex-shrink: 0; }
     .btn-search:active { background: var(--teal-dark); }
-    #search-dropdown { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 50; background: #fff; border: 1px solid #CBD5E1; border-radius: 18px; box-shadow: var(--shadow-lg); max-height: 58dvh; overflow-y: auto; padding: 10px; }
+    #search-dropdown { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 50; background: #fff; border: 1px solid #CBD5E1; border-radius: 18px; box-shadow: var(--shadow-lg); max-height: 58vh; max-height: 58dvh; overflow-y: auto; padding: 10px; }
     .sr-row { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid #F1F5F9; }
     .sr-row:last-child { border-bottom: none; }
     .sr-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 5px 6px; border-radius: 12px; }
@@ -115,7 +115,7 @@
       background: #fff; border-top: 1px solid #CBD5E1; border-radius: 24px 24px 0 0;
       box-shadow: 0 -6px 26px rgba(15, 23, 42, 0.16);
       display: flex; flex-direction: column; max-width: 740px; margin: 0 auto;
-      height: 43dvh; transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      height: 43vh; height: 43dvh; transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: height; padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     #bottom-sheet.dragging { transition: none; }
@@ -206,7 +206,7 @@
     .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.48); display: flex; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.bottom { align-items: flex-end; padding: 0; }
     @media (min-width: 600px) { .modal-bg.bottom { align-items: center; padding: 16px; } }
-    .modal-card { background: #fff; border-radius: 24px; width: 100%; max-width: 460px; max-height: 88dvh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 14px; }
+    .modal-card { background: #fff; border-radius: 24px; width: 100%; max-width: 460px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 14px; }
     .modal-bg.bottom .modal-card { border-radius: 24px 24px 0 0; }
     @media (min-width: 600px) { .modal-bg.bottom .modal-card { border-radius: 24px; } }
     .modal-close { width: 32px; height: 32px; border-radius: 10px; color: var(--muted); font-size: 18px; display: flex; align-items: center; justify-content: center; }
@@ -273,7 +273,7 @@
       <div class="nav-ctrl-row">
         <button type="button" id="btn-nav-voice" class="nav-btn on" onclick="toggleNavVoice()">🔊 เสียง: เปิด</button>
         <button type="button" id="btn-nav-follow" class="nav-btn on" onclick="toggleNavFollow()">🎯 ตามรถ</button>
-        <button type="button" class="nav-btn" onclick="openExternalMaps(navTarget.lat, navTarget.lng)" title="เปิดใน Google Maps">🗺️ Maps</button>
+        <button type="button" class="nav-btn" onclick="if(navTarget) openExternalMaps(navTarget.lat, navTarget.lng)" title="เปิดใน Google Maps">🗺️ Maps</button>
         <button type="button" class="nav-btn stop" onclick="stopLiveNavigation()">⏹ หยุด</button>
       </div>
     </div>
@@ -600,7 +600,7 @@
       <!-- Footer -->
       <div class="sheet-footer">
         <button type="button" class="footer-btn" onclick="openModal('modal-about')">
-          ℹ️ ThaiFish Pro v2.3 • เครดิตข้อมูล &amp; นโยบายความเป็นส่วนตัว
+          ℹ️ ThaiFish Pro v2.4 • เครดิตข้อมูล &amp; นโยบายความเป็นส่วนตัว
         </button>
       </div>
     </div>
@@ -745,7 +745,7 @@
         <h3 class="card-title" style="font-size:16px;">💾 พยากรณ์ออฟไลน์ (7 วัน)</h3>
         <button type="button" class="modal-close" onclick="closeModal('modal-offline')">✕</button>
       </div>
-      <p style="font-size:12px; color:var(--muted); margin:0; line-height:1.5;">บันทึกข้อมูลพยากรณ์ของหมายนี้เก็บไว้ในเครื่อง เมื่อไม่มีสัญญาณอินเทอร์เน็ต แอปจะดึงข้อมูลที่บันทึกไว้ขึ้นมาแสดงโดยอัตโนมัติ</p>
+      <p style="font-size:12px; color:var(--muted); margin:0; line-height:1.5;">บันทึกข้อมูลพยากรณ์ของหมายนี้เก็บไว้ในเครื่อง เมื่อไม่มีสัญญาณอินเทอร์เน็ต แอปจะดึงข้อมูลที่บันทึกไว้ในรัศมี 50 กม. ขึ้นมาแสดงโดยอัตโนมัติ</p>
       <button type="button" class="btn-primary" style="width:100%;" onclick="saveCurrentSpotOffline()">💾 บันทึกจุดนี้ไว้ดูออฟไลน์</button>
       <div id="offline-cache-list" style="max-height:220px; overflow-y:auto;"></div>
     </div>
@@ -756,7 +756,7 @@
     <div class="modal-card" style="max-width:500px;">
       <div class="row-between">
         <div>
-          <h3 class="card-title" style="font-size:16px;">ThaiFish Pro v2.3</h3>
+          <h3 class="card-title" style="font-size:16px;">ThaiFish Pro v2.4</h3>
           <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">พยากรณ์แยกตามชนิดปลาและนำทางตกปลา</p>
         </div>
         <button type="button" class="modal-close" onclick="closeModal('modal-about')">✕</button>
@@ -784,7 +784,8 @@
         </div>
         <div class="soft-box">
           <div style="font-weight:700; color:var(--ink);">✉️ ติดต่อผู้พัฒนา</div>
-          <div>อีเมล: <strong style="color:var(--teal);">your-email@example.com</strong></div>
+          <!-- TODO: เปลี่ยนเป็นอีเมลติดต่อจริงของผู้พัฒนาก่อนเผยแพร่ -->
+          <div>อีเมล: <strong style="color:var(--teal);">support@thaifishpro.app</strong></div>
         </div>
       </div>
 
@@ -888,15 +889,17 @@
     let sheetState = 'half', activeTab = 'overview';
     let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
     let lastData = null, debounceTimer = null;
+    let fetchSeq = 0, fetchAbortCtrl = null;
     let chart24h = null, chartTide = null, chartAnalytics = null;
 
-    let userLat = DEFAULT_LAT, userLng = DEFAULT_LNG, deviceHeading = 0, hasAbsoluteCompass = false;
+    let userLat = DEFAULT_LAT, userLng = DEFAULT_LNG, hasRealUserGPS = false;
+    let deviceHeading = 0, hasAbsoluteCompass = false, compassListenerBound = false;
     let pendingCatchPhoto = '';
 
     // In-App Turn-by-Turn Navigation State
-    let navWatchId = null, navTarget = null, navSteps = [], navStepIndex = 0;
+    let navWatchId = null, navTarget = null, navSteps = [], navRouteCoords = [], navStepIndex = 0;
     let navVoiceOn = true, navFollowOn = true, navLastSpokenKey = '';
-    let navLastRouteAt = 0, navLastRoutePos = null, navWakeLock = null;
+    let navLastRouteAt = 0, navWakeLock = null, navInitialRouteFetched = false;
 
     function getLocalHourIso(date = new Date()) {
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${String(date.getHours()).padStart(2, '0')}`;
@@ -915,6 +918,10 @@
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function safeNum(val, fallback = 0) {
+      return (typeof val === 'number' && !isNaN(val)) ? val : fallback;
     }
 
     // =========================================================================
@@ -1004,7 +1011,12 @@
       });
 
       window.addEventListener('resize', fixMapSize);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) fixMapSize(); });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          fixMapSize();
+          if (navTarget) requestScreenWakeLock();
+        }
+      });
       fixMapSize();
     }
 
@@ -1033,6 +1045,7 @@
           if (resolved) return;
           resolved = true; clearTimeout(fallbackTimer);
           userLat = pos.coords.latitude; userLng = pos.coords.longitude;
+          hasRealUserGPS = true;
           currentLat = userLat; currentLng = userLng;
           updateUserGPSMarker(userLat, userLng);
           if (map) map.setView([userLat, userLng], 14, { animate: false });
@@ -1080,6 +1093,15 @@
       try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'th-TH'; u.rate = 1.05; window.speechSynthesis.speak(u); } catch {}
     }
 
+    function unlockSpeechOnGesture() {
+      if (!navVoiceOn || !('speechSynthesis' in window)) return;
+      try {
+        const u = new SpeechSynthesisUtterance('');
+        u.lang = 'th-TH'; u.volume = 0;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
     function toggleNavVoice() {
       navVoiceOn = !navVoiceOn;
       const btn = document.getElementById('btn-nav-voice');
@@ -1094,65 +1116,119 @@
       if (navFollowOn && map) map.setView([userLat, userLng], Math.max(map.getZoom(), 16), { animate: true });
     }
 
-    async function requestScreenWakeLock() { try { if ('wakeLock' in navigator && !navWakeLock) navWakeLock = await navigator.wakeLock.request('screen'); } catch {} }
+    async function requestScreenWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !navWakeLock) {
+          navWakeLock = await navigator.wakeLock.request('screen');
+          navWakeLock.addEventListener('release', () => { navWakeLock = null; });
+        }
+      } catch {}
+    }
     function releaseScreenWakeLock() { try { if (navWakeLock) { navWakeLock.release(); navWakeLock = null; } } catch {} }
+
+    // Minimum distance (meters) from a point to a polyline (lat/lng pairs)
+    function distanceToRouteMeters(lat, lng, coords) {
+      if (!coords || !coords.length) return Infinity;
+      const cosLat = Math.cos(lat * Math.PI / 180);
+      const mPerDegLat = 111320;
+      const mPerDegLng = 111320 * cosLat;
+      let minD2 = Infinity;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const ax = (coords[i][1] - lng) * mPerDegLng, ay = (coords[i][0] - lat) * mPerDegLat;
+        const bx = (coords[i + 1][1] - lng) * mPerDegLng, by = (coords[i + 1][0] - lat) * mPerDegLat;
+        const dx = bx - ax, dy = by - ay;
+        const len2 = dx * dx + dy * dy;
+        let t = len2 > 0 ? -(ax * dx + ay * dy) / len2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        const px = ax + t * dx, py = ay + t * dy;
+        const d2 = px * px + py * py;
+        if (d2 < minD2) minD2 = d2;
+      }
+      if (coords.length === 1) return haversineKm(lat, lng, coords[0][0], coords[0][1]) * 1000;
+      return Math.sqrt(minD2);
+    }
 
     function startLiveNavigation(targetLat, targetLng, targetName) {
       navTarget = { lat: targetLat, lng: targetLng, name: targetName || `พิกัด ${targetLat.toFixed(4)}, ${targetLng.toFixed(4)}` };
-      navSteps = []; navStepIndex = 0; navLastSpokenKey = ''; navFollowOn = true;
+      navSteps = []; navRouteCoords = []; navStepIndex = 0; navLastSpokenKey = ''; navFollowOn = true;
+      navInitialRouteFetched = false;
+
+      unlockSpeechOnGesture();
 
       document.getElementById('nav-hud').classList.remove('hidden');
       document.getElementById('map-search-wrapper').classList.add('hidden');
       document.getElementById('map-fabs').classList.add('nav-offset');
       document.getElementById('btn-nav-follow').classList.add('on');
       document.getElementById('nav-turn-icon').textContent = '🧭';
-      document.getElementById('nav-turn-dist').textContent = 'กำลังค้นหาเส้นทาง...';
+      document.getElementById('nav-turn-dist').textContent = hasRealUserGPS ? 'กำลังค้นหาเส้นทาง...' : 'กำลังรอสัญญาณ GPS...';
       document.getElementById('nav-turn-instr').textContent = `ปลายทาง: ${navTarget.name}`;
 
       setSheetState('peek');
-      if (mainMarker) mainMarker.setLatLng([targetLat, targetLng]).addTo(map);
+      if (map && mainMarker) mainMarker.setLatLng([targetLat, targetLng]).addTo(map);
       if (isCenterPinMode) document.getElementById('center-pin-overlay').classList.add('hidden');
 
       requestScreenWakeLock();
       showToast(`เริ่มนำทางไปยัง "${navTarget.name}"`);
-      fetchInAppRoute(userLat, userLng, targetLat, targetLng, true);
+
+      if (hasRealUserGPS) {
+        navInitialRouteFetched = true;
+        fetchInAppRoute(userLat, userLng, targetLat, targetLng, true);
+      }
 
       if (navigator.geolocation) {
         if (navWatchId !== null) navigator.geolocation.clearWatch(navWatchId);
         navWatchId = navigator.geolocation.watchPosition(
           (pos) => {
             userLat = pos.coords.latitude; userLng = pos.coords.longitude;
+            hasRealUserGPS = true;
             const speedKmh = pos.coords.speed != null && pos.coords.speed > 0 ? Math.round(pos.coords.speed * 3.6) : 0;
             if (pos.coords.heading != null && !isNaN(pos.coords.heading)) deviceHeading = pos.coords.heading;
             updateUserGPSMarker(userLat, userLng);
-            if (navFollowOn && map) map.panTo([userLat, userLng], { animate: true, duration: 0.4 });
+            if (!navInitialRouteFetched && navTarget) {
+              navInitialRouteFetched = true;
+              fetchInAppRoute(userLat, userLng, navTarget.lat, navTarget.lng, true);
+            } else if (navFollowOn && map) {
+              map.panTo([userLat, userLng], { animate: true, duration: 0.4 });
+            }
             updateInAppNavProgress(userLat, userLng, speedKmh);
           },
-          () => showToast('กรุณาเปิด GPS บนมือถือเพื่อติดตามตำแหน่งสด'),
+          () => {
+            showToast('ไม่สามารถรับสัญญาณ GPS ได้ กรุณาเปิดตำแหน่งที่ตั้งบนมือถือ');
+            if (!navInitialRouteFetched && navTarget) {
+              navInitialRouteFetched = true;
+              fetchInAppRoute(userLat, userLng, navTarget.lat, navTarget.lng, true);
+            }
+          },
           { enableHighAccuracy: true, timeout: 10000, maximumAge: 2000 }
         );
+      } else if (!navInitialRouteFetched) {
+        navInitialRouteFetched = true;
+        fetchInAppRoute(userLat, userLng, targetLat, targetLng, true);
       }
     }
 
     function stopLiveNavigation() {
       if (navWatchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(navWatchId); navWatchId = null; }
-      navTarget = null; navSteps = [];
+      navTarget = null; navSteps = []; navRouteCoords = []; navInitialRouteFetched = false;
       if (navRouteLayer) navRouteLayer.clearLayers();
       releaseScreenWakeLock();
       if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch {}
       document.getElementById('nav-hud').classList.add('hidden');
       document.getElementById('map-search-wrapper').classList.remove('hidden');
       document.getElementById('map-fabs').classList.remove('nav-offset');
-      if (isCenterPinMode) { document.getElementById('center-pin-overlay').classList.remove('hidden'); if (mainMarker) map.removeLayer(mainMarker); }
+      if (isCenterPinMode) {
+        document.getElementById('center-pin-overlay').classList.remove('hidden');
+        if (map && mainMarker) map.removeLayer(mainMarker);
+      }
       showToast('หยุดการนำทางแล้ว');
     }
 
     async function fetchInAppRoute(fromLat, fromLng, toLat, toLng, isInitial = false) {
       if (!map || !navRouteLayer || !navTarget) return;
-      navLastRouteAt = Date.now(); navLastRoutePos = { lat: fromLat, lng: fromLng };
+      navLastRouteAt = Date.now();
       const straightMeters = haversineKm(fromLat, fromLng, toLat, toLng) * 1000;
       const drawStraightFallback = () => {
-        navRouteLayer.clearLayers(); navSteps = [];
+        navRouteLayer.clearLayers(); navSteps = []; navRouteCoords = [];
         L.polyline([[fromLat, fromLng], [toLat, toLng]], { color: '#14B8A6', weight: 4, dashArray: '8, 8', opacity: 0.9 }).addTo(navRouteLayer);
         document.getElementById('nav-turn-icon').textContent = '🧭';
         document.getElementById('nav-turn-dist').textContent = `ตรงไป ${formatDistThai(straightMeters)}`;
@@ -1165,8 +1241,10 @@
       if (!navigator.onLine) { drawStraightFallback(); return; }
       try {
         const data = await fetchWithTimeout(`https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson&steps=true`, 6000);
+        if (!navTarget) return;
         if (!data?.routes?.length) { drawStraightFallback(); return; }
         const route = data.routes[0], coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+        navRouteCoords = coords;
         navRouteLayer.clearLayers();
         L.polyline(coords, { color: '#0F172A', weight: 9, opacity: 0.85 }).addTo(navRouteLayer);
         const roadLine = L.polyline(coords, { color: '#14B8A6', weight: 5, opacity: 1 }).addTo(navRouteLayer);
@@ -1198,10 +1276,13 @@
         document.getElementById('nav-hud-dist').textContent = formatDistThai(distToTargetM);
         return;
       }
-      while (navStepIndex < navSteps.length - 1) {
-        const loc = navSteps[navStepIndex + 1]?.maneuver?.location;
-        if (!loc) break;
-        if (haversineKm(uLat, uLng, loc[1], loc[0]) * 1000 < 35) navStepIndex++; else break;
+      // Advance step index (check up to 4 steps ahead in case of GPS jump)
+      const lookAhead = Math.min(navStepIndex + 4, navSteps.length - 1);
+      for (let i = navStepIndex + 1; i <= lookAhead; i++) {
+        const loc = navSteps[i]?.maneuver?.location;
+        if (loc && haversineKm(uLat, uLng, loc[1], loc[0]) * 1000 < 40) {
+          navStepIndex = i;
+        }
       }
       const nextStep = navSteps[Math.min(navStepIndex + 1, navSteps.length - 1)] || navSteps[navStepIndex];
       const mLoc = nextStep?.maneuver?.location;
@@ -1225,8 +1306,11 @@
       if (!navTarget) return;
       document.getElementById('nav-hud-speed').textContent = `${speedKmh} กม./ชม.`;
       updateTurnStepDisplay(uLat, uLng, false);
-      const movedM = navLastRoutePos ? haversineKm(uLat, uLng, navLastRoutePos.lat, navLastRoutePos.lng) * 1000 : 999;
-      if (Date.now() - navLastRouteAt > 20000 && movedM > 60) fetchInAppRoute(uLat, uLng, navTarget.lat, navTarget.lng, false);
+      // Only re-route via OSRM when genuinely off-route (>75m from polyline) and throttled to >=15s
+      const offRouteDist = navRouteCoords.length ? distanceToRouteMeters(uLat, uLng, navRouteCoords) : Infinity;
+      if (Date.now() - navLastRouteAt > 15000 && offRouteDist > 75 && navigator.onLine) {
+        fetchInAppRoute(uLat, uLng, navTarget.lat, navTarget.lng, false);
+      }
     }
 
     function openExternalMaps(lat, lng) {
@@ -1329,7 +1413,7 @@
       if (!navigator.onLine || !map) return;
       try {
         const res = await fetchWithTimeout('https://api.rainviewer.com/public/weather-maps.json', 4000);
-        if (res?.radar?.past?.length) {
+        if (res?.radar?.past?.length && showWindRain) {
           const latest = res.radar.past[res.radar.past.length - 1];
           if (rainRadarLayer) map.removeLayer(rainRadarLayer);
           rainRadarLayer = L.tileLayer(`${res.host}${latest.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0.5, zIndex: 15 }).addTo(map);
@@ -1341,14 +1425,18 @@
       if (!windLayerGroup || !map) return;
       windLayerGroup.clearLayers();
       if (!showWindRain || !lastData) return;
-      const bounds = map.getBounds(), windSpeed = lastData.weather.current.wind_speed_10m || 10, windDir = lastData.weather.current.wind_direction_10m || 180;
+      const bounds = map.getBounds();
+      const windSpeed = safeNum(lastData.weather.current.wind_speed_10m, 10);
+      const windDir = safeNum(lastData.weather.current.wind_direction_10m, 180);
       const color = windSpeed > 22 ? '#E11D48' : windSpeed > 12 ? '#D97706' : '#0D9488';
       const latStep = (bounds.getNorth() - bounds.getSouth()) / 5, lngStep = (bounds.getEast() - bounds.getWest()) / 5;
+      // ➤ points East (90° compass) at 0deg rotation; meteorological windDir=0 (from N) blows S (down = 90deg CSS)
+      const cssAngle = (windDir + 90) % 360;
       for (let r = 1; r <= 4; r++) {
         for (let c = 1; c <= 4; c++) {
           const icon = L.divIcon({
             className: 'wind-arrow',
-            html: `<div style="transform:rotate(${(windDir + 180) % 360}deg);color:${color};filter:drop-shadow(0 1px 2px rgba(255,255,255,0.95));font-size:20px;font-weight:800;">➤</div>`,
+            html: `<div style="transform:rotate(${cssAngle}deg);color:${color};filter:drop-shadow(0 1px 2px rgba(255,255,255,0.95));font-size:20px;font-weight:800;">➤</div>`,
             iconSize: [24, 24], iconAnchor: [12, 12]
           });
           L.marker([bounds.getSouth() + latStep * r, bounds.getWest() + lngStep * c], { icon, interactive: false }).addTo(windLayerGroup);
@@ -1369,6 +1457,7 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           userLat = pos.coords.latitude; userLng = pos.coords.longitude;
+          hasRealUserGPS = true;
           updateUserGPSMarker(userLat, userLng);
           if (navTarget) {
             navFollowOn = true; document.getElementById('btn-nav-follow').classList.add('on');
@@ -1442,9 +1531,14 @@
     }
 
     // =========================================================================
-    // 3. DATA PIPELINE (INCLUDES HOURLY WEATHER_CODE + PAST 24H + REAL MARINE)
+    // 3. DATA PIPELINE (ABORTABLE, RACE-SAFE, PAST 24H + REAL MARINE)
     // =========================================================================
     async function fetchAllData(lat, lng, customName = null) {
+      const mySeq = ++fetchSeq;
+      if (fetchAbortCtrl) fetchAbortCtrl.abort();
+      fetchAbortCtrl = new AbortController();
+      const sig = fetchAbortCtrl.signal;
+
       const loader = document.getElementById('top-loading');
       const offBadge = document.getElementById('offline-badge');
       loader.classList.remove('hidden');
@@ -1458,20 +1552,21 @@
 
       try {
         const [weatherRes, marineRes, bdcRes] = await Promise.all([
-          fetchWithTimeout(weatherUrl, 7000),
-          fetchWithTimeout(marineUrl, 7000),
-          customName ? Promise.resolve(null) : fetchWithTimeout(bdcUrl, 4500)
+          fetchWithTimeout(weatherUrl, 7000, sig),
+          fetchWithTimeout(marineUrl, 7000, sig),
+          customName ? Promise.resolve(null) : fetchWithTimeout(bdcUrl, 4500, sig)
         ]);
+        if (mySeq !== fetchSeq || sig.aborted) return;
 
         if (!weatherRes || !weatherRes.current) {
-          const cached = findNearestOfflineCache(lat, lng);
+          const cached = findNearestOfflineCache(lat, lng, 50);
           if (cached) {
             lastData = cached.data; currentLocationName = cached.name;
             if (!manualWaterOverride) waterMode = cached.waterMode;
             syncFishToWaterMode();
             offBadge.classList.remove('hidden');
             renderAll(lastData);
-            showToast(`ไม่มีสัญญาณ • โหลดแคชออฟไลน์: ${cached.name}`);
+            showToast(`ไม่มีสัญญาณ • โหลดแคชออฟไลน์: ${cached.name} (${cached.savedAt})`);
             return;
           }
           currentLocationName = customName || `พิกัด ${fLat}, ${fLng}`;
@@ -1490,7 +1585,8 @@
             if (parts.length) resolvedName = parts.slice(0, 2).join(', ');
           }
           if (!resolvedName) {
-            const arcRes = await fetchWithTimeout(arcgisRevUrl, 3500);
+            const arcRes = await fetchWithTimeout(arcgisRevUrl, 3500, sig);
+            if (mySeq !== fetchSeq || sig.aborted) return;
             if (arcRes?.address) {
               const a = arcRes.address;
               const parts = [...new Set([a.District || a.Neighborhood || a.City, a.Subregion || a.Region].filter(Boolean))];
@@ -1510,16 +1606,28 @@
         renderAll(lastData);
         if (showWindRain) renderWindVectors();
       } finally {
-        loader.classList.add('hidden');
+        if (mySeq === fetchSeq) loader.classList.add('hidden');
       }
     }
 
     async function fetchWithTimeout(url, ms, signal = null) {
       const ctrl = new AbortController();
       const id = setTimeout(() => ctrl.abort(), ms);
-      if (signal) signal.addEventListener('abort', () => ctrl.abort(), { once: true });
-      try { const r = await fetch(url, { signal: ctrl.signal }); clearTimeout(id); return r.ok ? await r.json() : null; }
-      catch { clearTimeout(id); return null; }
+      const onExternalAbort = () => ctrl.abort();
+      if (signal) {
+        if (signal.aborted) { clearTimeout(id); return null; }
+        signal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+      try {
+        const r = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(id);
+        return r.ok ? await r.json() : null;
+      } catch {
+        clearTimeout(id);
+        return null;
+      } finally {
+        if (signal) signal.removeEventListener('abort', onExternalAbort);
+      }
     }
 
     function createFallbackWeather() {
@@ -1582,7 +1690,7 @@
       const minor2 = moonT.set && !isNaN(moonT.set.getTime()) ? moonT.set.getHours() + moonT.set.getMinutes() / 60 : (underfootHour + 6) % 24;
       const sunRiseHr = sunT.sunrise && !isNaN(sunT.sunrise.getTime()) ? sunT.sunrise.getHours() + sunT.sunrise.getMinutes() / 60 : 6.0;
       const sunSetHr = sunT.sunset && !isNaN(sunT.sunset.getTime()) ? sunT.sunset.getHours() + sunT.sunset.getMinutes() / 60 : 18.25;
-      const fmtRange = (c, dur) => `${fmtHr((c - dur / 2 + 24) % 24)}–${fmtHr((c + dur / 2 + 24) % 24)} น.`;
+      const fmtRange = (c, dur) => `${fmtHr(c - dur / 2)}–${fmtHr(c + dur / 2)} น.`;
       const moonEmoji = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][Math.round(phase * 8) % 8];
 
       return {
@@ -1596,7 +1704,10 @@
       };
     }
 
-    function fmtHr(h) { const nh = ((h % 24) + 24) % 24; return `${String(Math.floor(nh)).padStart(2, '0')}:${String(Math.round((nh - Math.floor(nh)) * 60) % 60).padStart(2, '0')}`; }
+    function fmtHr(h) {
+      const totalMins = ((Math.round(h * 60) % 1440) + 1440) % 1440;
+      return `${String(Math.floor(totalMins / 60)).padStart(2, '0')}:${String(totalMins % 60).padStart(2, '0')}`;
+    }
     function fmtTime(d) { return (!d || isNaN(d.getTime())) ? '--:--' : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
     function buildMoonSVG(phase) {
       const r = 22, cx = 24, cy = 24, rx = Math.abs(Math.cos(phase * 2 * Math.PI)) * r, isWax = phase <= 0.5;
@@ -1608,7 +1719,7 @@
     function isNightHour(hr, astro) { return hr < astro.sunRiseHr - 0.5 || hr > astro.sunSetHr + 0.5; }
 
     // =========================================================================
-    // 5. SPECIES-CALIBRATED SCORING ENGINE (ALL 5 BLIND SPOTS FIXED)
+    // 5. SPECIES-CALIBRATED SCORING ENGINE
     // =========================================================================
     function buildMarineHourlyMap(marine) {
       const mapObj = {};
@@ -1629,6 +1740,14 @@
       return mapObj;
     }
 
+    function sumRain24h(precipArr, endIdx) {
+      if (!Array.isArray(precipArr)) return 0;
+      let sum = 0;
+      const start = Math.max(0, endIdx - 23);
+      for (let k = start; k <= endIdx && k < precipArr.length; k++) sum += safeNum(precipArr[k], 0);
+      return sum;
+    }
+
     function evaluateFishHourScore({
       fishId, hr, temp, tempYesterday, pNow, pYesterday, p3hLater,
       wind, gust, pop, rainMm, rain24hPast, cloud, uv, weatherCode,
@@ -1644,7 +1763,7 @@
       let pressScore = 80, pressTrend = '→ คงที่';
       if (pDiff3h < -3.8 || weatherCode >= 95) { pressScore = 40; pressTrend = '↓ ลดฮวบ (พายุ)'; }
       else if (pDiff24 <= -1.0 && pDiff24 >= -4.5) {
-        pressScore = (fishId === 'bottom') ? 82 : 96; // Predators & catfish love slight pre-rain drop
+        pressScore = (fishId === 'bottom') ? 82 : 96;
         pressTrend = `↘ ${pDiff24.toFixed(1)} hPa`;
       } else if (pDiff24 > 2.5) {
         pressScore = 52; pressTrend = `↗ +${pDiff24.toFixed(1)} hPa`;
@@ -1673,7 +1792,7 @@
         else if (cloud >= 45 && cloud <= 85 && uv < 7) { timeScore += 8; peakTag = 'ฟ้าครึ้มแสงนุ่ม'; }
         else if (uv >= 8 && cloud < 30) { timeScore -= 12; }
       } else if (fishId === 'bottom') {
-        if (hr >= 6 && hr <= 11 || hr >= 15 && hr <= 18) { timeScore += 9; peakTag = 'ช่วงปลารวมฝูง'; }
+        if ((hr >= 6 && hr <= 11) || (hr >= 15 && hr <= 18)) { timeScore += 9; peakTag = 'ช่วงปลารวมฝูง'; }
         else if (isNight) { timeScore -= 12; }
         else if (temp >= 34 && uv >= 8) { timeScore -= 8; }
       } else if (fishId === 'catfish') {
@@ -1686,7 +1805,7 @@
       } else if (fishId === 'squid') {
         if (isNight || hr >= astro.sunSetHr - 0.5 || hr <= astro.sunRiseHr + 0.5) { timeScore += 18; peakTag = 'ช่วงค่ำ-ดึกตกหมึก'; }
         else { timeScore -= 24; }
-        if (astro.fraction >= 0.45 && isNight) timeScore += 5; // Moonlit night boosts squid visibility
+        if (astro.fraction >= 0.45 && isNight) timeScore += 5;
       } else if (fishId === 'reef') {
         if (golden) { timeScore += 8; peakTag = 'แสงทองทะเล'; }
         else if (!isNight) { timeScore += 4; }
@@ -1700,17 +1819,16 @@
       if (rainMm > 6 || pop > 80) envScore = Math.min(envScore, 38);
       else if (rainMm > 0.4 && rainMm <= 3.5 && (fishId === 'predator' || fishId === 'catfish')) envScore = Math.min(96, envScore + 5);
 
-      // Turbidity from 24h accumulated rain
       if (rain24hPast >= 25) {
-        if (fishId === 'squid') envScore -= 28; // Squid hate murky freshwater runoff
+        if (fishId === 'squid') envScore -= 28;
         else if (fishId === 'predator' || fishId === 'seabass') envScore -= 15;
-        else if (fishId === 'catfish') envScore = Math.min(96, envScore + 6); // Catfish like fresh runoff
+        else if (fishId === 'catfish') envScore = Math.min(96, envScore + 6);
       } else if (rain24hPast >= 6 && rain24hPast < 20 && fishId === 'catfish') {
         envScore = Math.min(96, envScore + 8);
       }
       envScore = Math.max(20, Math.min(100, envScore));
 
-      // 5) Marine Tide Flow & Waves (Hourly real values!)
+      // 5) Marine Tide Flow & Waves
       let tideScore = 80;
       if (fish.water === 'salt') {
         const w = wave ?? 0.6;
@@ -1719,7 +1837,7 @@
         if (tideFlowStrength != null && w <= maxSafeWave + 0.4) {
           if (tideFlowStrength >= 0.12) { tideScore += 12; peakTag = 'หัวน้ำเดินแรง'; }
           else if (tideFlowStrength >= 0.05) { tideScore += 4; }
-          else { tideScore -= 10; } // Slack water
+          else { tideScore -= 10; }
         } else if (astro.isSpringTide && w <= maxSafeWave + 0.3) {
           tideScore += 6;
         }
@@ -1755,7 +1873,6 @@
         ];
       }
 
-      // Build Tailored Reason
       let reason = '';
       if (thermalShock) reason = `อุณหภูมิลดฮวบ ${tempDiff24.toFixed(1)}°C จากเมื่อวาน ${fish.name}อาจซึมและกินช้าลง`;
       else if (weatherCode >= 95 || gust > 35) reason = 'มีพายุฝนหรือลมกระโชกแรง ไม่ปลอดภัยต่อการออกหมาย';
@@ -1777,7 +1894,7 @@
 
     function computeFishLureAdvice(fishId, cur, astro, rain24hPast) {
       const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
-      const cloud = cur.cloud_cover ?? 40, uv = cur.uv_index ?? 5, wind = cur.wind_speed_10m ?? 10;
+      const cloud = safeNum(cur.cloud_cover, 40), uv = safeNum(cur.uv_index, 5), wind = safeNum(cur.wind_speed_10m, 10);
       const isNight = isNightHour(hr, astro), isGolden = isInGoldenHour(hr, astro);
       const isBright = !isNight && !isGolden && cloud < 45 && uv >= 5;
       const isMurky = rain24hPast >= 18, isSemiMurky = !isMurky && rain24hPast >= 5, isWindy = wind >= 15;
@@ -1825,7 +1942,6 @@
       document.getElementById('peak-fish-tag').textContent = `${fish.emoji} ${fish.name}`;
       if (hourlyResults.length < 3) return;
 
-      // Evaluate every 2-hour window average to find the genuine best 2-hour bite windows
       const windows = [];
       for (let i = 0; i < hourlyResults.length - 1; i++) {
         const avg = Math.round((hourlyResults[i].score + hourlyResults[i + 1].score) / 2);
@@ -1851,25 +1967,34 @@
 
     function renderAll(data) {
       const { locationName, weather, marine, astro, usedFallback } = data;
-      const cur = weather.current, h = weather.hourly;
+      const cur = weather.current || {}, h = weather.hourly || {};
       const fish = FISH_PROFILES[selectedFish] || FISH_PROFILES.predator;
       const nowIdx = getCurrentHourIndex(h.time), nowHr = new Date().getHours() + new Date().getMinutes() / 60;
       const marineMap = buildMarineHourlyMap(marine);
 
-      let rain24hPast = 0;
-      for (let k = Math.max(0, nowIdx - 24); k <= nowIdx; k++) rain24hPast += (h.precipitation?.[k] || 0);
+      const curTemp = safeNum(cur.temperature_2m, 29);
+      const curPress = safeNum(cur.pressure_msl, 1010);
+      const curWind = safeNum(cur.wind_speed_10m, 8);
+      const curGust = safeNum(cur.wind_gusts_10m, curWind);
+      const curWindDir = cur.wind_direction_10m;
+      const curRain = safeNum(cur.precipitation, 0);
+      const curCloud = safeNum(cur.cloud_cover, 40);
+      const curUv = safeNum(cur.uv_index, 5);
+      const curCode = safeNum(cur.weather_code, 1);
+
+      const rain24hPast = sumRain24h(h.precipitation, nowIdx);
       const pYesterday = nowIdx >= 24 ? h.pressure_msl?.[nowIdx - 24] : null;
       const tempYesterday = nowIdx >= 24 ? h.temperature_2m?.[nowIdx - 24] : null;
-      const p3hLater = h.pressure_msl?.[Math.min(nowIdx + 3, h.pressure_msl.length - 1)] ?? cur.pressure_msl;
-      const popNow = h.precipitation_probability?.[nowIdx] ?? 0;
+      const p3hLater = h.pressure_msl?.[Math.min(nowIdx + 3, (h.pressure_msl?.length || 1) - 1)] ?? curPress;
+      const popNow = safeNum(h.precipitation_probability?.[nowIdx], 0);
       const mNow = marineMap[getLocalHourIso(new Date())] || {};
 
       const score = evaluateFishHourScore({
-        fishId: selectedFish, hr: nowHr, temp: cur.temperature_2m, tempYesterday,
-        pNow: cur.pressure_msl, pYesterday, p3hLater,
-        wind: cur.wind_speed_10m, gust: cur.wind_gusts_10m ?? cur.wind_speed_10m,
-        pop: popNow, rainMm: cur.precipitation ?? 0, rain24hPast,
-        cloud: cur.cloud_cover ?? 40, uv: cur.uv_index ?? 5, weatherCode: cur.weather_code,
+        fishId: selectedFish, hr: nowHr, temp: curTemp, tempYesterday,
+        pNow: curPress, pYesterday, p3hLater,
+        wind: curWind, gust: curGust,
+        pop: popNow, rainMm: curRain, rain24hPast,
+        cloud: curCloud, uv: curUv, weatherCode: curCode,
         astro, wave: mNow.wave ?? marine?.current?.wave_height, tideFlowStrength: mNow.flow
       });
 
@@ -1882,7 +2007,7 @@
 
       const peekPill = document.getElementById('peek-score-pill');
       peekPill.textContent = score.total; peekPill.style.backgroundColor = score.color;
-      document.getElementById('peek-subline').textContent = `${fish.emoji} ${fish.short}: ${score.label} • ${cur.temperature_2m.toFixed(1)}°C`;
+      document.getElementById('peek-subline').textContent = `${fish.emoji} ${fish.short}: ${score.label} • ${curTemp.toFixed(1)}°C`;
 
       document.getElementById('hero-score-num').textContent = score.total;
       document.getElementById('hero-score-box').style.backgroundColor = score.color;
@@ -1899,15 +2024,15 @@
         </div>
       `).join('');
 
-      document.getElementById('m-temp').textContent = `${cur.temperature_2m.toFixed(1)}°C`;
+      document.getElementById('m-temp').textContent = `${curTemp.toFixed(1)}°C`;
       const tdStr = tempYesterday != null ? ` (${score.tempDiff24 >= 0 ? '+' : ''}${score.tempDiff24.toFixed(1)}°)` : '';
-      document.getElementById('m-weather-desc').textContent = `${weatherCodeThai(cur.weather_code)}${tdStr}`;
-      document.getElementById('m-pressure').textContent = `${cur.pressure_msl.toFixed(0)} hPa`;
+      document.getElementById('m-weather-desc').textContent = `${weatherCodeThai(curCode)}${tdStr}`;
+      document.getElementById('m-pressure').textContent = `${curPress.toFixed(0)} hPa`;
       document.getElementById('m-pressure-trend').textContent = score.pressTrend;
-      document.getElementById('m-wind').innerHTML = `${cur.wind_speed_10m.toFixed(1)} <span style="font-size:11px;font-weight:400;">กม./ชม.</span>`;
-      document.getElementById('m-wind-dir').textContent = `กระโชก ${(cur.wind_gusts_10m ?? cur.wind_speed_10m).toFixed(0)} • ทิศ${degToThai(cur.wind_direction_10m)}`;
+      document.getElementById('m-wind').innerHTML = `${curWind.toFixed(1)} <span style="font-size:11px;font-weight:400;">กม./ชม.</span>`;
+      document.getElementById('m-wind-dir').textContent = `กระโชก ${curGust.toFixed(0)} • ทิศ${degToThai(curWindDir)}`;
       document.getElementById('m-rain').textContent = `${popNow}%`;
-      document.getElementById('m-cloud-uv').textContent = `ฝน24ชม. ${rain24hPast.toFixed(1)} มม. • เมฆ ${cur.cloud_cover ?? 0}%`;
+      document.getElementById('m-cloud-uv').textContent = `ฝน24ชม. ${rain24hPast.toFixed(1)} มม. • เมฆ ${curCloud}%`;
 
       // Fish-specific Lure & Bait Card
       const lure = computeFishLureAdvice(selectedFish, cur, astro, rain24hPast);
@@ -1932,7 +2057,7 @@
       document.getElementById('solunar-minor').innerHTML = astro.minorPeriods.map(p => `<div>${p}</div>`).join('');
 
       checkSafetyAlerts(cur, marine?.current, popNow);
-      const hourly24 = render24hChart(weather, marine, marineMap, astro, nowIdx, rain24hPast, fish);
+      const hourly24 = render24hChart(weather, marine, marineMap, astro, nowIdx, fish);
       renderPeakWindows(hourly24, fish);
       renderTideSection(marine, astro);
       render7DayForecast(weather, fish);
@@ -1941,10 +2066,11 @@
 
     function checkSafetyAlerts(cur, marineCur, pop) {
       const reasons = [];
-      if (cur.wind_speed_10m > 25) reasons.push(`ลมแรง ${cur.wind_speed_10m.toFixed(0)} กม./ชม.`);
-      if ((cur.wind_gusts_10m ?? 0) > 35) reasons.push(`ลมกระโชก ${cur.wind_gusts_10m.toFixed(0)} กม./ชม.`);
-      if (waterMode === 'salt' && (marineCur?.wave_height ?? 0) > 1.2) reasons.push(`คลื่นสูง ${marineCur.wave_height.toFixed(1)} ม.`);
-      if (pop > 75 || cur.weather_code >= 95) reasons.push(`เสี่ยงพายุ/ฝน ${pop}%`);
+      const wSpeed = safeNum(cur.wind_speed_10m, 0), wGust = safeNum(cur.wind_gusts_10m, 0), wCode = safeNum(cur.weather_code, 0);
+      if (wSpeed > 25) reasons.push(`ลมแรง ${wSpeed.toFixed(0)} กม./ชม.`);
+      if (wGust > 35) reasons.push(`ลมกระโชก ${wGust.toFixed(0)} กม./ชม.`);
+      if (waterMode === 'salt' && safeNum(marineCur?.wave_height, 0) > 1.2) reasons.push(`คลื่นสูง ${marineCur.wave_height.toFixed(1)} ม.`);
+      if (pop > 75 || wCode >= 95) reasons.push(`เสี่ยงพายุ/ฝน ${pop}%`);
       const banner = document.getElementById('safety-alert-banner');
       if (reasons.length > 0) {
         document.getElementById('safety-alert-text').textContent = `⚠️ เตือนภัย: ${reasons.join(' • ')}`;
@@ -1952,29 +2078,30 @@
       } else banner.classList.add('hidden');
     }
 
-    function render24hChart(weather, marine, marineMap, astro, startIdx, baseRain24h, fish) {
+    function render24hChart(weather, marine, marineMap, astro, startIdx, fish) {
       document.getElementById('chart24h-title').textContent = `📊 กราฟ 24 ชม. (${fish.short})`;
       const h = weather.hourly, labels = [], scores = [], temps = [], press = [], hourlyResults = [];
 
       for (let i = 0; i < 24; i++) {
-        const idx = startIdx + i; if (!h.time[idx]) break;
+        const idx = startIdx + i; if (!h?.time?.[idx]) break;
         const tIso = h.time[idx].slice(0, 13);
         const hrStr = h.time[idx].slice(11, 16), hrNum = parseInt(hrStr.slice(0, 2), 10);
         labels.push(hrStr);
-        const t = h.temperature_2m[idx], p = h.pressure_msl[idx];
+        const t = safeNum(h.temperature_2m?.[idx], 29), p = safeNum(h.pressure_msl?.[idx], 1010);
         temps.push(t); press.push(p);
 
-        const pYest = idx >= 24 ? h.pressure_msl[idx - 24] : null;
-        const tYest = idx >= 24 ? h.temperature_2m[idx - 24] : null;
-        const p3h = h.pressure_msl[Math.min(idx + 3, h.pressure_msl.length - 1)] ?? p;
+        const pYest = idx >= 24 ? h.pressure_msl?.[idx - 24] : null;
+        const tYest = idx >= 24 ? h.temperature_2m?.[idx - 24] : null;
+        const p3h = h.pressure_msl?.[Math.min(idx + 3, h.pressure_msl.length - 1)] ?? p;
+        const rollingRain24h = sumRain24h(h.precipitation, idx);
         const mHr = marineMap[tIso] || {};
         const sc = evaluateFishHourScore({
           fishId: selectedFish, hr: hrNum, temp: t, tempYesterday: tYest,
           pNow: p, pYesterday: pYest, p3hLater: p3h,
-          wind: h.wind_speed_10m[idx], gust: h.wind_gusts_10m?.[idx] ?? h.wind_speed_10m[idx],
-          pop: h.precipitation_probability?.[idx] ?? 0, rainMm: h.precipitation?.[idx] ?? 0,
-          rain24hPast: baseRain24h, cloud: h.cloud_cover?.[idx] ?? 40, uv: h.uv_index?.[idx] ?? 5,
-          weatherCode: h.weather_code?.[idx] ?? 1, astro,
+          wind: safeNum(h.wind_speed_10m?.[idx], 8), gust: safeNum(h.wind_gusts_10m?.[idx], safeNum(h.wind_speed_10m?.[idx], 8)),
+          pop: safeNum(h.precipitation_probability?.[idx], 0), rainMm: safeNum(h.precipitation?.[idx], 0),
+          rain24hPast: rollingRain24h, cloud: safeNum(h.cloud_cover?.[idx], 40), uv: safeNum(h.uv_index?.[idx], 5),
+          weatherCode: safeNum(h.weather_code?.[idx], 1), astro,
           wave: mHr.wave ?? marine?.current?.wave_height, tideFlowStrength: mHr.flow
         });
         scores.push(sc.total);
@@ -2082,13 +2209,18 @@
       const dayNames = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
       const todayStr = getLocalHourIso(new Date()).slice(0, 10);
       const startDayIdx = Math.max(0, d.time.indexOf(todayStr));
+      const targetLat = lastData?.lat ?? currentLat, targetLng = lastData?.lng ?? currentLng;
       const rows = [];
       for (let i = startDayIdx; i < Math.min(startDayIdx + 7, d.time.length); i++) {
         const dt = new Date(d.time[i] + 'T12:00:00');
-        const astro = calculateAstronomy(currentLat, currentLng, dt, true);
-        const pop = d.precipitation_probability_max[i] ?? 20, wind = d.wind_speed_10m_max[i] ?? 10, gust = d.wind_gusts_10m_max?.[i] ?? wind;
-        const prevMax = i > 0 ? d.temperature_2m_max[i - 1] : d.temperature_2m_max[i];
-        const coldDrop = (d.temperature_2m_max[i] - prevMax) <= -3.5;
+        const astro = calculateAstronomy(targetLat, targetLng, dt, true);
+        const pop = safeNum(d.precipitation_probability_max?.[i], 20);
+        const wind = safeNum(d.wind_speed_10m_max?.[i], 10);
+        const gust = safeNum(d.wind_gusts_10m_max?.[i], wind);
+        const maxT = safeNum(d.temperature_2m_max?.[i], 32);
+        const minT = safeNum(d.temperature_2m_min?.[i], 25);
+        const prevMax = i > 0 ? safeNum(d.temperature_2m_max?.[i - 1], maxT) : maxT;
+        const coldDrop = (maxT - prevMax) <= -3.5;
 
         let base = astro.isSpringTide ? 86 : astro.isTransitionTide ? 78 : 70;
         if (fish.id === 'squid' && astro.fraction >= 0.45) base += 4;
@@ -2106,7 +2238,7 @@
             <span style="font-size:20px;">${astro.moonEmoji}</span>
             <div style="min-width:0;">
               <div style="font-size:12px;font-weight:700;">${i === startDayIdx ? 'วันนี้' : dayNames[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1} • <span style="color:#B45309;">${astro.thaiLunar}</span></div>
-              <div style="font-size:11px;color:var(--muted);">${astro.tideStatus} • ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°C • ฝน ${pop}%${coldDrop ? ' • ❄️ อากาศลด' : ''}</div>
+              <div style="font-size:11px;color:var(--muted);">${astro.tideStatus} • ${Math.round(minT)}–${Math.round(maxT)}°C • ฝน ${pop}%${coldDrop ? ' • ❄️ อากาศลด' : ''}</div>
             </div>
           </div>
           <div class="score-tag" style="background:${bg}">${sc}</div>
@@ -2163,7 +2295,7 @@
     function renderSavedSpots() {
       const spots = getSavedSpots();
       document.getElementById('saved-spots-count').textContent = spots.length;
-      if (savedSpotsLayer) {
+      if (savedSpotsLayer && typeof L !== 'undefined') {
         savedSpotsLayer.clearLayers();
         spots.forEach(s => {
           const c = SPOT_CATEGORIES[s.cat] || SPOT_CATEGORIES.chado;
@@ -2179,11 +2311,11 @@
           <div style="min-width:0;flex:1;cursor:pointer;" onclick="jumpToSavedSpotByIndex(${idx})">
             <div style="display:flex;align-items:center;gap:6px;"><span class="dot" style="background:${c.color}"></span><span class="truncate" style="font-size:13px;font-weight:700;">${escapeHtml(s.name)}</span></div>
             ${s.note ? `<div class="truncate" style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(s.note)}</div>` : ''}
-            <div style="font-size:10px;color:#94A3B8;margin-top:2px;">${s.lat.toFixed(4)}, ${s.lng.toFixed(4)} • ${escapeHtml(s.savedAt)}</div>
+            <div style="font-size:10px;color:#94A3B8;margin-top:2px;">${safeNum(s.lat).toFixed(4)}, ${safeNum(s.lng).toFixed(4)} • ${escapeHtml(s.savedAt)}</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <button type="button" class="sr-nav" onclick="navigateSavedSpotByIndex(${idx})" title="นำทางในแอป">🧭</button>
-            <button type="button" class="btn-clear" style="color:var(--rose);" onclick="deleteSpot(${s.id})" title="ลบ">✕</button>
+            <button type="button" class="btn-clear" style="color:var(--rose);" onclick="deleteSpot(${Number(s.id)})" title="ลบ">✕</button>
           </div>
         </div>`;
       }).join('');
@@ -2197,20 +2329,21 @@
       document.getElementById('input-catch-note').value = '';
       document.getElementById('input-catch-photo').value = '';
       document.getElementById('catch-photo-preview').classList.add('hidden');
-      if (lastData) {
+      if (lastData?.weather?.current) {
         const c = lastData.weather.current;
-        document.getElementById('catch-auto-env').textContent = `${currentLocationName} • ${c.temperature_2m.toFixed(1)}°C • ${c.pressure_msl.toFixed(0)} hPa • ${lastData.astro.thaiLunar}`;
+        document.getElementById('catch-auto-env').textContent = `${currentLocationName} • ${safeNum(c.temperature_2m, 29).toFixed(1)}°C • ${safeNum(c.pressure_msl, 1010).toFixed(0)} hPa • ${lastData.astro.thaiLunar}`;
       }
       openModal('modal-catch');
     }
     function handleCatchPhotoUpload(e) {
-      const file = e.target.files[0]; if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const scale = Math.min(1, 320 / img.width), canvas = document.createElement('canvas');
-          canvas.width = img.width * scale; canvas.height = img.height * scale;
+          const maxDim = Math.max(img.width, img.height, 1);
+          const scale = Math.min(1, 320 / maxDim), canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           pendingCatchPhoto = canvas.toDataURL('image/jpeg', 0.68);
           const p = document.getElementById('catch-photo-preview'); p.src = pendingCatchPhoto; p.classList.remove('hidden');
@@ -2225,10 +2358,11 @@
       const lure = document.getElementById('input-catch-lure').value.trim() || 'ไม่ระบุเหยื่อ';
       const note = document.getElementById('input-catch-note').value.trim();
       const catches = getCatches();
+      const cur = lastData?.weather?.current;
       catches.unshift({
         id: Date.now(), species, weight, lure, note,
-        pressure: lastData ? Math.round(lastData.weather.current.pressure_msl) : 1010,
-        temp: lastData ? +lastData.weather.current.temperature_2m.toFixed(1) : 29,
+        pressure: cur ? Math.round(safeNum(cur.pressure_msl, 1010)) : 1010,
+        temp: cur ? +safeNum(cur.temperature_2m, 29).toFixed(1) : 29,
         lunar: lastData ? lastData.astro.thaiLunar : '',
         date: new Date().toLocaleDateString('th-TH'), photo: pendingCatchPhoto
       });
@@ -2247,7 +2381,7 @@
         document.getElementById('catch-log-list').innerHTML = `<p style="font-size:12px;color:var(--muted);text-align:center;padding:16px 0;">ยังไม่มีประวัติการตกปลา</p>`;
         return;
       }
-      const maxW = Math.max(...catches.map(c => c.weight)), pressures = catches.map(c => c.pressure);
+      const maxW = Math.max(...catches.map(c => safeNum(c.weight, 0))), pressures = catches.map(c => safeNum(c.pressure, 1010));
       const lureCounts = {}, speciesCounts = {};
       catches.forEach(c => { lureCounts[c.lure] = (lureCounts[c.lure] || 0) + 1; speciesCounts[c.species] = (speciesCounts[c.species] || 0) + 1; });
       const topLure = Object.entries(lureCounts).sort((a, b) => b[1] - a[1])[0][0];
@@ -2256,7 +2390,8 @@
       document.getElementById('stat-pressure').textContent = `${Math.min(...pressures)}–${Math.max(...pressures)} hPa`;
       document.getElementById('stat-lure').textContent = topLure;
 
-      if (typeof Chart !== 'undefined') {
+      const isCatchTabVisible = !document.getElementById('tab-catchlog')?.classList.contains('hidden');
+      if (typeof Chart !== 'undefined' && isCatchTabVisible) {
         const canvas = document.getElementById('chartAnalytics');
         if (canvas) {
           if (chartAnalytics) chartAnalytics.destroy();
@@ -2267,22 +2402,32 @@
           });
         }
       }
-      document.getElementById('catch-log-list').innerHTML = catches.map(c => `
+      document.getElementById('catch-log-list').innerHTML = catches.map(c => {
+        const validPhoto = typeof c.photo === 'string' && c.photo.startsWith('data:image/') ? c.photo : '';
+        return `
         <div class="list-item" style="align-items:flex-start;">
-          ${c.photo ? `<img src="${c.photo}" alt="รูปปลา" class="thumb" />` : `<div class="thumb-empty">🐟</div>`}
+          ${validPhoto ? `<img src="${validPhoto}" alt="รูปปลา" class="thumb" />` : `<div class="thumb-empty">🐟</div>`}
           <div style="min-width:0;flex:1;">
-            <div class="row-between"><span style="font-size:13px;font-weight:700;">${escapeHtml(c.species)} • <span style="color:var(--teal);">${c.weight} กก.</span></span><button type="button" style="font-size:11px;color:var(--rose);font-weight:600;" onclick="deleteCatch(${c.id})">ลบ</button></div>
+            <div class="row-between"><span style="font-size:13px;font-weight:700;">${escapeHtml(c.species)} • <span style="color:var(--teal);">${safeNum(c.weight)} กก.</span></span><button type="button" style="font-size:11px;color:var(--rose);font-weight:600;" onclick="deleteCatch(${Number(c.id)})">ลบ</button></div>
             <div style="font-size:11px;color:#B45309;font-weight:600;">🎣 ${escapeHtml(c.lure)}</div>
             ${c.note ? `<div style="font-size:11px;color:var(--ink-2);">${escapeHtml(c.note)}</div>` : ''}
-            <div style="font-size:10px;color:#94A3B8;margin-top:2px;">${escapeHtml(c.date)} • ${c.temp}°C • ${c.pressure} hPa • ${escapeHtml(c.lunar)}</div>
+            <div style="font-size:10px;color:#94A3B8;margin-top:2px;">${escapeHtml(c.date)} • ${safeNum(c.temp)}°C • ${safeNum(c.pressure)} hPa • ${escapeHtml(c.lunar)}</div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     // =========================================================================
-    // 9. COMPASS & OFFLINE CACHE
+    // 9. COMPASS (iOS 13+ PERMISSION & BATTERY-SAFE) & OFFLINE CACHE
     // =========================================================================
+    function bindCompassListeners() {
+      if (compassListenerBound) return;
+      compassListenerBound = true;
+      window.addEventListener('deviceorientationabsolute', (e) => handleOrientation(e, true), true);
+      window.addEventListener('deviceorientation', (e) => handleOrientation(e, false), true);
+    }
+
     function handleOrientation(e, isAbsolute) {
       let heading = null;
       if (typeof e.webkitCompassHeading === 'number') { heading = e.webkitCompassHeading; hasAbsoluteCompass = true; }
@@ -2290,15 +2435,32 @@
       else if (!hasAbsoluteCompass && e.alpha != null) { heading = (360 - e.alpha) % 360; }
       if (heading != null) {
         deviceHeading = heading;
+        const modal = document.getElementById('modal-compass');
+        if (!modal || modal.classList.contains('hidden')) return;
         const st = document.getElementById('compass-sensor-status');
         if (st) st.textContent = `ทิศหัวเครื่อง: ${Math.round(deviceHeading)}° (${hasAbsoluteCompass ? 'ทิศเหนือจริง' : 'เซนเซอร์เครื่อง'})`;
         updateCompassUI();
       }
     }
-    window.addEventListener('deviceorientationabsolute', (e) => handleOrientation(e, true), true);
-    window.addEventListener('deviceorientation', (e) => handleOrientation(e, false), true);
 
-    function openCompassModal() { document.getElementById('compass-target-name').textContent = currentLocationName; updateCompassUI(); openModal('modal-compass'); }
+    async function openCompassModal() {
+      document.getElementById('compass-target-name').textContent = currentLocationName;
+      updateCompassUI();
+      openModal('modal-compass');
+
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm === 'granted') bindCompassListeners();
+          else document.getElementById('compass-sensor-status').textContent = 'ไม่ได้รับสิทธิ์เข้าถึงเซนเซอร์เข็มทิศ (แสดงมุมทิศอ้างอิงทิศเหนือ)';
+        } catch {
+          document.getElementById('compass-sensor-status').textContent = 'ไม่สามารถขอสิทธิ์เข็มทิศได้บนอุปกรณ์นี้';
+        }
+      } else {
+        bindCompassListeners();
+      }
+    }
+
     function updateCompassUI() {
       const distKm = haversineKm(userLat, userLng, currentLat, currentLng), bearing = calcBearing(userLat, userLng, currentLat, currentLng);
       document.getElementById('compass-dist').textContent = distKm < 1 ? `${Math.round(distKm * 1000)} ม.` : `${distKm.toFixed(2)} กม.`;
@@ -2324,12 +2486,19 @@
       cache.unshift({ id: Date.now(), name: currentLocationName, lat: currentLat, lng: currentLng, waterMode, savedAt: new Date().toLocaleString('th-TH'), data: lastData });
       if (safeSetStorage(KEYS.OFFLINE, JSON.stringify(cache.slice(0, 10)))) { renderOfflineCacheList(); showToast(`บันทึกข้อมูลออฟไลน์ของ "${currentLocationName}" แล้ว`); }
     }
-    function findNearestOfflineCache(lat, lng) { const c = getOfflineCache(); return c.length ? c.sort((a, b) => haversineKm(a.lat, a.lng, lat, lng) - haversineKm(b.lat, b.lng, lat, lng))[0] : null; }
+    function findNearestOfflineCache(lat, lng, maxKm = 50) {
+      const list = getOfflineCache();
+      if (!list.length) return null;
+      const nearest = list
+        .map(item => ({ item, dist: haversineKm(item.lat, item.lng, lat, lng) }))
+        .sort((a, b) => a.dist - b.dist)[0];
+      return nearest && nearest.dist <= maxKm ? nearest.item : null;
+    }
     function jumpToOfflineCacheByIndex(idx) { const c = getOfflineCache()[idx]; if (c) { closeModal('modal-offline'); jumpToSpot(c.lat, c.lng, c.name); } }
     function renderOfflineCacheList() {
       const list = getOfflineCache(), el = document.getElementById('offline-cache-list');
       if (!list.length) { el.innerHTML = `<p style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">ยังไม่มีข้อมูลที่แคชไว้</p>`; return; }
-      el.innerHTML = list.map((c, idx) => `<div class="list-item"><div style="min-width:0;flex:1;cursor:pointer;" onclick="jumpToOfflineCacheByIndex(${idx})"><div class="truncate" style="font-size:12px;font-weight:600;">${escapeHtml(c.name)}</div><div style="font-size:10px;color:#94A3B8;">${escapeHtml(c.savedAt)}</div></div><button type="button" style="font-size:12px;color:var(--rose);font-weight:600;padding:4px 8px;" onclick="deleteOfflineCache(${c.id})">ลบ</button></div>`).join('');
+      el.innerHTML = list.map((c, idx) => `<div class="list-item"><div style="min-width:0;flex:1;cursor:pointer;" onclick="jumpToOfflineCacheByIndex(${idx})"><div class="truncate" style="font-size:12px;font-weight:600;">${escapeHtml(c.name)}</div><div style="font-size:10px;color:#94A3B8;">${escapeHtml(c.savedAt)}</div></div><button type="button" style="font-size:12px;color:var(--rose);font-weight:600;padding:4px 8px;" onclick="deleteOfflineCache(${Number(c.id)})">ลบ</button></div>`).join('');
     }
     function deleteOfflineCache(id) { safeSetStorage(KEYS.OFFLINE, JSON.stringify(getOfflineCache().filter(c => c.id !== id))); renderOfflineCacheList(); }
 
@@ -2343,7 +2512,11 @@
     function weatherCodeThai(code) {
       return ({ 0: 'ท้องฟ้าแจ่มใส', 1: 'เมฆบางส่วน', 2: 'มีเมฆมาก', 3: 'เมฆครึ้ม', 45: 'มีหมอก', 48: 'หมอกหนา', 51: 'ฝนปรอยเบา', 53: 'ฝนปรอยปานกลาง', 55: 'ฝนปรอยหนัก', 61: 'ฝนตกเล็กน้อย', 63: 'ฝนปานกลาง', 65: 'ฝนตกหนัก', 80: 'ฝนฟ้าคะนอง', 81: 'ฝนซู่ปานกลาง', 82: 'ฝนตกหนักมาก', 95: 'พายุฝนฟ้าคะนอง', 96: 'พายุลูกเห็บ', 99: 'พายุรุนแรง' })[code] || 'อากาศปกติ';
     }
-    function degToThai(deg) { return ['เหนือ', 'ตะวันออกเฉียงเหนือ', 'ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ'][Math.round(deg / 45) % 8]; }
+    function degToThai(deg) {
+      if (deg == null || isNaN(deg)) return '-';
+      const dirs = ['เหนือ', 'ตะวันออกเฉียงเหนือ', 'ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ'];
+      return dirs[((Math.round(deg / 45) % 8) + 8) % 8];
+    }
     function openModal(id) {
       if (id === 'modal-offline') renderOfflineCacheList();
       if (id === 'modal-layers') syncLayerModalUI();
@@ -2354,7 +2527,7 @@
     function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.remove('hidden'); clearTimeout(t._tmr); t._tmr = setTimeout(() => t.classList.add('hidden'), 2600); }
 
     // =========================================================================
-    // 10. SEARCH BAR
+    // 10. SEARCH BAR (RACE-SAFE)
     // =========================================================================
     function initMapSearch() {
       document.addEventListener('pointerdown', (e) => { const w = document.getElementById('map-search-wrapper'); if (w && !w.contains(e.target)) closeSearchDropdown(); });
@@ -2393,6 +2566,12 @@
       </div>`;
     }
 
+    function renderSearchEntries(entries, footerHtml = '') {
+      currentSearchItems = [];
+      const rowsHtml = entries.map(e => renderSearchRow(registerSearchItem(e.lat, e.lng, e.name), e.icon, e.title || e.name, e.sub)).join('');
+      return rowsHtml + footerHtml;
+    }
+
     function renderEmptySearchDropdown() {
       currentSearchItems = [];
       const dd = document.getElementById('search-dropdown'), recents = getRecentSearches();
@@ -2405,19 +2584,26 @@
     }
 
     async function runMapSearch(query) {
-      currentSearchItems = [];
       const dd = document.getElementById('search-dropdown'), qLower = query.toLowerCase();
       const gps = parseGPSCoords(query);
       const savedMatches = getSavedSpots().filter(s => s.name.toLowerCase().includes(qLower) || (s.note && s.note.toLowerCase().includes(qLower)));
       const localSpots = THAI_FISHING_SPOTS.filter(p => p.name.toLowerCase().includes(qLower) || p.tag.toLowerCase().includes(qLower));
-      let topHtml = '';
 
-      if (gps) topHtml += renderSearchRow(registerSearchItem(gps.lat, gps.lng, `พิกัด ${gps.lat.toFixed(4)}, ${gps.lng.toFixed(4)}`), '🧭', `พิกัด ${gps.lat.toFixed(4)}, ${gps.lng.toFixed(4)}`, 'วาร์ปไปพิกัด GPS');
-      if (savedMatches.length > 0) topHtml += savedMatches.map(s => renderSearchRow(registerSearchItem(s.lat, s.lng, s.name), '🔖', s.name, s.note || 'หมายส่วนตัว')).join('');
-      if (localSpots.length > 0) topHtml += localSpots.slice(0, 5).map(p => renderSearchRow(registerSearchItem(p.lat, p.lng, p.name), '🎣', p.name, p.tag)).join('');
+      const topEntries = [];
+      if (gps) topEntries.push({ lat: gps.lat, lng: gps.lng, name: `พิกัด ${gps.lat.toFixed(4)}, ${gps.lng.toFixed(4)}`, icon: '🧭', sub: 'วาร์ปไปพิกัด GPS' });
+      savedMatches.forEach(s => topEntries.push({ lat: s.lat, lng: s.lng, name: s.name, icon: '🔖', sub: s.note || 'หมายส่วนตัว' }));
+      localSpots.slice(0, 5).forEach(p => topEntries.push({ lat: p.lat, lng: p.lng, name: p.name, icon: '🎣', sub: p.tag }));
 
-      if (gps) { dd.innerHTML = topHtml; return; }
-      dd.innerHTML = topHtml + `<div style="text-align:center;padding:10px;font-size:12px;color:var(--teal);font-weight:600;">กำลังค้นหา "${escapeHtml(query)}"...</div>`;
+      if (gps) {
+        if (searchAbortCtrl) searchAbortCtrl.abort();
+        dd.innerHTML = renderSearchEntries(topEntries);
+        return;
+      }
+
+      dd.innerHTML = renderSearchEntries(
+        topEntries,
+        `<div style="text-align:center;padding:10px;font-size:12px;color:var(--teal);font-weight:600;">กำลังค้นหา "${escapeHtml(query)}"...</div>`
+      );
 
       if (searchAbortCtrl) searchAbortCtrl.abort();
       searchAbortCtrl = new AbortController();
@@ -2428,23 +2614,36 @@
         const omUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=6&language=th&format=json`;
         const [arcData, omData] = await Promise.all([fetchWithTimeout(arcUrl, 5500, sig), fetchWithTimeout(omUrl, 5500, sig)]);
 
-        let items = [];
+        if (sig.aborted) return;
+
+        const remoteEntries = [];
         if (arcData?.candidates?.length) {
           arcData.candidates.forEach(c => {
-            if (c.location) items.push({ lat: c.location.y, lng: c.location.x, title: c.attributes?.PlaceName || c.address.split(',')[0], sub: c.attributes?.Place_addr || c.address });
+            if (c.location) remoteEntries.push({ lat: c.location.y, lng: c.location.x, name: c.attributes?.PlaceName || c.address.split(',')[0], icon: '📍', sub: c.attributes?.Place_addr || c.address });
           });
         }
         if (omData?.results?.length) {
           omData.results.forEach(r => {
             const sub = [r.admin1, r.admin2, r.country].filter(Boolean).join(', ');
-            if (!items.some(x => haversineKm(x.lat, x.lng, r.latitude, r.longitude) < 1.5)) items.push({ lat: r.latitude, lng: r.longitude, title: r.name, sub });
+            if (!remoteEntries.some(x => haversineKm(x.lat, x.lng, r.latitude, r.longitude) < 1.5)) {
+              remoteEntries.push({ lat: r.latitude, lng: r.longitude, name: r.name, icon: '📍', sub });
+            }
           });
         }
 
-        if (!items.length && !topHtml) { dd.innerHTML = `<p style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">ไม่พบสถานที่ "${escapeHtml(query)}"</p>`; return; }
-        dd.innerHTML = topHtml + items.slice(0, 7).map(p => renderSearchRow(registerSearchItem(p.lat, p.lng, p.title), '📍', p.title, p.sub)).join('');
+        const allEntries = [...topEntries, ...remoteEntries.slice(0, 7)];
+        if (!allEntries.length) {
+          currentSearchItems = [];
+          dd.innerHTML = `<p style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">ไม่พบสถานที่ "${escapeHtml(query)}"</p>`;
+          return;
+        }
+        dd.innerHTML = renderSearchEntries(allEntries);
       } catch (err) {
-        if (err.name !== 'AbortError') dd.innerHTML = topHtml || `<p style="font-size:12px;color:var(--rose);text-align:center;padding:10px 0;">เชื่อมต่อระบบค้นหาไม่ได้ชั่วคราว</p>`;
+        if (!sig.aborted && err?.name !== 'AbortError') {
+          dd.innerHTML = topEntries.length
+            ? renderSearchEntries(topEntries)
+            : `<p style="font-size:12px;color:var(--rose);text-align:center;padding:10px 0;">เชื่อมต่อระบบค้นหาไม่ได้ชั่วคราว</p>`;
+        }
       }
     }
 
