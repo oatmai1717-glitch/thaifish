@@ -12,11 +12,15 @@
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
+  <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
   <style>
     :root {
       --teal: #0F766E;
@@ -274,6 +278,14 @@
     .knot-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .knot-svg-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; justify-content: center; align-items: center; }
     .knot-steps { margin: 0; padding-left: 18px; font-size: 11.5px; color: var(--ink-2); line-height: 1.55; }
+    .knot-tip { background: var(--amber-soft); border-radius: 10px; padding: 7px 9px; font-size: 11px; color: var(--ink-2); line-height: 1.45; }
+    .guide-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+    .guide-table th, .guide-table td { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+    .guide-table th { color: var(--muted); font-weight: 700; font-size: 10.5px; background: var(--surface-soft); }
+    .guide-table tr:last-child td { border-bottom: none; }
+    .guide-section { background: var(--bg); border: 1px solid var(--line); border-radius: 15px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .guide-h { font-size: 13px; font-weight: 700; color: var(--ink); margin: 0; }
+    .guide-ul { margin: 0; padding-left: 17px; font-size: 11.5px; color: var(--ink-2); line-height: 1.58; display: flex; flex-direction: column; gap: 4px; }
 
     .check-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
     .check-row.checked { opacity: 0.65; }
@@ -474,7 +486,7 @@
       <div class="action-strip">
         <button type="button" class="pill-btn primary" onclick="openSaveSpotModal()">🔖 บันทึกหมาย</button>
         <button type="button" class="pill-btn" onclick="shareCurrentSpot()">🔗 แชร์หมาย</button>
-        <button type="button" class="pill-btn" onclick="openToolkitModal('knots')">🎒 คู่มือ &amp; เช็กลิสต์</button>
+        <button type="button" class="pill-btn" onclick="openToolkitModal('tricks')">🎒 คู่มือ &amp; เช็กลิสต์</button>
         <button type="button" class="pill-btn" onclick="toggleWaterModeManual()">🌊 น้ำจืด/เค็ม</button>
         <button type="button" class="pill-btn" onclick="openModal('modal-offline')">💾 ออฟไลน์ &amp; สำรอง</button>
         <button type="button" id="btn-pwa-install" class="pill-btn primary hidden" onclick="triggerPWAInstall()">📲 ติดตั้งแอป</button>
@@ -576,6 +588,9 @@
               <div id="lure-retrieve" style="font-size:12px; font-weight:600; color:var(--teal); margin-top:3px;">--</div>
             </div>
           </div>
+          <button type="button" class="pill-btn primary" style="width:100%; justify-content:center; margin-top:10px;" onclick="openSpeciesTrickGuide(selectedFish)">
+            🎯 อ่านทริคและเทคนิคตกปลาชนิดนี้แบบละเอียด ›
+          </button>
         </div>
 
         <div class="card">
@@ -718,7 +733,7 @@
       <!-- Footer -->
       <div class="sheet-footer">
         <button type="button" class="footer-btn" onclick="openModal('modal-about')">
-          ℹ️ ThaiFish Pro v3.0 • เครดิตข้อมูล &amp; นโยบายความเป็นส่วนตัว
+          ℹ️ ThaiFish Pro v3.1 • เครดิตข้อมูล &amp; นโยบายความเป็นส่วนตัว
         </button>
       </div>
     </div>
@@ -919,21 +934,27 @@
     </div>
   </div>
 
-  <!-- MODAL 7: Offline Field Toolkit (Knots + Trip Checklist) -->
+  <!-- MODAL 7: Offline Field Toolkit (8 Knots + Tackle/Rigs + Field Guide + Trip Checklist) -->
   <div id="modal-toolkit" class="modal-bg bottom hidden" onclick="if(event.target===this) closeModal('modal-toolkit')">
-    <div class="modal-card" style="max-width:520px;">
+    <div class="modal-card" style="max-width:540px;">
       <div class="row-between">
         <div>
-          <h3 class="card-title" style="font-size:16px;">🎒 คู่มือ &amp; เช็กลิสต์ออกหมาย</h3>
-          <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">ใช้งานได้ 100% แม้อยู่กลางเขื่อนไม่มีเน็ต</p>
+          <h3 class="card-title" style="font-size:16px;">🎒 คู่มือนักตกปลา &amp; เช็กลิสต์</h3>
+          <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">เปิดอ่านได้ 100% ออฟไลน์ • เงื่อน, ชุดสาย, อ่านหมาย, เช็กลิสต์</p>
         </div>
         <button type="button" class="modal-close" onclick="closeModal('modal-toolkit')">✕</button>
       </div>
-      <div class="seg-tabs" style="grid-template-columns: repeat(2, 1fr);">
-        <button type="button" id="toolkit-btn-knots" class="seg-btn active" onclick="switchToolkitTab('knots')">🪢 เงื่อนตกปลา (5)</button>
-        <button type="button" id="toolkit-btn-checklist" class="seg-btn" onclick="switchToolkitTab('checklist')">✅ เช็กลิสต์ออกหมาย</button>
+      <div class="seg-tabs" style="grid-template-columns: repeat(5, 1fr); gap: 3px;">
+        <button type="button" id="toolkit-btn-tricks" class="seg-btn active truncate" style="font-size:10px;" onclick="switchToolkitTab('tricks')">🎯 ทริคปลา</button>
+        <button type="button" id="toolkit-btn-knots" class="seg-btn truncate" style="font-size:10px;" onclick="switchToolkitTab('knots')">🪢 เงื่อน (8)</button>
+        <button type="button" id="toolkit-btn-tackle" class="seg-btn truncate" style="font-size:10px;" onclick="switchToolkitTab('tackle')">🎣 สาย/ชุด</button>
+        <button type="button" id="toolkit-btn-field" class="seg-btn truncate" style="font-size:10px;" onclick="switchToolkitTab('field')">🐟 อ่านหมาย</button>
+        <button type="button" id="toolkit-btn-checklist" class="seg-btn truncate" style="font-size:10px;" onclick="switchToolkitTab('checklist')">✅ เช็กลิสต์</button>
       </div>
-      <div id="toolkit-tab-knots" class="section-stack"></div>
+      <div id="toolkit-tab-tricks" class="section-stack"></div>
+      <div id="toolkit-tab-knots" class="section-stack hidden"></div>
+      <div id="toolkit-tab-tackle" class="section-stack hidden"></div>
+      <div id="toolkit-tab-field" class="section-stack hidden"></div>
       <div id="toolkit-tab-checklist" class="section-stack hidden">
         <div class="soft-box">
           <div class="row-between">
@@ -941,6 +962,10 @@
             <button type="button" style="font-size:11px; color:var(--amber); font-weight:600;" onclick="resetChecklist()">🔄 รีเซ็ตติ๊กทั้งหมด</button>
           </div>
           <div class="bar-track" style="margin-top:6px;"><div id="checklist-progress-bar" class="bar-fill" style="width:0%; background:#0F766E;"></div></div>
+          <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+            <button type="button" class="filter-chip" onclick="loadChecklistPreset('fresh')">🏞️ โหลดชุดน้ำจืด</button>
+            <button type="button" class="filter-chip" onclick="loadChecklistPreset('salt')">🌊 โหลดชุดทะเล/ตกหมึก</button>
+          </div>
         </div>
         <div style="display:flex; gap:6px;">
           <input id="input-checklist-add" type="text" class="field-in" style="height:38px; font-size:13px;" placeholder="เพิ่มอุปกรณ์ เช่น กบยางสำรอง, สวิงตักปลา..." onkeydown="if(event.key==='Enter') addChecklistItem()" />
@@ -956,7 +981,7 @@
     <div class="modal-card" style="max-width:500px;">
       <div class="row-between">
         <div>
-          <h3 class="card-title" style="font-size:16px;">ThaiFish Pro v3.0</h3>
+          <h3 class="card-title" style="font-size:16px;">ThaiFish Pro v3.1</h3>
           <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">พยากรณ์แยกตามชนิดปลา เรดาร์ฝน นำทาง และคู่มือออฟไลน์</p>
         </div>
         <button type="button" class="modal-close" onclick="closeModal('modal-about')">✕</button>
@@ -1021,7 +1046,8 @@
       OFFLINE: 'thaifish_ult_offline_v2',
       RECENT_SEARCH: 'thaifish_ult_recent_search_v1',
       THEME: 'thaifish_theme_v1',
-      CHECKLIST: 'thaifish_checklist_v1'
+      CHECKLIST: 'thaifish_checklist_v1',
+      LAST_SESSION: 'thaifish_last_session_v1'
     };
 
     const SPOT_CATEGORIES = {
@@ -1084,11 +1110,23 @@
       { id: 8, text: 'น้ำดื่ม + เพาเวอร์แบงก์ + ถุงเก็บขยะกลับบ้าน', done: false }
     ];
 
+    const SALT_CHECKLIST = [
+      { id: 101, text: 'คัน + รอกทนน้ำเค็ม + สาย PE & ช็อกลีดเดอร์ฟลูออโรคาร์บอน', done: false },
+      { id: 102, text: 'โยทะกา (เบอร์ 2.0–3.0 สี Glow & ธรรมชาติ) / เหยื่อปลั๊ก / จิ๊ก', done: false },
+      { id: 103, text: 'ไฟฉาย UV ส่องโยทะกา + ไฟฉายคาดหัว + แบตสำรอง', done: false },
+      { id: 104, text: 'คีมปลดปลาสแตนเลส + กริปเปอร์ + กรรไกรตัด PE', done: false },
+      { id: 105, text: 'สวิงด้ามยาว / ตะขอเกี่ยวหมึก + ถังแช่น้ำแข็ง', done: false },
+      { id: 106, text: 'เสื้อชูชีพ + รองเท้ากันลื่น (สำหรับลงเรือ/เดินโขดหิน)', done: false },
+      { id: 107, text: 'ยากันยุง/ยาแก้เมาเรือ + น้ำดื่ม + ถุงกันน้ำมือถือ', done: false },
+      { id: 108, text: 'ขวดน้ำจืดไว้ล้างรอก/ไกด์หลังขึ้นฝั่ง (กันเกลือกัด)', done: false }
+    ];
+
     const KNOT_GUIDES = [
       {
-        name: 'FG Knot (ต่อสาย PE กับช็อกลีดเดอร์)',
-        strength: 'แรงดึง ~95% • ปมเล็กผ่านไกด์ลื่น',
-        use: 'ต่อสาย PE เข้ากับสายฟลูออโรคาร์บอน/เอ็น สำหรับตีเหยื่อปลอมและจิ๊กกิ้ง',
+        name: '1. FG Knot (ต่อสาย PE กับช็อกลีดเดอร์)',
+        strength: 'แรงดึง ~95% • ปานกลาง',
+        use: 'ต่อสาย PE เข้ากับสายฟลูออโรคาร์บอน/เอ็น สำหรับตีเหยื่อปลอม กะพง ชะโด และจิ๊กกิ้ง',
+        tip: '💡 ทริค: ต้องดึงให้สาย PE กัดลงเนื้อช็อกลีดจนปมเปลี่ยนสีเข้มขึ้นเล็กน้อย ถึงจะไม่รูดตอนอัดปลาใหญ่',
         svg: `<svg viewBox="0 0 280 84" width="260" height="78">
           <line x1="12" y1="42" x2="86" y2="42" stroke="#14B8A6" stroke-width="4" stroke-linecap="round"/>
           <line x1="86" y1="42" x2="268" y2="42" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round"/>
@@ -1101,15 +1139,16 @@
         </svg>`,
         steps: [
           'ขึงสาย PE (สีเขียว) ให้ตึง แล้วนำสายช็อกลีดเดอร์ (สีส้ม) พาดไขว้บน-ล่างสลับกัน 16–20 รอบ',
-          'รูดปมเข้าหากันและผูก Half Hitch 1 ครั้งรัดทั้งสองสายไว้ก่อนดึงให้แน่น (เช็กว่าสาย PE กัดเนื้อช็อกลีด)',
+          'รูดปมเข้าหากันและผูก Half Hitch 1 ครั้งรัดทั้งสองสายไว้ก่อนดึงให้แน่น (แตะน้ำช่วยลดแรงเสียดทาน)',
           'ตัดปลายช็อกลีดเดอร์ให้ชิดปม (อาจลนไฟปลายเล็กน้อยเป็นหัวเห็ดกันรูด)',
           'ผูก Half Hitch สลับซ้าย-ขวาบนสาย PE อีก 4–6 รอบแล้วตัดปลาย PE เก็บงาน'
         ]
       },
       {
-        name: 'Palomar Knot (ผูกกิ๊บ/เบ็ดกับสาย PE)',
-        strength: 'แรงดึง ~95% • ง่ายและแน่นมาก',
-        use: 'ผูกสาย PE หรือสายเอ็นเข้ากับกิ๊บ ลูกหมุน หรือตัวเบ็ด',
+        name: '2. Palomar Knot (ผูกกิ๊บ/เบ็ดกับสาย PE)',
+        strength: 'แรงดึง ~95% • ง่ายมาก',
+        use: 'ผูกสาย PE หรือสายเอ็นเข้ากับกิ๊บ ลูกหมุน โยทะกา หรือตัวเบ็ด (เร็วและไม่รูด)',
+        tip: '💡 ทริค: ก่อนดึงแน่น ให้จัดสายคู่ไม่ให้ทับไขว้กัน จะได้แรงดึงเต็ม 95%+ และผูกในความมืดได้ง่ายที่สุด',
         svg: `<svg viewBox="0 0 280 84" width="260" height="78">
           <circle cx="46" cy="42" r="14" fill="none" stroke="#64748B" stroke-width="4.5"/>
           <path d="M250 36 L66 36 C48 36, 48 48, 66 48 L128 48 C142 48, 146 24, 162 24 C178 24, 178 60, 162 60 L120 60" fill="none" stroke="#14B8A6" stroke-width="3.2" stroke-linecap="round"/>
@@ -1127,9 +1166,10 @@
         ]
       },
       {
-        name: 'Improved Clinch Knot (เงื่อนคลาสสิก)',
-        strength: 'แรงดึง ~85% • ผูกไวมาก',
+        name: '3. Improved Clinch Knot (เงื่อนคลาสสิก)',
+        strength: 'แรงดึง ~85% • ง่าย',
         use: 'ผูกสายเอ็น/ฟลูออโรคาร์บอนกับลูกหมุน กิ๊บ หรือตัวเบ็ด',
+        tip: '⚠️ ข้อควรระวัง: ไม่เหมาะกับสาย PE ลื่นๆ (อาจรูดได้) ควรใช้กับสายเอ็นหรือช็อกลีดฟลูออโรคาร์บอนเท่านั้น',
         svg: `<svg viewBox="0 0 280 84" width="260" height="78">
           <circle cx="42" cy="42" r="13" fill="none" stroke="#64748B" stroke-width="4.5"/>
           <line x1="55" y1="42" x2="262" y2="42" stroke="#14B8A6" stroke-width="3.5" stroke-linecap="round"/>
@@ -1139,16 +1179,17 @@
           <text x="108" y="75" font-size="10" fill="#D97706" font-weight="700">พันรอบสายหลัก 5–7 รอบ</text>
         </svg>`,
         steps: [
-          'สอดปลายสายผ่านห่วงกิ๊บ/เบ็ด แล้วพันปลายสายรอบสายหลัก 5–7 รอบ',
+          'สอดปลายสายผ่านห่วงกิ๊บ/เบ็ด แล้วพันปลายสายรอบสายหลัก 5–7 รอบ (สายใหญ่ลดเหลือ 4–5 รอบ)',
           'สอดปลายสายลอดเข้าช่องห่วงเล็กที่ติดกับตาเบ็ด',
           'สอดปลายสายย้อนกลับเข้าห่วงใหญ่ที่เพิ่งเกิดขึ้นอีก 1 ครั้ง',
           'แตะน้ำให้สายลื่นแล้วค่อยๆ รูดปมให้แน่นชิดห่วง ตัดปลายที่เหลือออก'
         ]
       },
       {
-        name: 'Uni Knot (เงื่อนยูนิ สารพัดประโยชน์)',
-        strength: 'แรงดึง ~90% • ใช้ได้ทั้งผูกเบ็ดและต่อสาย',
-        use: 'ผูกกิ๊บ ผูกเบ็ด ผูกสายเข้าสปูลรอก หรือผูกคู่ (Double Uni) เพื่อต่อสาย',
+        name: '4. Uni Knot (เงื่อนยูนิ สารพัดประโยชน์)',
+        strength: 'แรงดึง ~90% • ง่าย',
+        use: 'ผูกกิ๊บ ผูกเบ็ด ผูกสายเข้าสปูลรอก หรือประยุกต์เป็นเงื่อนรูดแน่นทุกงาน',
+        tip: '💡 ทริค: ถ้าใช้กับสาย PE ให้ร้อยผ่านห่วงกิ๊บ 2 รอบก่อนผูก Uni จะเพิ่มแรงเสียดทานกันรูดได้เกือบ 100%',
         svg: `<svg viewBox="0 0 280 84" width="260" height="78">
           <circle cx="42" cy="42" r="13" fill="none" stroke="#64748B" stroke-width="4.5"/>
           <line x1="55" y1="38" x2="262" y2="38" stroke="#14B8A6" stroke-width="3.5" stroke-linecap="round"/>
@@ -1165,9 +1206,10 @@
         ]
       },
       {
-        name: 'Rapala Loop Knot (ห่วงอิสระสำหรับเหยื่อปลอม)',
-        strength: 'แรงดึง ~85% • เหยื่อส่ายพริ้วขึ้น',
-        use: 'ผูกตรงเข้ากับห่วงเหยื่อปลอม (ปลั๊ก/เพนซิล/จิ๊กหัวเล็ก) โดยไม่ใส่กิ๊บ',
+        name: '5. Rapala Loop Knot (ห่วงอิสระสำหรับเหยื่อปลอม)',
+        strength: 'แรงดึง ~85% • ปานกลาง',
+        use: 'ผูกตรงเข้ากับห่วงเหยื่อปลอม (ปลั๊ก/เพนซิล/จิ๊กหัวเล็ก/ป๊อปเปอร์) โดยไม่ใส่กิ๊บ',
+        tip: '💡 ทริค: เหยื่อขนาดเล็กหรือน้ำใสมาก การผูก Loop ตรงแทนใส่กิ๊บช่วยลดความระแวงปลาและทำให้เหยื่อส่ายพริ้วขึ้นชัดเจน',
         svg: `<svg viewBox="0 0 280 84" width="260" height="78">
           <circle cx="42" cy="42" r="12" fill="none" stroke="#64748B" stroke-width="4"/>
           <ellipse cx="76" cy="42" rx="34" ry="16" fill="none" stroke="#14B8A6" stroke-width="3.2"/>
@@ -1182,6 +1224,66 @@
           'พันปลายสายรอบสายหลัก 4–5 รอบ แล้วสอดกลับเข้าเงื่อนธรรมดา + ห่วงที่เกิดใหม่',
           'แตะน้ำแล้วดึงให้ปมรัดตัวโดยเหลือห่วงวงรีหน้าเหยื่อไว้ให้เหยื่อออกแอ็กชันได้เต็มที่'
         ]
+      },
+      {
+        name: '6. Double Uni Knot (ต่อสายเร่งด่วนหน้างาน)',
+        strength: 'แรงดึง ~85% • ง่ายและไวมาก',
+        use: 'ต่อสาย PE กับช็อกลีดเดอร์เวลาลมแรง/บนเรือที่ผูก FG ไม่ถนัด หรือต่อสายเอ็นขาดกลางทริป',
+        tip: '💡 ทริค: ฝั่งสาย PE ที่เส้นเล็กกว่าให้พัน 7–8 รอบ ส่วนฝั่งช็อกลีดเดอร์ที่หนากว่าพันแค่ 4–5 รอบ ปมจะบาลานซ์ไม่รูด',
+        svg: `<svg viewBox="0 0 280 84" width="260" height="78">
+          <line x1="12" y1="42" x2="140" y2="42" stroke="#14B8A6" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="140" y1="42" x2="268" y2="42" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M72 32 C78 52, 86 52, 92 32 M96 32 C102 52, 110 52, 116 32 M120 32 C126 52, 132 52, 136 32" fill="none" stroke="#14B8A6" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M146 32 C152 52, 160 52, 166 32 M170 32 C176 52, 184 52, 190 32 M194 32 C200 52, 208 52, 214 32" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+          <text x="48" y="20" font-size="10" fill="#14B8A6" font-weight="700">Uni ฝั่ง PE (7–8 รอบ)</text>
+          <text x="150" y="72" font-size="10" fill="#D97706" font-weight="700">Uni ฝั่งช็อกลีด (4–5 รอบ)</text>
+        </svg>`,
+        steps: [
+          'วางปลายสายทั้งสองเส้นซ้อนทับกันยาว ~20 ซม.',
+          'จับปลายสาย PE ผูก Uni Knot รอบสายช็อกลีดเดอร์ 7–8 รอบ แล้วดึงให้ปมกระชับพอประมาณ',
+          'จับปลายสายช็อกลีดเดอร์ผูก Uni Knot รอบสาย PE อีกฝั่ง 4–5 รอบ',
+          'แตะน้ำให้ลื่นแล้วดึงสายหลักทั้งสองฝั่งสวนทางกันจนปมทั้งสองวิ่งมาชนกันแน่น ตัดปลายชิดปม'
+        ]
+      },
+      {
+        name: '7. Snell Knot (ผูกตัวเบ็ดตูดแบน/เบ็ดตกหน้าดิน)',
+        strength: 'แรงดึง ~95% • วัดติดปากแม่น',
+        use: 'ผูกตัวเบ็ดชิงหลิว สปิ๋ว หน้าดิน ปลาหนัง และเบ็ดตกทะเล (แนวสายตรงกับก้านเบ็ด 100%)',
+        tip: '💡 ทริค: ตอนร้อยสายผ่านตาเบ็ด ให้ร้อยจากด้าน "คมเบ็ด" เสมอ เมื่อวัดปลาปลายเบ็ดจะพลิกจิกปากปลาพอดี',
+        svg: `<svg viewBox="0 0 280 84" width="260" height="78">
+          <path d="M210 42 L84 42 C56 42, 46 66, 70 70 C88 73, 94 58, 86 50" fill="none" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="216" cy="42" r="5" fill="none" stroke="#64748B" stroke-width="3.5"/>
+          <line x1="222" y1="42" x2="268" y2="42" stroke="#14B8A6" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M126 35 L126 49 M134 35 L134 49 M142 35 L142 49 M150 35 L150 49 M158 35 L158 49 M166 35 L166 49 M174 35 L174 49" stroke="#F59E0B" stroke-width="3.2" stroke-linecap="round"/>
+          <text x="114" y="22" font-size="10" fill="#D97706" font-weight="700">พันรัดก้านเบ็ด 6–8 รอบ</text>
+          <text x="40" y="26" font-size="10" fill="#64748B" font-weight="700">แนวสายตรงคมเบ็ด</text>
+        </svg>`,
+        steps: [
+          'สอดสายผ่านตาเบ็ดจากด้านหน้าคมเบ็ด แล้ววางปลายสายทาบไปตามก้านเบ็ดเป็นห่วงยาว',
+          'จับปลายสายพันรัดรอบก้านเบ็ดและสายหลักเรียงชิดกัน 6–8 รอบจากด้านตาเบ็ดลงไปทางโค้งเบ็ด',
+          'สอดปลายสายลอดเข้าห่วงที่พับไว้ แล้วใช้นิ้วประคองขดสายไม่ให้ทับกัน',
+          'แตะน้ำแล้วดึงสายหลักจากด้านตาเบ็ดให้แน่นสนิท ตัดปลายสายส่วนเกินออก'
+        ]
+      },
+      {
+        name: '8. Dropper Loop (ทำห่วงชุดสายหน้าหลายตัวเบ็ด)',
+        strength: 'แรงดึง ~80% • สายไม่พันกัน',
+        use: 'ทำห่วงยื่นออกจากสายเมนเพื่อผูกตัวเบ็ด 2–3 ตัว สำหรับตกหน้าดินทะเล ตกปลาเก๋า หรือชุดตกหมึกแบบ 2 โย',
+        tip: '💡 ทริค: เหลือขนาดห่วงยื่นยาว 5–10 ซม. เพื่อช่วยถ่างตัวเบ็ด/โยทะกาออกจากสายเมน ลดการพันกันเวลาหย่อนลงน้ำลึก',
+        svg: `<svg viewBox="0 0 280 84" width="260" height="78">
+          <line x1="12" y1="54" x2="112" y2="54" stroke="#14B8A6" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="168" y1="54" x2="268" y2="54" stroke="#14B8A6" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M112 54 C122 44, 130 64, 140 54 C150 44, 158 64, 168 54" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M140 52 C116 14, 164 14, 140 52" fill="none" stroke="#0284C7" stroke-width="3.2" stroke-linecap="round"/>
+          <text x="96" y="14" font-size="10" fill="#0284C7" font-weight="700">ห่วงยื่นผูกเบ็ด/โยทะกา</text>
+          <text x="100" y="76" font-size="10" fill="#D97706" font-weight="700">บิดเกลียว 5 รอบแล้วดึงห่วงลอดกลาง</text>
+        </svg>`,
+        steps: [
+          'จับสายตรงกลางมาทบเป็นวงห่วงซ้อนกัน',
+          'บิดสายส่วนที่ซ้อนทับกันเป็นเกลียว 5–6 รอบโดยเว้นช่องเปิดไว้ตรงกลางเกลียว',
+          'ดึงส่วนยอดของวงห่วงลอดผ่านช่องเปิดตรงกลางเกลียวนั้นขึ้นมา',
+          'แตะน้ำแล้วค่อยๆ ดึงสายหลักทั้งสองข้างพร้อมกัน (คาบหรือเกี่ยวห่วงไว้) จนปมรัดตัวตั้งฉากสวยงาม'
+        ]
       }
     ];
 
@@ -1189,8 +1291,16 @@
     let satelliteLayer = null, streetLayer = null, topoLayer = null;
     let windLayerGroup = null, savedSpotsLayer = null, navRouteLayer = null, measureLayerGroup = null;
 
-    // Animated RainViewer Radar State
-    let radarFrames = [], radarLayers = [], radarIndex = 0, radarPlaying = false, radarTimer = null;
+    // Animated RainViewer Radar State (Lazy-loaded per frame)
+    let radarHost = '', radarFrames = [], radarLayers = [], radarIndex = 0, radarPlaying = false, radarTimer = null;
+
+    // Performance & Memory Caches (Zero-lag UX)
+    const apiMemCache = new Map();
+    const geoMemCache = new Map();
+    const memStore = { spots: null, catches: null, checklist: null };
+    const dirtyTabs = { calendar: true, catchlog: true };
+    let mapSizeTimer = null, compassRafId = null;
+    let absOrientHandler = null, relOrientHandler = null;
 
     // Measure Distance State
     let isMeasureMode = false, measurePoints = [];
@@ -1234,7 +1344,45 @@
 
     function safeSetStorage(key, valueStr) {
       try { localStorage.setItem(key, valueStr); return true; }
-      catch { showToast('พื้นที่จัดเก็บในเครื่องเต็ม กรุณาลบข้อมูลเก่าบางส่วน'); return false; }
+      catch {
+        // Auto-prune last session or oldest offline cache to recover from QuotaExceededError
+        try {
+          if (key !== KEYS.LAST_SESSION) localStorage.removeItem(KEYS.LAST_SESSION);
+          const offRaw = localStorage.getItem(KEYS.OFFLINE);
+          if (offRaw) {
+            const offArr = JSON.parse(offRaw);
+            if (Array.isArray(offArr) && offArr.length > 1) {
+              localStorage.setItem(KEYS.OFFLINE, JSON.stringify(offArr.slice(0, offArr.length - 1)));
+            }
+          }
+          localStorage.setItem(key, valueStr);
+          return true;
+        } catch {
+          showToast('พื้นที่จัดเก็บในเครื่องเต็ม กรุณาลบข้อมูลเก่าบางส่วน');
+          return false;
+        }
+      }
+    }
+
+    function saveLastSession(lat, lng, name, wMode, fishId, data) {
+      if (!data || data.usedFallback) return;
+      try {
+        localStorage.setItem(KEYS.LAST_SESSION, JSON.stringify({
+          lat, lng, name, waterMode: wMode, selectedFish: fishId, savedAt: Date.now(), data
+        }));
+      } catch {}
+    }
+
+    function loadLastSession() {
+      try {
+        const raw = localStorage.getItem(KEYS.LAST_SESSION);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        if (!s || typeof s.lat !== 'number' || typeof s.lng !== 'number' || !s.data?.weather?.current) return null;
+        // Recompute astronomy fresh for current date/time
+        s.data.astro = calculateAstronomy(s.lat, s.lng, new Date(), false);
+        return s;
+      } catch { return null; }
     }
 
     function escapeHtml(str) {
@@ -1265,7 +1413,8 @@
       safeSetStorage(KEYS.THEME, isDarkMode ? 'dark' : 'light');
       if (reRenderCharts && lastData) {
         renderAll(lastData);
-        if (activeTab === 'catchlog') renderCatchAnalytics();
+        if (activeTab === 'catchlog') { dirtyTabs.catchlog = false; renderCatchAnalytics(); }
+        else { dirtyTabs.catchlog = true; }
       }
     }
 
@@ -1390,7 +1539,8 @@
     // =========================================================================
     function fixMapSize() {
       if (!map) return;
-      [150, 500, 1200].forEach(d => setTimeout(() => { if (map) map.invalidateSize(true); }, d));
+      clearTimeout(mapSizeTimer);
+      mapSizeTimer = setTimeout(() => { if (map) map.invalidateSize(false); }, 180);
     }
 
     function initMap() {
@@ -1475,21 +1625,42 @@
         syncFishToWaterMode();
         fetchAllData(shared.lat, shared.lng, shared.name);
         showToast(`เปิดหมายที่แชร์: ${shared.name || `${shared.lat.toFixed(4)}, ${shared.lng.toFixed(4)}`}`);
-        // Still silently get user GPS in background for compass/navigation
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition((pos) => {
             userLat = pos.coords.latitude; userLng = pos.coords.longitude;
             hasRealUserGPS = true; updateUserGPSMarker(userLat, userLng);
-          }, () => {}, { enableHighAccuracy: true, timeout: 7000, maximumAge: 60000 });
+          }, () => {}, { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 });
         }
         return;
       }
 
-      if (!navigator.geolocation) { fetchAllData(DEFAULT_LAT, DEFAULT_LNG, 'อ่างเก็บน้ำบางพระ จ.ชลบุรี'); return; }
+      // Instant Startup (Stale-While-Revalidate): render last visited spot in <50ms while GPS + API refresh silently
+      const lastSess = loadLastSession();
+      if (lastSess) {
+        currentLat = lastSess.lat; currentLng = lastSess.lng;
+        currentLocationName = lastSess.name || currentLocationName;
+        waterMode = lastSess.waterMode || waterMode;
+        if (lastSess.selectedFish && FISH_PROFILES[lastSess.selectedFish]) selectedFish = lastSess.selectedFish;
+        syncFishToWaterMode();
+        if (map) map.setView([currentLat, currentLng], 13, { animate: false });
+        if (mainMarker && !isCenterPinMode) mainMarker.setLatLng([currentLat, currentLng]);
+        updateCoordsText(currentLat, currentLng);
+        lastData = lastSess.data;
+        renderAll(lastData);
+      }
+
+      if (!navigator.geolocation) {
+        fetchAllData(currentLat, currentLng, lastSess ? currentLocationName : 'อ่างเก็บน้ำบางพระ จ.ชลบุรี');
+        return;
+      }
+
       let resolved = false;
       const fallbackTimer = setTimeout(() => {
-        if (!resolved) { resolved = true; fetchAllData(DEFAULT_LAT, DEFAULT_LNG, 'อ่างเก็บน้ำบางพระ จ.ชลบุรี'); }
-      }, 7500);
+        if (!resolved) {
+          resolved = true;
+          fetchAllData(currentLat, currentLng, lastSess ? currentLocationName : 'อ่างเก็บน้ำบางพระ จ.ชลบุรี');
+        }
+      }, 4500);
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -1497,21 +1668,22 @@
           resolved = true; clearTimeout(fallbackTimer);
           userLat = pos.coords.latitude; userLng = pos.coords.longitude;
           hasRealUserGPS = true;
-          currentLat = userLat; currentLng = userLng;
           updateUserGPSMarker(userLat, userLng);
-          if (map) map.setView([userLat, userLng], 14, { animate: false });
+          const movedFar = !lastSess || haversineKm(lastSess.lat, lastSess.lng, userLat, userLng) > 0.35;
+          currentLat = userLat; currentLng = userLng;
+          if (map) map.setView([userLat, userLng], 14, { animate: movedFar && !!lastSess });
           if (mainMarker && !isCenterPinMode) mainMarker.setLatLng([userLat, userLng]);
           updateCoordsText(userLat, userLng);
           fixMapSize();
-          fetchAllData(userLat, userLng, null);
+          fetchAllData(userLat, userLng, movedFar ? null : currentLocationName);
         },
         () => {
           if (resolved) return;
           resolved = true; clearTimeout(fallbackTimer);
-          updateCoordsText(DEFAULT_LAT, DEFAULT_LNG);
-          fetchAllData(DEFAULT_LAT, DEFAULT_LNG, 'อ่างเก็บน้ำบางพระ จ.ชลบุรี');
+          updateCoordsText(currentLat, currentLng);
+          fetchAllData(currentLat, currentLng, lastSess ? currentLocationName : 'อ่างเก็บน้ำบางพระ จ.ชลบุรี');
         },
-        { enableHighAccuracy: true, timeout: 7000, maximumAge: 60000 }
+        { enableHighAccuracy: false, timeout: 4200, maximumAge: 120000 }
       );
     }
 
@@ -1907,8 +2079,18 @@
     function clearRadarLayers() {
       stopRadarPlay();
       radarLayers.forEach(l => { if (l && map && map.hasLayer(l)) map.removeLayer(l); });
-      radarLayers = []; radarFrames = []; radarIndex = 0;
+      radarLayers = []; radarFrames = []; radarHost = ''; radarIndex = 0;
       document.getElementById('radar-controls')?.classList.add('hidden');
+    }
+
+    function ensureRadarLayer(idx) {
+      if (!map || !radarFrames[idx] || !radarHost) return null;
+      if (!radarLayers[idx]) {
+        radarLayers[idx] = L.tileLayer(`${radarHost}${radarFrames[idx].path}/256/{z}/{x}/{y}/2/1_1.png`, {
+          opacity: 0, zIndex: 15, updateWhenIdle: true
+        }).addTo(map);
+      }
+      return radarLayers[idx];
     }
 
     async function toggleWindRainOverlay() {
@@ -1937,21 +2119,19 @@
         return;
       }
       try {
-        const res = await fetchWithTimeout('https://api.rainviewer.com/public/weather-maps.json', 5000);
+        const res = await fetchWithRetry('https://api.rainviewer.com/public/weather-maps.json', 5000, null, 1);
         if (!showWindRain || !res?.radar) return;
         const past = (res.radar.past || []).map(f => ({ ...f, isNowcast: false }));
         const nowcast = (res.radar.nowcast || []).map(f => ({ ...f, isNowcast: true }));
+        radarHost = res.host || '';
         radarFrames = [...past, ...nowcast];
+        radarLayers = new Array(radarFrames.length).fill(null);
         if (!radarFrames.length) {
           document.getElementById('radar-status-tag').textContent = 'ไม่มีข้อมูลเรดาร์';
           return;
         }
-        radarLayers = radarFrames.map(f =>
-          L.tileLayer(`${res.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0, zIndex: 15 }).addTo(map)
-        );
         const slider = document.getElementById('radar-slider');
         slider.min = 0; slider.max = radarFrames.length - 1;
-        // Start at latest observed frame (end of past)
         radarIndex = Math.max(0, past.length - 1);
         document.getElementById('radar-controls').classList.remove('hidden');
         document.getElementById('radar-status-tag').textContent = `${radarFrames.length} เฟรม`;
@@ -1962,13 +2142,18 @@
     }
 
     function seekRadarFrame(idx) {
-      if (!radarLayers.length) return;
-      radarIndex = ((idx % radarLayers.length) + radarLayers.length) % radarLayers.length;
-      radarLayers.forEach((layer, i) => layer.setOpacity(i === radarIndex ? 0.55 : 0));
+      if (!radarFrames.length) return;
+      radarIndex = ((idx % radarFrames.length) + radarFrames.length) % radarFrames.length;
+      const activeLayer = ensureRadarLayer(radarIndex);
+      radarLayers.forEach((layer, i) => {
+        if (layer) layer.setOpacity(i === radarIndex ? 0.55 : 0);
+      });
+      // Preload only 1 next frame ahead during playback to avoid hammering mobile network
+      if (radarPlaying && radarFrames.length > 1) ensureRadarLayer((radarIndex + 1) % radarFrames.length);
       const slider = document.getElementById('radar-slider');
       if (slider) slider.value = radarIndex;
       const frame = radarFrames[radarIndex];
-      if (frame) {
+      if (frame && activeLayer) {
         const dt = new Date(frame.time * 1000);
         const tag = frame.isNowcast ? ' (พยากรณ์)' : ' (จริง)';
         document.getElementById('radar-time-label').textContent = `${fmtTime(dt)} น.${tag}`;
@@ -1976,12 +2161,13 @@
     }
 
     function toggleRadarPlay() {
-      if (!radarLayers.length) return;
+      if (!radarFrames.length) return;
       if (radarPlaying) stopRadarPlay();
       else {
         radarPlaying = true;
         document.getElementById('btn-radar-play').textContent = '⏸';
-        radarTimer = setInterval(() => seekRadarFrame(radarIndex + 1), 700);
+        ensureRadarLayer((radarIndex + 1) % radarFrames.length);
+        radarTimer = setInterval(() => seekRadarFrame(radarIndex + 1), 750);
       }
     }
 
@@ -2056,12 +2242,23 @@
 
     function initSheetDrag() {
       const handle = document.getElementById('sheet-handle'), sheet = document.getElementById('bottom-sheet');
-      let startY = 0, startH = 0, dragging = false;
+      let startY = 0, startH = 0, dragging = false, pendingY = 0, dragRafId = null;
       const onStart = (y) => { dragging = true; startY = y; startH = sheet.getBoundingClientRect().height; sheet.classList.add('dragging'); };
-      const onMove = (y) => { if (!dragging) return; sheet.style.height = `${Math.max(140, Math.min(window.innerHeight * 0.88, startH + (startY - y)))}px`; };
+      const applyDrag = () => {
+        dragRafId = null;
+        if (!dragging) return;
+        sheet.style.height = `${Math.max(140, Math.min(window.innerHeight * 0.88, startH + (startY - pendingY)))}px`;
+      };
+      const onMove = (y) => {
+        if (!dragging) return;
+        pendingY = y;
+        if (!dragRafId) dragRafId = requestAnimationFrame(applyDrag);
+      };
       const onEnd = () => {
         if (!dragging) return;
-        dragging = false; sheet.classList.remove('dragging');
+        dragging = false;
+        if (dragRafId) { cancelAnimationFrame(dragRafId); dragRafId = null; }
+        sheet.classList.remove('dragging');
         const ratio = sheet.getBoundingClientRect().height / window.innerHeight;
         setSheetState(ratio < 0.28 ? 'peek' : ratio < 0.62 ? 'half' : 'full');
       };
@@ -2080,8 +2277,15 @@
         document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
       });
       if (sheetState === 'peek') setSheetState('half');
-      if (tab === 'catchlog') renderCatchAnalytics();
-      if (tab === 'calendar') renderMonthlyCalendar();
+      if (tab === 'catchlog' && dirtyTabs.catchlog) {
+        dirtyTabs.catchlog = false;
+        renderCatchAnalytics();
+      }
+      if (tab === 'calendar' && dirtyTabs.calendar) {
+        dirtyTabs.calendar = false;
+        if (lastData) render7DayForecast(lastData.weather, FISH_PROFILES[selectedFish] || FISH_PROFILES.predator);
+        renderMonthlyCalendar();
+      }
     }
 
     function switchAboutTab(tab) {
@@ -2095,15 +2299,33 @@
     function showClearDataConfirm() { document.getElementById('clear-data-step1').classList.add('hidden'); document.getElementById('clear-data-step2').classList.remove('hidden'); }
     function cancelClearDataConfirm() { document.getElementById('clear-data-step2').classList.add('hidden'); document.getElementById('clear-data-step1').classList.remove('hidden'); }
     function executeClearAllData() {
-      [KEYS.SPOTS, KEYS.CATCHES, KEYS.OFFLINE, KEYS.RECENT_SEARCH, KEYS.CHECKLIST].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+      [KEYS.SPOTS, KEYS.CATCHES, KEYS.OFFLINE, KEYS.RECENT_SEARCH, KEYS.CHECKLIST, KEYS.LAST_SESSION].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+      memStore.spots = null; memStore.catches = null; memStore.checklist = null;
+      apiMemCache.clear(); geoMemCache.clear();
+      dirtyTabs.catchlog = true; dirtyTabs.calendar = true;
       cancelClearDataConfirm(); renderSavedSpots(); renderCatchAnalytics(); renderOfflineCacheList(); renderChecklist();
       closeModal('modal-about'); showToast('ล้างข้อมูลทั้งหมดในเครื่องเรียบร้อยแล้ว');
     }
 
     // =========================================================================
-    // 3. DATA PIPELINE (ABORTABLE, RACE-SAFE, PAST 24H + 7-DAY HOURLY)
+    // 3. DATA PIPELINE (MEMORY GRID CACHE, AUTO-RETRY, RACE-SAFE)
     // =========================================================================
-    async function fetchAllData(lat, lng, customName = null) {
+    function getGridCache(mapRef, key, ttlMs) {
+      const hit = mapRef.get(key);
+      if (!hit) return null;
+      if (Date.now() - hit.ts > ttlMs) { mapRef.delete(key); return null; }
+      return hit.val;
+    }
+
+    function setGridCache(mapRef, key, val, maxSize = 35) {
+      if (mapRef.size >= maxSize) {
+        const firstKey = mapRef.keys().next().value;
+        if (firstKey !== undefined) mapRef.delete(firstKey);
+      }
+      mapRef.set(key, { ts: Date.now(), val });
+    }
+
+    async function fetchAllData(lat, lng, customName = null, forceRefresh = false) {
       const mySeq = ++fetchSeq;
       if (fetchAbortCtrl) fetchAbortCtrl.abort();
       fetchAbortCtrl = new AbortController();
@@ -2111,10 +2333,31 @@
 
       const loader = document.getElementById('top-loading');
       const offBadge = document.getElementById('offline-badge');
-      loader.classList.remove('hidden');
       offBadge.classList.add('hidden');
 
       const fLat = lat.toFixed(4), fLng = lng.toFixed(4);
+      const gridKey = `${lat.toFixed(2)},${lng.toFixed(2)}`;
+      const geoKey = `${lat.toFixed(3)},${lng.toFixed(3)}`;
+
+      // Fast-path: hit 10-minute in-memory grid cache (~1.1 km) for instant <5ms spot switching
+      const cachedApi = !forceRefresh ? getGridCache(apiMemCache, gridKey, 10 * 60 * 1000) : null;
+      const cachedGeo = !customName ? getGridCache(geoMemCache, geoKey, 30 * 60 * 1000) : null;
+
+      if (cachedApi && (customName || cachedGeo)) {
+        currentLocationName = customName || cachedGeo;
+        const isKnownFreshwater = FRESHWATER_KEYWORDS.some(k => currentLocationName.toLowerCase().includes(k));
+        if (!manualWaterOverride) waterMode = (cachedApi.hasMarine && !isKnownFreshwater) ? 'salt' : 'fresh';
+        syncFishToWaterMode();
+        const astro = calculateAstronomy(lat, lng, new Date(), false);
+        lastData = { lat, lng, locationName: currentLocationName, weather: cachedApi.weatherRes, marine: cachedApi.hasMarine ? cachedApi.marineRes : null, astro, usedFallback: false };
+        renderAll(lastData);
+        if (showWindRain) renderWindVectors();
+        saveLastSession(lat, lng, currentLocationName, waterMode, selectedFish, lastData);
+        return;
+      }
+
+      loader.classList.remove('hidden');
+
       const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${fLat}&longitude=${fLng}&current=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,uv_index,precipitation,weather_code&hourly=temperature_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,cloud_cover,uv_index,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max,wind_gusts_10m_max&past_days=1&forecast_days=7&timezone=auto`;
       const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${fLat}&longitude=${fLng}&current=wave_height,wave_direction,sea_surface_temperature,ocean_current_velocity,sea_level_height_msl&hourly=wave_height,sea_level_height_msl,ocean_current_velocity&forecast_days=7&timezone=auto`;
       const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fLat}&longitude=${fLng}&localityLanguage=th`;
@@ -2122,9 +2365,9 @@
 
       try {
         const [weatherRes, marineRes, bdcRes] = await Promise.all([
-          fetchWithTimeout(weatherUrl, 7000, sig),
-          fetchWithTimeout(marineUrl, 7000, sig),
-          customName ? Promise.resolve(null) : fetchWithTimeout(bdcUrl, 4500, sig)
+          cachedApi ? Promise.resolve(cachedApi.weatherRes) : fetchWithRetry(weatherUrl, 5500, sig, 1),
+          cachedApi ? Promise.resolve(cachedApi.marineRes) : fetchWithTimeout(marineUrl, 5500, sig),
+          (customName || cachedGeo) ? Promise.resolve(null) : fetchWithTimeout(bdcUrl, 4000, sig)
         ]);
         if (mySeq !== fetchSeq || sig.aborted) return;
 
@@ -2139,7 +2382,12 @@
             showToast(`ไม่มีสัญญาณ • โหลดแคชออฟไลน์: ${cached.name} (${cached.savedAt})`);
             return;
           }
-          currentLocationName = customName || `พิกัด ${fLat}, ${fLng}`;
+          if (lastData && !lastData.usedFallback && haversineKm(lastData.lat, lastData.lng, lat, lng) < 15) {
+            offBadge.classList.remove('hidden');
+            showToast('สัญญาณขาดช่วง • แสดงข้อมูลจริงล่าสุดที่โหลดไว้');
+            return;
+          }
+          currentLocationName = customName || cachedGeo || `พิกัด ${fLat}, ${fLng}`;
           syncFishToWaterMode();
           lastData = { lat, lng, locationName: currentLocationName, weather: createFallbackWeather(), marine: null, astro: calculateAstronomy(lat, lng, new Date(), false), usedFallback: true };
           renderAll(lastData);
@@ -2148,6 +2396,8 @@
 
         if (customName) {
           currentLocationName = customName;
+        } else if (cachedGeo) {
+          currentLocationName = cachedGeo;
         } else {
           let resolvedName = '';
           if (bdcRes) {
@@ -2155,7 +2405,7 @@
             if (parts.length) resolvedName = parts.slice(0, 2).join(', ');
           }
           if (!resolvedName) {
-            const arcRes = await fetchWithTimeout(arcgisRevUrl, 3500, sig);
+            const arcRes = await fetchWithTimeout(arcgisRevUrl, 3200, sig);
             if (mySeq !== fetchSeq || sig.aborted) return;
             if (arcRes?.address) {
               const a = arcRes.address;
@@ -2164,9 +2414,12 @@
             }
           }
           currentLocationName = resolvedName || `พิกัด ${fLat}, ${fLng}`;
+          if (resolvedName) setGridCache(geoMemCache, geoKey, resolvedName, 60);
         }
 
         const hasMarine = marineRes?.current?.wave_height != null || marineRes?.current?.sea_level_height_msl != null;
+        if (!cachedApi) setGridCache(apiMemCache, gridKey, { weatherRes, marineRes, hasMarine }, 30);
+
         const isKnownFreshwater = FRESHWATER_KEYWORDS.some(k => currentLocationName.toLowerCase().includes(k));
         if (!manualWaterOverride) waterMode = (hasMarine && !isKnownFreshwater) ? 'salt' : 'fresh';
         syncFishToWaterMode();
@@ -2175,9 +2428,22 @@
         lastData = { lat, lng, locationName: currentLocationName, weather: weatherRes, marine: hasMarine ? marineRes : null, astro, usedFallback: false };
         renderAll(lastData);
         if (showWindRain) renderWindVectors();
+        saveLastSession(lat, lng, currentLocationName, waterMode, selectedFish, lastData);
       } finally {
         if (mySeq === fetchSeq) loader.classList.add('hidden');
       }
+    }
+
+    async function fetchWithRetry(url, ms, signal = null, retries = 1) {
+      let res = await fetchWithTimeout(url, ms, signal);
+      if (res !== null || signal?.aborted || !navigator.onLine) return res;
+      for (let attempt = 0; attempt < retries; attempt++) {
+        await new Promise(r => setTimeout(r, 350));
+        if (signal?.aborted) return null;
+        res = await fetchWithTimeout(url, ms + 1500, signal);
+        if (res !== null) return res;
+      }
+      return null;
     }
 
     async function fetchWithTimeout(url, ms, signal = null) {
@@ -2627,8 +2893,13 @@
       const hourly24 = render24hChart(weather, marine, marineMap, astro, nowIdx, fish);
       renderPeakWindows(hourly24, fish);
       renderTideSection(marine, astro);
-      render7DayForecast(weather, fish);
-      if (activeTab === 'calendar') renderMonthlyCalendar();
+      if (activeTab === 'calendar') {
+        dirtyTabs.calendar = false;
+        render7DayForecast(weather, fish);
+        renderMonthlyCalendar();
+      } else {
+        dirtyTabs.calendar = true;
+      }
     }
 
     function checkSafetyAlerts(cur, marineCur, pop) {
@@ -2679,19 +2950,39 @@
       if (typeof Chart === 'undefined') return null;
       const canvas = document.getElementById(canvasId);
       if (!canvas) return null;
-      if (prevChart) prevChart.destroy();
       const tc = chartThemeColors();
+      const barColors = slice.scores.map(s => s >= 80 ? 'rgba(20,184,166,0.52)' : 'rgba(20,184,166,0.22)');
+
+      // In-place update (0ms lag, zero canvas recreation)
+      if (prevChart && prevChart.canvas === canvas) {
+        prevChart.data.labels = slice.labels;
+        prevChart.data.datasets[0].data = slice.scores;
+        prevChart.data.datasets[0].backgroundColor = barColors;
+        prevChart.data.datasets[0].borderColor = tc.teal;
+        prevChart.data.datasets[1].data = slice.temps;
+        prevChart.data.datasets[1].borderColor = tc.amber;
+        prevChart.data.datasets[2].data = slice.press;
+        prevChart.data.datasets[2].borderColor = tc.sky;
+        prevChart.options.scales.x.ticks.color = tc.tick;
+        prevChart.options.scales.y.ticks.color = tc.teal;
+        prevChart.options.scales.y.grid.color = tc.grid;
+        prevChart.options.scales.y1.ticks.color = tc.amber;
+        prevChart.update('none');
+        return prevChart;
+      }
+
+      if (prevChart) prevChart.destroy();
       return new Chart(canvas.getContext('2d'), {
         data: {
           labels: slice.labels,
           datasets: [
-            { type: 'bar', label: 'คะแนน', data: slice.scores, backgroundColor: slice.scores.map(s => s >= 80 ? 'rgba(20,184,166,0.52)' : 'rgba(20,184,166,0.22)'), borderColor: tc.teal, borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
+            { type: 'bar', label: 'คะแนน', data: slice.scores, backgroundColor: barColors, borderColor: tc.teal, borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
             { type: 'line', label: 'อุณหภูมิ (°C)', data: slice.temps, borderColor: tc.amber, borderWidth: 2.5, tension: 0.35, pointRadius: 1.5, yAxisID: 'y1' },
             { type: 'line', label: 'ความกดอากาศ', data: slice.press, borderColor: tc.sky, borderWidth: 1.8, borderDash: [4, 4], tension: 0.3, pointRadius: 0, yAxisID: 'y2' }
           ]
         },
         options: {
-          responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+          animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
           scales: {
             x: { ticks: { color: tc.tick, font: { size: 10 }, maxTicksLimit: 8 }, grid: { display: false } },
             y: { min: 0, max: 100, ticks: { color: tc.teal, font: { size: 10 } }, grid: { color: tc.grid } },
@@ -2753,8 +3044,20 @@
         }
       }
       const canvas = document.getElementById('chartTide'); if (!canvas) return;
-      if (chartTide) chartTide.destroy();
       const tc = chartThemeColors();
+      if (chartTide && chartTide.canvas === canvas) {
+        chartTide.data.labels = labels;
+        chartTide.data.datasets[0].data = levels;
+        chartTide.data.datasets[0].borderColor = tc.sky;
+        chartTide.data.datasets[1].data = primePoints;
+        chartTide.data.datasets[1].borderColor = tc.teal;
+        chartTide.options.scales.x.ticks.color = tc.tick;
+        chartTide.options.scales.y.ticks.color = tc.sky;
+        chartTide.options.scales.y.grid.color = tc.grid;
+        chartTide.update('none');
+        return;
+      }
+      if (chartTide) chartTide.destroy();
       chartTide = new Chart(canvas.getContext('2d'), {
         type: 'line',
         data: {
@@ -2765,7 +3068,7 @@
           ]
         },
         options: {
-          responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+          animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
           scales: {
             x: { ticks: { color: tc.tick, font: { size: 10 }, maxTicksLimit: 7 }, grid: { display: false } },
             y: { ticks: { color: tc.sky, font: { size: 10 } }, grid: { color: tc.grid } }
@@ -2895,7 +3198,15 @@
     // =========================================================================
     // 8. PRO SAVED SPOTS (CATEGORY FILTER + EDIT) & SMART CATCH LOG
     // =========================================================================
-    function getSavedSpots() { try { return JSON.parse(localStorage.getItem(KEYS.SPOTS) || '[]'); } catch { return []; } }
+    function getSavedSpots() {
+      if (memStore.spots !== null) return memStore.spots;
+      try { memStore.spots = JSON.parse(localStorage.getItem(KEYS.SPOTS) || '[]'); } catch { memStore.spots = []; }
+      return memStore.spots;
+    }
+    function setSavedSpots(spots) {
+      if (safeSetStorage(KEYS.SPOTS, JSON.stringify(spots))) { memStore.spots = spots; return true; }
+      return false;
+    }
 
     function openSaveSpotModal(editId = null) {
       editingSpotId = editId;
@@ -2923,13 +3234,13 @@
       const name = document.getElementById('input-spot-name').value.trim() || currentLocationName;
       const cat = document.getElementById('input-spot-cat').value;
       const note = document.getElementById('input-spot-note').value.trim();
-      const spots = getSavedSpots();
+      const spots = [...getSavedSpots()];
 
       if (editingSpotId !== null) {
         const idx = spots.findIndex(s => s.id === editingSpotId);
         if (idx >= 0) {
           spots[idx] = { ...spots[idx], name, cat, note };
-          if (safeSetStorage(KEYS.SPOTS, JSON.stringify(spots))) {
+          if (setSavedSpots(spots)) {
             editingSpotId = null; closeModal('modal-save-spot'); renderSavedSpots();
             showToast(`อัปเดตหมาย "${name}" แล้ว`);
           }
@@ -2937,13 +3248,13 @@
         }
       }
       spots.unshift({ id: Date.now(), name, cat, note, lat: currentLat, lng: currentLng, savedAt: new Date().toLocaleDateString('th-TH') });
-      if (safeSetStorage(KEYS.SPOTS, JSON.stringify(spots))) {
+      if (setSavedSpots(spots)) {
         editingSpotId = null; closeModal('modal-save-spot'); renderSavedSpots();
         showToast(`บันทึกหมาย "${name}" แล้ว`);
       }
     }
 
-    function deleteSpot(id) { safeSetStorage(KEYS.SPOTS, JSON.stringify(getSavedSpots().filter(s => s.id !== id))); renderSavedSpots(); showToast('ลบหมายส่วนตัวแล้ว'); }
+    function deleteSpot(id) { setSavedSpots(getSavedSpots().filter(s => s.id !== id)); renderSavedSpots(); showToast('ลบหมายส่วนตัวแล้ว'); }
     function jumpToSavedSpotById(id) { const s = getSavedSpots().find(x => x.id === id); if (s) jumpToSpot(s.lat, s.lng, s.name); }
     function navigateSavedSpotById(id) { const s = getSavedSpots().find(x => x.id === id); if (s) startLiveNavigation(s.lat, s.lng, s.name); }
     function setSpotFilter(cat) { activeSpotFilter = cat; renderSavedSpots(); }
@@ -2998,7 +3309,15 @@
       }).join('');
     }
 
-    function getCatches() { try { return JSON.parse(localStorage.getItem(KEYS.CATCHES) || '[]'); } catch { return []; } }
+    function getCatches() {
+      if (memStore.catches !== null) return memStore.catches;
+      try { memStore.catches = JSON.parse(localStorage.getItem(KEYS.CATCHES) || '[]'); } catch { memStore.catches = []; }
+      return memStore.catches;
+    }
+    function setCatches(catches) {
+      if (safeSetStorage(KEYS.CATCHES, JSON.stringify(catches))) { memStore.catches = catches; dirtyTabs.catchlog = true; return true; }
+      return false;
+    }
     function openCatchModal() {
       pendingCatchPhoto = '';
       document.getElementById('input-catch-species').value = '';
@@ -3034,7 +3353,7 @@
       const weight = parseFloat(document.getElementById('input-catch-weight').value) || 1.0;
       const lure = document.getElementById('input-catch-lure').value.trim() || 'ไม่ระบุเหยื่อ';
       const note = document.getElementById('input-catch-note').value.trim();
-      const catches = getCatches();
+      const catches = [...getCatches()];
       const cur = lastData?.weather?.current;
       const now = new Date();
       catches.unshift({
@@ -3048,9 +3367,9 @@
         lunar: lastData ? lastData.astro.thaiLunar : '',
         date: now.toLocaleDateString('th-TH'), photo: pendingCatchPhoto
       });
-      if (safeSetStorage(KEYS.CATCHES, JSON.stringify(catches))) { closeModal('modal-catch'); renderCatchAnalytics(); showToast(`บันทึก "${species}" พร้อมพิกัดหมายแล้ว`); }
+      if (setCatches(catches)) { closeModal('modal-catch'); dirtyTabs.catchlog = false; renderCatchAnalytics(); showToast(`บันทึก "${species}" พร้อมพิกัดหมายแล้ว`); }
     }
-    function deleteCatch(id) { safeSetStorage(KEYS.CATCHES, JSON.stringify(getCatches().filter(c => c.id !== id))); renderCatchAnalytics(); showToast('ลบรายการแล้ว'); }
+    function deleteCatch(id) { setCatches(getCatches().filter(c => c.id !== id)); dirtyTabs.catchlog = false; renderCatchAnalytics(); showToast('ลบรายการแล้ว'); }
     function jumpToCatchSpot(id) {
       const c = getCatches().find(x => x.id === id);
       if (c && c.lat != null && c.lng != null) {
@@ -3121,13 +3440,23 @@
       if (typeof Chart !== 'undefined' && isCatchTabVisible) {
         const canvas = document.getElementById('chartAnalytics');
         if (canvas) {
-          if (chartAnalytics) chartAnalytics.destroy();
           const tc = chartThemeColors();
-          chartAnalytics = new Chart(canvas.getContext('2d'), {
-            type: 'bar',
-            data: { labels: Object.keys(speciesCounts), datasets: [{ data: Object.values(speciesCounts), backgroundColor: ['#0F766E', '#0284C7', '#D97706', '#7C3AED', '#E11D48'], borderRadius: 6 }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc.tick, font: { size: 11 } }, grid: { display: false } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: tc.tick }, grid: { color: tc.grid } } } }
-          });
+          const spLabels = Object.keys(speciesCounts), spVals = Object.values(speciesCounts);
+          if (chartAnalytics && chartAnalytics.canvas === canvas) {
+            chartAnalytics.data.labels = spLabels;
+            chartAnalytics.data.datasets[0].data = spVals;
+            chartAnalytics.options.scales.x.ticks.color = tc.tick;
+            chartAnalytics.options.scales.y.ticks.color = tc.tick;
+            chartAnalytics.options.scales.y.grid.color = tc.grid;
+            chartAnalytics.update('none');
+          } else {
+            if (chartAnalytics) chartAnalytics.destroy();
+            chartAnalytics = new Chart(canvas.getContext('2d'), {
+              type: 'bar',
+              data: { labels: spLabels, datasets: [{ data: spVals, backgroundColor: ['#0F766E', '#0284C7', '#D97706', '#7C3AED', '#E11D48'], borderRadius: 6 }] },
+              options: { animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc.tick, font: { size: 11 } }, grid: { display: false } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: tc.tick }, grid: { color: tc.grid } } } }
+            });
+          }
         }
       }
       document.getElementById('catch-log-list').innerHTML = catches.map(c => {
@@ -3150,21 +3479,227 @@
     }
 
     // =========================================================================
-    // 8.5 OFFLINE TOOLKIT: KNOT GUIDE (SVG) & TRIP CHECKLIST
+    // 8.5 OFFLINE TOOLKIT: SPECIES TRICKS, 8 KNOTS, TACKLE/RIGS, FIELD GUIDE & CHECKLIST
     // =========================================================================
-    function openToolkitModal(tab = 'knots') {
-      renderKnotGuides();
-      renderChecklist();
+    let activeTrickFilter = 'all';
+
+    const SPECIES_TRICKS = [
+      {
+        id: 'predator',
+        emoji: '🐟',
+        title: 'ปลาช่อน / ชะโด / กระสูบ (ตีเหยื่อปลอมน้ำจืด)',
+        badge: 'น้ำจืด • ล่าเหยื่อ',
+        sections: [
+          {
+            sub: '🟢 เทคนิคตกปลาช่อน (หมายรก / คลอง / บ่อธรรมชาติ)',
+            points: [
+              '<strong>ตำแหน่งซุ่มโจมตี:</strong> ชอบแอบตามขอบกอหญ้า, ใต้ใบบัว, แนวผักตบชวา, ร่องน้ำตื้นริมตลิ่งที่มีเงาร่ม — ให้ <em>ตีเลยจุดเป้าหมายไป 1–2 เมตรแล้วลากผ่านขอบ</em> ห้ามตีตูมลงตรงหัวปลา',
+              '<strong>จังหวะวัด (หัวใจสำคัญที่สุด!):</strong> เมื่อช่อนกัดกบยางหรือกบกระโดด <strong>ห้ามวัดสวนทันที!</strong> ให้ลดปลายคันลงตามสาย นับในใจ <strong>2–3 วินาที</strong> รอจนสายวิ่งหรือตึงมือแล้วค่อยตวัดขึ้นแรงๆ คมๆ เพื่อให้เบ็ด 2 ทางทะลุปากแข็ง',
+              '<strong>เลือกเหยื่อตามเวลา:</strong> เช้ามืด/เย็น = กบกระโดด/กบส่าย/ป๊อปเปอร์ผิวน้ำ, ช่วงสายแดดแรง = กบยางลากช้าหยุดตามช่องน้ำ หรือ <strong>Texas Rig หนอนยาง</strong> หย่อนกระตุกเบาๆ ตามหลุมสาหร่าย'
+            ]
+          },
+          {
+            sub: '🔥 เทคนิคตกปลาชะโด (เขื่อน / อ่างเก็บน้ำ)',
+            points: [
+              '<strong>การอ่านจิบ (Rise):</strong> ชะโดจะขึ้นมาฮุบอากาศ (จิบ) เป็นระยะ ให้สังเกตทิศหัวปลาตอนมุดลงแล้ว <strong>ตีดักล่วงหน้าไป 2–3 เมตร</strong> พร้อมกรอผ่านแนวทันที',
+              '<strong>เหยื่อ &amp; จังหวะกรอ:</strong> ช่วงเช้าใช้กบกระโดด/บัซเบท/ใบพัด กรอต่อเนื่องสร้างคลื่นเสียง, ถ้าปลาขึ้นจิบแต่ไม่กัดผิวน้ำให้เปลี่ยนเป็น <strong>ปลั๊กดำลึก / กระดี่เหล็ก / สวิมเบท</strong> กรอตัดหน้าในระดับ 1–2 เมตร',
+              '<strong>การอัดปลา:</strong> ตั้งเบรกค่อนข้างหนัก (~50%) และงัดหัวปลาออกจากตอไม้/สาหร่ายทันทีใน 5 วินาทีแรก อย่าปล่อยให้ชะโดมุดลงพื้นได้'
+            ]
+          },
+          {
+            sub: '⚡ เทคนิคตกปลากระสูบ (ฝาย / เขื่อน / แม่น้ำ)',
+            points: [
+              '<strong>หาฝูงไล่ต้อน:</strong> มองหาแนวน้ำไหลผ่านหิน, ปลายแหลม, ตอไม้กลางน้ำ หรือจุดที่มีฝูงลูกปลาแตกวงผิวน้ำ (กระสูบฝูงมักไล่ต้อนเหยื่อตอนเช้า-เย็น)',
+              '<strong>จังหวะกระตุ้นการกัด:</strong> ใช้ป๊อปเปอร์เคาะสั้นๆ 2–3 ทีสลับหยุด 1 วิ หรือใช้ปลั๊กดำตื้น/สปูน/กระดี่ กรอไวสลับเคาะปลายคัน (Twitch) ปลาจะฉวยจังหวะที่เหยื่อสะดุดชะงัก'
+            ]
+          }
+        ],
+        warning: '⚠️ ทริคหน้างาน: ปลาช่อน/ชะโดมีฟันคม ควรใช้ช็อกลีดเดอร์ 20–50 lb และเช็กรอยถลอกปลายสายทุกครั้งหลังได้ปลา 1 ตัว'
+      },
+      {
+        id: 'bottom',
+        emoji: '🐠',
+        title: 'ปลานิล / ตะเพียน / ยี่สก / นวลจันทร์ (ชิงหลิว / สปิ๋ว / หน้าดิน)',
+        badge: 'น้ำจืด • ทุ่น & หน้าดิน',
+        sections: [
+          {
+            sub: '🎯 ชิงหลิว &amp; สปิ๋ว (ทุ่นลอยแม่นยำสูง)',
+            points: [
+              '<strong>การตั้งทุ่นบาลานซ์:</strong> ถ่วงตะกั่วจนหางทุ่นโผล่ 4–5 ข้อ (ตอนไม่มีเหยื่อ) พอปั้นเหยื่อใส่เบ็ดแล้วหางทุ่นควรโผล่เหลือ 1–2 ข้อ — ถ้าปลาขี้ระแวงหรือมีกระแสลม/น้ำไหล ให้ตั้งแบบ <em>ไม้ตาย</em> (ตะกั่วแตะพื้น)',
+              '<strong>กฎเหล็กของการอ่อยจุด:</strong> ปั้นเหยื่อร่วนๆ โยนลงจุดเดิมเป๊ะๆ 5–8 ก้อนแรกให้แตกฟุ้งสร้าง "กองอาหาร" แล้วหย่อนเหยื่อลงซ้ำจุดเดิมตลอด อย่าย้ายจุดไปมาเดี๋ยวฝูงปลาแตก',
+              '<strong>อ่านอาการทุ่นแล้ววัด:</strong> ทุ่นตอกจึ๊กๆ 1–2 ทีแล้ว <strong>ยุบจมหาย</strong> หรือ <strong>ทุ่นถอนลอยพรวดขึ้น</strong> (ปลานิล/ตะเพียนคาบเหยื่อยกลอย) → ตวัดข้อมือขึ้นเบาๆ แต่คมทันที!'
+            ]
+          },
+          {
+            sub: '🌾 หน้าดินตะกร้อ / วิ่งตะกั่ว (ยี่สก / นิลใหญ่ / ยี่สกเทศ)',
+            points: [
+              '<strong>ความร่วนของเหยื่อ (สำคัญมาก!):</strong> ผสมรำละเอียด + ขนมปังปั่น + หัวเชื้อ (ใบเตย/นมเนย/กะทิ) พรมน้ำหมายทีละน้อยจนบีบติดตะกร้อได้ แต่ลงน้ำแล้วต้อง <strong>แตกฟุ้งภายใน 2–3 นาที</strong> (อย่าปั้นเหนียวเป็นดินน้ำมัน)',
+              '<strong>ทริคเม็ดโฟมลอยตัวเบ็ด:</strong> เกี่ยวเม็ดโฟมขนาดเล็กไว้ที่ปลายตัวเบ็ดเพื่อยกตัวเบ็ดให้ลอยพ้นโคลน 1–2 ซม. เมื่อปลาเกล็ดเข้ามาดูดกินรำ ตัวเบ็ดจะปลิวเข้าปากติดง่ายขึ้นมาก',
+              '<strong>ระยะเวลาเปลี่ยนเหยื่อ:</strong> ถ้าเงียบเกิน 15–20 นาทีให้เก็บมาปั้นเหยื่อใหม่ลงจุดเดิมเพื่อเรียกกลิ่นและคงกองเหยื่อไว้ตลอด'
+            ]
+          }
+        ],
+        warning: '💡 ทริคหน้างาน: ปลาเกล็ดไวต่อความกดอากาศมาก วันที่อากาศนิ่งแดดอ่อนและลมเบาๆ (3–10 กม./ชม.) จะเข้าฝูงกินจัดกว่าวันที่ลมกระโชกแรง'
+      },
+      {
+        id: 'catfish',
+        emoji: '🐋',
+        title: 'ปลาดุก / ปลาสวาย / ปลากดคัง / แค้ (ปลาหนัง & ตกค่ำ)',
+        badge: 'น้ำจืด • ค่ำ & น้ำแดง',
+        sections: [
+          {
+            sub: '🌧️ ปลาดุก / ปลากด / ปลาแค้ (แม่น้ำ / คลอง / ร่องน้ำลึก)',
+            points: [
+              '<strong>เวลาทอง &amp; สภาพน้ำ:</strong> กินจัดมากช่วง <strong>18:00–22:00 น.</strong>, เช้ามืด และช่วง <strong>หลังฝนตกมีน้ำใหม่ไหลลง (น้ำแดง)</strong> ปลาหนังจะออกจากโพรงตลิ่งมาหาอาหารตามร่องน้ำลึกและแนวน้ำวน',
+              '<strong>เหยื่อกลิ่นคาวแรง:</strong> ตับไก่หั่นชิ้นคลุกรำ, ไส้ปลาทู, ไส้เดือนมัดพวง, หมูหมัก หรือลูกปลาแล่ — ใช้เบ็ดก้านยาวเบอร์ 11–14 ผูกเงื่อน <strong>Snell Knot</strong> เพื่อให้แนวสายตรงดึงติดปากแน่น',
+              '<strong>จังหวะวัดปลาหนัง:</strong> ปลาหนังมักอมเหยื่อและตอดปลายคันยึกยักก่อนจะลากยาว ให้ใจเย็นรอจนปลายคันโค้งวูบลงจริงหรือรอกร้องแล้วค่อยวัด'
+            ]
+          },
+          {
+            sub: '💪 ปลาสวาย (บ่อตกปลา / แม่น้ำ / เขื่อน)',
+            points: [
+              '<strong>ชุดตก &amp; เหยื่อ:</strong> ใช้ตะกร้อหน้าดินหรือทุ่นลอยตั้งไลน์ลึก 1.5–2.5 ม. เหยื่อยอดฮิตคือขนมปังแผ่นหั่นเต๋า/ขนมปังปั่นหมักกะทิ-หัวเชื้อเปรี้ยว หรือเหยื่อหมักรำเปรี้ยว',
+              '<strong>ทริคอัดปลาสวายตัวใหญ่:</strong> สวายมีแรงพุ่งช่วงแรกสูงมาก ห้ามล็อกเบรกตายเด็ดขาด ปล่อยสายวิ่งให้เบรกทำงานแล้วค่อยๆ ปั๊มคันขึ้นสลับหมุนเก็บสาย (Pump &amp; Wind)'
+            ]
+          }
+        ],
+        warning: '⚠️ ความปลอดภัย: ปลาดุกและปลากดมีเงี่ยงครีบอกและครีบหลังที่แหลมคมและมีเมือกพิษปวดมาก ควรใช้คีม/ผ้าจับปลดเบ็ดอย่างระมัดระวังเสมอ'
+      },
+      {
+        id: 'seabass',
+        emoji: '🐟',
+        title: 'ปลากะพงขาว / กุเรา / สาก (ชายฝั่ง / ปากอ่าว / วังกุ้ง)',
+        badge: 'น้ำเค็ม-กร่อย • ปากอ่าว',
+        sections: [
+          {
+            sub: '🌊 อ่านจุดซุ่ม &amp; จังหวะน้ำเดิน',
+            points: [
+              '<strong>จุดรวมตัวอันดับ 1:</strong> ปากคลองน้ำกร่อย, ตอม่อสะพาน, ประตูระบายน้ำ, แนวเสาไม้/ขอบวัง, โขดหิน และ <strong>ใต้แสงไฟส่องน้ำตอนกลางคืน</strong> (ลูกกุ้งและปลาเหยื่อจะมารวมตัว)',
+              '<strong>ทิศทางการตีเหยื่อตามน้ำ:</strong> ช่วงหัวน้ำขึ้น (น้ำเค็มดันเข้า) กะพงจะหันหัวทวนน้ำรอเหยื่อไหลมา ให้ยืน <strong>ตีเฉียงทวนน้ำแล้วกรอตามน้ำลงมา</strong> ให้เหยื่อว่ายเหมือนลูกกุ้ง/ลูกปลาไหลตามกระแสอย่างเป็นธรรมชาติ'
+            ]
+          },
+          {
+            sub: '🎣 จังหวะกรอเหยื่อ &amp; การอัดปลา',
+            points: [
+              '<strong>กรอช้ากว่าปลาน้ำจืด!:</strong> กะพงชอบฉวยเหยื่อจังหวะ "หยุด" — ใช้ปลั๊กดำตื้นหรือปลายาง กรอช้าๆ 3–4 รอบแล้ว <strong>หยุดนิ่ง 1–2 วินาที (Stop &amp; Go)</strong> หรือเคาะปลายคันเบาๆ 2 ทีแล้วหยุด (Twitch &amp; Pause)',
+              '<strong>รับมือลูกกระโดดสะบัดหัว:</strong> เมื่อกะพงติดเบ็ดมักกระโดดขึ้นเหนือน้ำแล้วสะบัดหัวให้เหยื่อหลุด ให้รีบ <strong>กดปลายคันลงต่ำชิดผิวน้ำ</strong> และรักษาสายให้ตึงเสมอ (อย่าให้สายหย่อนเด็ดขาด)',
+              '<strong>กุเรา &amp; ปลาสาก:</strong> กุเราชอบเหยื่อปลายาง/กระดี่ลากเรี่ยหน้าดิน, ปลาสากฟันคมมาก ชอบปลั๊กตัวยาว (Minnow) กรอไวสลับเจิร์ก ควรใช้ช็อกลีดหนา 25–30 lb'
+            ]
+          }
+        ],
+        warning: '⚠️ คำเตือนสำคัญ: แผ่นปิดเหงือก (แก้ม) ของปลากะพงคมเหมือนใบมีดโกน ห้ามล้วงมือจับเหงือกเด็ดขาด ให้ใช้ Fish Grip หรือสวิงตักทุกครั้ง!'
+      },
+      {
+        id: 'squid',
+        emoji: '🦑',
+        title: 'หมึกหอม / หมึกศอก / หมึกกระดอง (ตกหมึก Eging)',
+        badge: 'น้ำเค็ม • กลางคืน & น้ำใส',
+        sections: [
+          {
+            sub: '🌈 เลือกขนาด &amp; สีโยทะกาให้ตรงหมาย',
+            points: [
+              '<strong>ขนาดโยทะกา:</strong> เบอร์ <strong>2.0–2.5</strong> สำหรับน้ำตื้น (1–3 ม.) น้ำนิ่งหรือหมึกเล็ก, เบอร์ <strong>3.0–3.5</strong> สำหรับน้ำลึก (4 ม.+), ลมแรง หรือกระแสน้ำไหลแรง',
+              '<strong>โทนสี &amp; การยิงไฟ UV:</strong> กลางคืน/น้ำขุ่น = ชมพู, ส้ม, เขียว <strong>Glow/Keimura</strong> (ใช้ไฟฉาย UV ส่องแค่ 3–5 วินาทีพอ อย่าส่องจ้าเกินไปหมึกจะระแวง), น้ำใส/แดดจัด = ลายกุ้งธรรมชาติ, หลังฟ้า, สีชา'
+            ]
+          },
+          {
+            sub: '⚡ ท่าเจิร์ก Eging &amp; จังหวะวัดหมึก (หัวใจสำคัญ)',
+            points: [
+              '<strong>นับวินาทีปล่อยจม:</strong> ตีออกไปแล้วนับวินาทีให้โยจมใกล้พื้น (โยเบอร์ 3.0 จมเฉลี่ย ~3–3.5 วินาทีต่อความลึก 1 เมตร)',
+              '<strong>เจิร์กสลับร่อน (Jerk &amp; Fall):</strong> ตวัดปลายคันขึ้น 2–3 ครั้งติดกันพร้อมหมุนเก็บสาย จากนั้น <strong>ลดปลายคันปล่อยให้โยร่อนจมนิ่งๆ 4–6 วินาที</strong> — จำไว้ว่า <strong>90% ของหมึกจะเข้ากอดโยตอนกำลังร่อนจม!</strong>',
+              '<strong>จับอาการ &amp; วัดนุ่มๆ:</strong> ขณะปล่อยจมให้เลี้ยงสายตึงนิดๆ (Curve Fall) หากรู้สึกสายหน่วงหนักขึ้น กระตุก หรือสายวิ่งออกข้าง ให้ <strong>ตวัดข้อมือขึ้นเบาๆ แต่คม</strong> แล้วกรอเก็บสายด้วยความเร็วคงที่ (ห้ามกระชากแรงหรือหยุดกรอ เดี๋ยวหนวดขาดหรือหลุดชบา)'
+            ]
+          }
+        ],
+        warning: '💡 ทริคหน้างาน: ตั้งเบรกรอกค่อนข้างอ่อน (~1–1.5 กก.) เพื่อซับแรงพ่นน้ำกระตุกของหมึกใหญ่ และเตรียมสวิงหรือตะขอเกี่ยวหมึกไว้ช่วยยกขึ้นฝั่งเสมอ'
+      },
+      {
+        id: 'reef',
+        emoji: '🐠',
+        title: 'ปลาเก๋า / อินทรี / สละ / มง (ลงเรือ / กองหิน / จิ๊กกิ้ง)',
+        badge: 'ทะเลลึก • หน้าดิน & จิ๊ก',
+        sections: [
+          {
+            sub: '🪨 ปลาเก๋า &amp; ปลาหน้าดินกองหิน (แนวปะการัง / ซั้ง)',
+            points: [
+              '<strong>นิสัยพุ่งเข้ารู:</strong> ปลาเก๋าจะซุ่มในโพรงหิน พอกัดเหยื่อแล้วจะรีบมุดกลับรูทันที! ถ้ามุดเข้าได้สายจะครูดหินขาด',
+              '<strong>ทริคงัด 3 วินาทีแรก:</strong> ตั้งเบรกหนักพอประมาณ ใช้ช็อกลีดเดอร์หนา <strong>30–50 lb</strong> พอกัดต้อง <strong>งัดคันและหมุนรอกเร่งสุดแรงใน 3 วินาทีแรก</strong> ให้ตัวปลาลอยพ้นยอดกองหินก่อนแล้วค่อยเล่น',
+              '<strong>เหยื่อ &amp; แอ็กชัน:</strong> ปลาทูแล่/หมึกแล่/ลูกปลาเป็น หรือใช้ Slow Jig / ปลายางหัวจิ๊ก ปล่อยแตะหน้าดินแล้วยกขึ้นช้าๆ 30–50 ซม. สลับปล่อยแตะพื้น (ปลาเก๋ามักฉวยจังหวะเหยื่อร่อนลง)'
+            ]
+          },
+          {
+            sub: '🚀 ปลาอินทรี / ปลาสละ / ปลามง (แคสติ้ง &amp; จิ๊กกิ้ง)',
+            points: [
+              '<strong>กันฟันคมปลาอินทรี:</strong> อินทรีฟันคมกริบเหมือนเลื่อย ต้องต่อ <strong>สายสลิง (Wire Leader)</strong> หรือช็อกลีดหนา 50–80 lb ไม่อย่างนั้นกัดสายขาดทันที',
+              '<strong>หาฝูงปลากลางทะเล:</strong> มองหาฝูงนกนางนวลโฉบลงผิวน้ำ, แนวซั้ง, แนวรอยต่อน้ำใสตัดน้ำขุ่น (Current Line) แล้วใช้เหยื่อจิ๊ก/แคสจิ๊ก 20–60g <strong>กรอไวต่อเนื่อง (Fast Retrieve)</strong> หรือ High-Pitch Jigging'
+            ]
+          }
+        ],
+        warning: '⚠️ ความปลอดภัยทางทะเล: ตรวจดูความสูงคลื่น (>1.2 ม.) และลมกระโชก (>30 กม./ชม.) ในแอปก่อนออกเรือทุกครั้ง และสวมเสื้อชูชีพตลอดการเดินทาง'
+      }
+    ];
+
+    function openToolkitModal(tab = 'tricks') {
       switchToolkitTab(tab);
       openModal('modal-toolkit');
     }
 
+    function openSpeciesTrickGuide(fishId) {
+      activeTrickFilter = SPECIES_TRICKS.some(t => t.id === fishId) ? fishId : 'all';
+      openToolkitModal('tricks');
+      renderSpeciesTricks();
+    }
+
+    function setTrickFilter(id) {
+      activeTrickFilter = id;
+      renderSpeciesTricks();
+    }
+
     function switchToolkitTab(tab) {
-      const isKnots = tab === 'knots';
-      document.getElementById('toolkit-tab-knots').classList.toggle('hidden', !isKnots);
-      document.getElementById('toolkit-tab-checklist').classList.toggle('hidden', isKnots);
-      document.getElementById('toolkit-btn-knots').classList.toggle('active', isKnots);
-      document.getElementById('toolkit-btn-checklist').classList.toggle('active', !isKnots);
+      ['tricks', 'knots', 'tackle', 'field', 'checklist'].forEach(t => {
+        document.getElementById(`toolkit-tab-${t}`)?.classList.toggle('hidden', t !== tab);
+        document.getElementById(`toolkit-btn-${t}`)?.classList.toggle('active', t === tab);
+      });
+      if (tab === 'tricks') renderSpeciesTricks();
+      else if (tab === 'knots') renderKnotGuides();
+      else if (tab === 'tackle') renderTackleGuide();
+      else if (tab === 'field') renderFieldGuide();
+      else if (tab === 'checklist') renderChecklist();
+    }
+
+    function renderSpeciesTricks() {
+      const el = document.getElementById('toolkit-tab-tricks');
+      if (!el) return;
+      const filterPills = [
+        { id: 'all', label: 'ทั้งหมด (6)' },
+        { id: 'predator', label: '🐟 ช่อน/ชะโด/กระสูบ' },
+        { id: 'bottom', label: '🐠 นิล/ตะเพียน/ยี่สก' },
+        { id: 'catfish', label: '🐋 ดุก/สวาย/กดคัง' },
+        { id: 'seabass', label: '🐟 กะพง/กุเรา/สาก' },
+        { id: 'squid', label: '🦑 ตกหมึก Eging' },
+        { id: 'reef', label: '🐠 เก๋า/อินทรี/ทะเล' }
+      ];
+      const list = activeTrickFilter === 'all' ? SPECIES_TRICKS : SPECIES_TRICKS.filter(t => t.id === activeTrickFilter);
+      el.innerHTML = `
+        <div class="filter-strip" style="padding-bottom:2px;">
+          ${filterPills.map(p => `<button type="button" class="filter-chip ${activeTrickFilter === p.id ? 'active' : ''}" onclick="setTrickFilter('${p.id}')">${p.label}</button>`).join('')}
+        </div>
+        ${list.map(item => `
+          <div class="guide-section" style="gap:10px;">
+            <div class="row-between">
+              <div style="font-size:13.5px;font-weight:700;color:var(--ink);">${item.emoji} ${item.title}</div>
+              <span class="badge-sm" style="background:var(--teal-soft);color:var(--teal);">${item.badge}</span>
+            </div>
+            ${item.sections.map(sec => `
+              <div class="soft-box" style="display:flex;flex-direction:column;gap:5px;">
+                <div style="font-size:12px;font-weight:700;color:var(--teal);">${sec.sub}</div>
+                <ul class="guide-ul">${sec.points.map(pt => `<li>${pt}</li>`).join('')}</ul>
+              </div>
+            `).join('')}
+            <div class="knot-tip">${item.warning}</div>
+          </div>
+        `).join('')}
+      `;
     }
 
     function renderKnotGuides() {
@@ -3180,22 +3715,158 @@
           <div style="font-size:11px;color:var(--muted);">${k.use}</div>
           <div class="knot-svg-wrap">${k.svg}</div>
           <ol class="knot-steps">${k.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+          ${k.tip ? `<div class="knot-tip">${k.tip}</div>` : ''}
         </div>
       `).join('');
     }
 
-    function getChecklist() {
-      try {
-        const raw = localStorage.getItem(KEYS.CHECKLIST);
-        if (!raw) return DEFAULT_CHECKLIST.map(x => ({ ...x }));
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_CHECKLIST.map(x => ({ ...x }));
-      } catch {
-        return DEFAULT_CHECKLIST.map(x => ({ ...x }));
-      }
+    function renderTackleGuide() {
+      const el = document.getElementById('toolkit-tab-tackle');
+      if (!el || el.dataset.rendered === '1') return;
+      el.dataset.rendered = '1';
+      el.innerHTML = `
+        <div class="guide-section">
+          <h4 class="guide-h">🧵 ตารางจับคู่สาย PE ↔ ช็อกลีดเดอร์ ↔ งานตกปลา</h4>
+          <div style="overflow-x:auto;">
+            <table class="guide-table">
+              <thead>
+                <tr><th>งาน / ชนิดปลา</th><th>สาย PE</th><th>ช็อกลีด (ปอนด์)</th><th>คัน (เวท)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>UL / กระสูบเล็ก / ปลากระดี่</strong></td><td>PE 0.4–0.6</td><td>6–10 lb</td><td>2–6 lb</td></tr>
+                <tr><td><strong>ตกหมึก (Eging)</strong></td><td>PE 0.6–0.8</td><td>8–12 lb (Fluoro)</td><td>ML (Egi 2.0–3.5)</td></tr>
+                <tr><td><strong>ปลาช่อน / กะพง / กระสูบ</strong></td><td>PE 1.0–1.5</td><td>15–25 lb</td><td>8–17 lb</td></tr>
+                <tr><td><strong>ชะโด / หมายรก / ป่าสาหร่าย</strong></td><td>PE 2.0–3.0</td><td>30–50 lb</td><td>10–20 / 12–25 lb</td></tr>
+                <tr><td><strong>ลงเรือ / จิ๊ก / กะพงใหญ่ / เก๋า</strong></td><td>PE 2.0–4.0</td><td>40–60 lb</td><td>PE 2–4</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="knot-tip">💡 ความยาวช็อกลีดเดอร์ที่แนะนำ: <strong>60–100 ซม.</strong> (ให้ปม FG อยู่เหนือไกด์ปลายคันเวลาตี จะส่งเหยื่อไกลและไม่สะดุดไกด์)</div>
+        </div>
+
+        <div class="guide-section">
+          <h4 class="guide-h">⚙️ สูตรตั้งเบรกรอก (Drag Setting) หน้างาน</h4>
+          <ul class="guide-ul">
+            <li><strong>หลักมาตรฐาน:</strong> ตั้งแรงเบรกประมาณ <strong>25–30% ของแรงดึงสาย</strong> (เช่น สาย PE 1.5 รับแรง ~20 lb → ตั้งเบรก ~5–6 lb)</li>
+            <li><strong>วิธีเช็กด้วยมือ:</strong> จับสายเหนือรอกแล้วดึงตรงๆ ต้องออกแรงดึงพอตึงมือแล้วสายค่อยๆ ไหลออกเนียนๆ ไม่กระตุก</li>
+            <li><strong>หมายรก/ชะโด:</strong> ปิดเบรกหนักขึ้น (~50%) เพื่อกันปลามุดตอไม้หรือกอสาหร่ายทันทีที่กัด</li>
+            <li><strong>ตกหมึก/ปลากระพงปากบาง:</strong> ตั้งเบรกค่อนข้างอ่อน (~1–2 กก.) เพื่อไม่ให้หนวดหมึกขาดหรือปากปลาฉีก</li>
+          </ul>
+        </div>
+
+        <div class="guide-section">
+          <h4 class="guide-h">📐 แผนผังชุดสายหน้ายอดนิยม (Rig Diagrams)</h4>
+          <div class="soft-box">
+            <div style="font-size:11.5px;font-weight:700;color:var(--teal);margin-bottom:5px;">1) ชุดตีเหยื่อปลอมมาตรฐาน (Lure Rig)</div>
+            <div class="knot-svg-wrap"><svg viewBox="0 0 280 56" width="260" height="52">
+              <line x1="10" y1="28" x2="90" y2="28" stroke="#14B8A6" stroke-width="3.5"/>
+              <rect x="88" y="23" width="24" height="10" rx="4" fill="#0F766E"/>
+              <line x1="112" y1="28" x2="210" y2="28" stroke="#F59E0B" stroke-width="3.5"/>
+              <circle cx="218" cy="28" r="6" fill="none" stroke="#64748B" stroke-width="2.5"/>
+              <ellipse cx="246" cy="28" rx="20" ry="9" fill="#0284C7"/>
+              <text x="20" y="16" font-size="9.5" fill="#14B8A6" font-weight="700">สาย PE</text>
+              <text x="86" y="48" font-size="9" fill="#64748B">FG Knot</text>
+              <text x="136" y="16" font-size="9.5" fill="#D97706" font-weight="700">ช็อกลีด 80 ซม.</text>
+              <text x="206" y="48" font-size="9" fill="#64748B">กิ๊บ+เหยื่อ</text>
+            </svg></div>
+          </div>
+          <div class="soft-box">
+            <div style="font-size:11.5px;font-weight:700;color:var(--teal);margin-bottom:5px;">2) ชุดเท็กซัสริก กันสวะ (Texas Rig — ช่อน/ชะโด)</div>
+            <div class="knot-svg-wrap"><svg viewBox="0 0 280 56" width="260" height="52">
+              <line x1="10" y1="28" x2="215" y2="28" stroke="#F59E0B" stroke-width="3"/>
+              <polygon points="88,28 112,20 112,36" fill="#475569"/>
+              <circle cx="122" cy="28" r="5" fill="#E11D48"/>
+              <path d="M136 28 L175 28 C190 28, 194 42, 206 38 L215 30" fill="none" stroke="#64748B" stroke-width="3"/>
+              <path d="M142 28 C164 20, 198 22, 248 28 C258 30, 264 24, 270 28" fill="none" stroke="#14B8A6" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
+              <text x="72" y="15" font-size="9.5" fill="#64748B" font-weight="700">ตะกั่วหัวกระสุน</text>
+              <text x="112" y="49" font-size="9" fill="#E11D48">ลูกปัด</text>
+              <text x="168" y="15" font-size="9.5" fill="#14B8A6" font-weight="700">เบ็ดหนอน+ซ่อนคมในยาง</text>
+            </svg></div>
+          </div>
+          <div class="soft-box">
+            <div style="font-size:11.5px;font-weight:700;color:var(--teal);margin-bottom:5px;">3) ชุดหน้าดินวิ่งตะกั่ว (Carolina / หน้าดินปลาเกล็ด-ปลาหนัง)</div>
+            <div class="knot-svg-wrap"><svg viewBox="0 0 280 56" width="260" height="52">
+              <line x1="10" y1="28" x2="132" y2="28" stroke="#14B8A6" stroke-width="3"/>
+              <ellipse cx="76" cy="28" rx="14" ry="8" fill="#64748B"/>
+              <circle cx="102" cy="28" r="4" fill="#F59E0B"/>
+              <rect x="130" y="23" width="16" height="10" rx="5" fill="#0F172A"/>
+              <line x1="146" y1="28" x2="236" y2="28" stroke="#F59E0B" stroke-width="2.5"/>
+              <path d="M236 28 L252 28 C264 28, 264 42, 252 42" fill="none" stroke="#64748B" stroke-width="3"/>
+              <text x="48" y="14" font-size="9.5" fill="#64748B" font-weight="700">ตะกั่ว/ตะกร้อวิ่ง</text>
+              <text x="122" y="48" font-size="9" fill="#64748B">ลูกหมุน</text>
+              <text x="166" y="16" font-size="9.5" fill="#D97706" font-weight="700">สายหน้า 30–50 ซม. + เบ็ด</text>
+            </svg></div>
+          </div>
+        </div>
+      `;
     }
 
-    function saveChecklist(items) { safeSetStorage(KEYS.CHECKLIST, JSON.stringify(items)); }
+    function renderFieldGuide() {
+      const el = document.getElementById('toolkit-tab-field');
+      if (!el || el.dataset.rendered === '1') return;
+      el.dataset.rendered = '1';
+      el.innerHTML = `
+        <div class="guide-section">
+          <h4 class="guide-h">🌡️ อ่านความกดอากาศ &amp; สภาพอากาศแบบมือโปร</h4>
+          <ul class="guide-ul">
+            <li><strong>ความกดอากาศลดลง 1–4 hPa ก่อนฝนตก (ช่วงทอง!):</strong> ปลาล่าเหยื่อ (ช่อน/ชะโด/กะพง) และปลาหนังจะตื่นตัวออกล่าอาหารจัดมาก แนะนำตีเหยื่อผิวน้ำหรือกรอไว</li>
+            <li><strong>ความกดอากาศพุ่งขึ้นหลังพายุ (Bluebird Sky):</strong> ฟ้าเปิดแดดจ้า ปลาจะซึมลงที่ลึกและระแวง แนะนำลดขนาดเหยื่อ กรอช้าๆ เน้นสีธรรมชาติ</li>
+            <li><strong>ปลาน็อกหนาว (อุณหภูมิลด > 3.5°C ในวันเดียว):</strong> ปลาเลือดเย็นเผาผลาญช้าลง จะไม่ออกไล่เหยื่อเร็ว ให้เปลี่ยนเป็นหนอนยาง/กระดี่ลากช้าๆ ชิดพื้น</li>
+            <li><strong>แสงทอง (Golden Hour):</strong> 30 นาทีก่อนอาทิตย์ขึ้นจนถึงหลังขึ้น 1.5 ชม. และช่วงเย็นก่อนตะวันตก ปลาใหญ่จะกล้าเข้ามาล่าใกล้ตลิ่งมากที่สุด</li>
+          </ul>
+        </div>
+
+        <div class="guide-section">
+          <h4 class="guide-h">💨 อ่านทิศลม &amp; โครงสร้างหมาย (หาตัวปลาให้เจอ)</h4>
+          <ul class="guide-ul">
+            <li><strong>ฝั่งที่ลมพัดเข้าหาตลิ่ง (Windward Bank):</strong> ลมจะพัดแพลงก์ตอนและลูกปลาเหยื่อมารวมตัวกัน + เพิ่มออกซิเจนในน้ำ ปลาล่าเหยื่อจะมารอดักกินอยู่ฝั่งนี้เสมอ</li>
+            <li><strong>แนวรอยต่อโครงสร้าง (Structure):</strong> มองหาแนวกอสาหร่าย ตอไม้ จุดน้ำตื้นตัดน้ำลึก ปากคลองน้ำไหลเข้าอ่าง หรือตอม่อสะพานที่มีเงาร่ม</li>
+            <li><strong>สีน้ำเปลี่ยนหลังฝนตก:</strong> ถ้าน้ำเริ่มขุ่น (น้ำแดง) ให้เปลี่ยนเป็นเหยื่อที่สร้างแรงสั่นสะเทือนสูง (กระดี่เหล็ก/สปินเนอร์เบท) สีตัดเงา เช่น <strong>ดำ, ส้มสด, เขียวสะท้อน</strong></li>
+          </ul>
+        </div>
+
+        <div class="guide-section">
+          <h4 class="guide-h">🌊 อ่านข้างขึ้น-ข้างแรม &amp; หัวน้ำเดิน (ทะเล/ปากอ่าว)</h4>
+          <ul class="guide-ul">
+            <li><strong>น้ำเป็นจัด (ขึ้น 13–แรม 2 ค่ำ / แรม 13–ขึ้น 2 ค่ำ):</strong> แรงดึงดูดดวงจันทร์สูงสุด น้ำขึ้น-ลงแรง กระแสน้ำเดินดี ปลาทะเล/กะพงเข้าฉวยเหยื่อดีมาก</li>
+            <li><strong>ช่วงหัวน้ำเดิน (2 ชม. หลังน้ำเริ่มขึ้น หรือเริ่มลง):</strong> คือช่วงที่ปลากัดจัดที่สุด ส่วนช่วง "น้ำนิ่งสุด/ลงสุด" (Slack Tide) ปลาจะหยุดกินชั่วคราว</li>
+            <li><strong>ตกหมึกกลางคืน:</strong> คืนข้างขึ้น 6–15 ค่ำที่ฟ้าโปร่ง น้ำใส ลมไม่เกิน 12 กม./ชม. มักได้ตัวดี และหมึกจะเข้ามาตอมแสงไฟตามสะพานปลา/โขดหิน</li>
+          </ul>
+        </div>
+
+        <div class="guide-section">
+          <h4 class="guide-h">⚖️ กฎหมายประมง &amp; การปล่อยปลาอย่างถูกวิธี</h4>
+          <ul class="guide-ul">
+            <li><strong>ฤดูสัตว์น้ำจืดมีไข่ (น้ำแดง):</strong> หลายจังหวัดประกาศงดเครื่องมือบางชนิดช่วง <strong>16 พ.ค. – 15 ส.ค.</strong> (อาจต่างกันตามประกาศกรมประมงแต่ละพื้นที่) ควรเช็กกฎหน้างานทุกครั้ง</li>
+            <li><strong>เขตห้ามตกเด็ดขาด:</strong> เขตอภัยทานหน้าวัด, เขตอุทยานแห่งชาติ (เว้นจุดที่อนุญาต), เขตรักษาพันธุ์สัตว์ป่า และพื้นที่ส่วนบุคคลที่ไม่ได้รับอนุญาต</li>
+            <li><strong>Catch &amp; Release:</strong> ทำให้มือเปียกก่อนจับปลาทุกครั้ง ไม่จับกดเหงือก และประคองปลาในน้ำจนปลาว่ายดิ้นออกเองได้ เพื่อรักษาหมายให้ตกได้ยั่งยืน</li>
+            <li><strong>ความปลอดภัย:</strong> หากมีเสียงฟ้าร้อง/ฟ้าผ่า ให้เก็บคันเบ็ดคาร์บอนทันที (คาร์บอนนำไฟฟ้าสูงมาก!) และห้ามยืนบนที่โล่งหรือเรือกลางน้ำ</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    function loadChecklistPreset(mode) {
+      const preset = (mode === 'salt' ? SALT_CHECKLIST : DEFAULT_CHECKLIST).map(x => ({ ...x }));
+      saveChecklist(preset);
+      renderChecklist();
+      showToast(mode === 'salt' ? 'โหลดเช็กลิสต์ชุดทะเล/ตกหมึกแล้ว' : 'โหลดเช็กลิสต์ชุดน้ำจืดแล้ว');
+    }
+
+    function getChecklist() {
+      if (memStore.checklist !== null) return memStore.checklist;
+      try {
+        const raw = localStorage.getItem(KEYS.CHECKLIST);
+        if (!raw) { memStore.checklist = DEFAULT_CHECKLIST.map(x => ({ ...x })); return memStore.checklist; }
+        const parsed = JSON.parse(raw);
+        memStore.checklist = Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_CHECKLIST.map(x => ({ ...x }));
+      } catch {
+        memStore.checklist = DEFAULT_CHECKLIST.map(x => ({ ...x }));
+      }
+      return memStore.checklist;
+    }
+
+    function saveChecklist(items) { if (safeSetStorage(KEYS.CHECKLIST, JSON.stringify(items))) memStore.checklist = items; }
 
     function renderChecklist() {
       const items = getChecklist();
@@ -3250,8 +3921,18 @@
     function bindCompassListeners() {
       if (compassListenerBound) return;
       compassListenerBound = true;
-      window.addEventListener('deviceorientationabsolute', (e) => handleOrientation(e, true), true);
-      window.addEventListener('deviceorientation', (e) => handleOrientation(e, false), true);
+      absOrientHandler = (e) => handleOrientation(e, true);
+      relOrientHandler = (e) => handleOrientation(e, false);
+      window.addEventListener('deviceorientationabsolute', absOrientHandler, true);
+      window.addEventListener('deviceorientation', relOrientHandler, true);
+    }
+
+    function unbindCompassListeners() {
+      if (!compassListenerBound) return;
+      compassListenerBound = false;
+      if (absOrientHandler) window.removeEventListener('deviceorientationabsolute', absOrientHandler, true);
+      if (relOrientHandler) window.removeEventListener('deviceorientation', relOrientHandler, true);
+      if (compassRafId) { cancelAnimationFrame(compassRafId); compassRafId = null; }
     }
 
     function handleOrientation(e, isAbsolute) {
@@ -3261,11 +3942,16 @@
       else if (!hasAbsoluteCompass && e.alpha != null) { heading = (360 - e.alpha) % 360; }
       if (heading != null) {
         deviceHeading = heading;
-        const modal = document.getElementById('modal-compass');
-        if (!modal || modal.classList.contains('hidden')) return;
-        const st = document.getElementById('compass-sensor-status');
-        if (st) st.textContent = `ทิศหัวเครื่อง: ${Math.round(deviceHeading)}° (${hasAbsoluteCompass ? 'ทิศเหนือจริง' : 'เซนเซอร์เครื่อง'})`;
-        updateCompassUI();
+        if (!compassRafId) {
+          compassRafId = requestAnimationFrame(() => {
+            compassRafId = null;
+            const modal = document.getElementById('modal-compass');
+            if (!modal || modal.classList.contains('hidden')) return;
+            const st = document.getElementById('compass-sensor-status');
+            if (st) st.textContent = `ทิศหัวเครื่อง: ${Math.round(deviceHeading)}° (${hasAbsoluteCompass ? 'ทิศเหนือจริง' : 'เซนเซอร์เครื่อง'})`;
+            updateCompassUI();
+          });
+        }
       }
     }
 
@@ -3347,16 +4033,16 @@
             const cur = getSavedSpots();
             const merged = mergeById(cur, parsed.spots);
             addedSpots = merged.length - cur.length;
-            safeSetStorage(KEYS.SPOTS, JSON.stringify(merged));
+            setSavedSpots(merged);
           }
           if (Array.isArray(parsed.catches)) {
             const cur = getCatches();
             const merged = mergeById(cur, parsed.catches);
             addedCatches = merged.length - cur.length;
-            safeSetStorage(KEYS.CATCHES, JSON.stringify(merged));
+            setCatches(merged);
           }
           if (Array.isArray(parsed.checklist) && parsed.checklist.length) {
-            safeSetStorage(KEYS.CHECKLIST, JSON.stringify(parsed.checklist));
+            saveChecklist(parsed.checklist);
           }
           renderSavedSpots(); renderCatchAnalytics(); renderChecklist();
           showToast(`กู้คืนสำเร็จ! เพิ่ม ${addedSpots} หมาย และ ${addedCatches} รายการปลา`);
@@ -3411,7 +4097,10 @@
       if (id === 'modal-about') switchAboutTab('credits');
       document.getElementById(id).classList.remove('hidden');
     }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'modal-compass') unbindCompassListeners();
+    }
     function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.remove('hidden'); clearTimeout(t._tmr); t._tmr = setTimeout(() => t.classList.add('hidden'), 2600); }
 
     // =========================================================================
@@ -3549,12 +4238,27 @@
       showToast(`ย้ายไปยัง "${name}"`);
     }
 
+    function initResilienceGuards() {
+      window.addEventListener('online', () => {
+        document.getElementById('offline-badge')?.classList.add('hidden');
+        showToast('กลับมาเชื่อมต่ออินเทอร์เน็ตแล้ว กำลังอัปเดตข้อมูลสด...');
+        fetchAllData(currentLat, currentLng, currentLocationName, true);
+      });
+      window.addEventListener('offline', () => {
+        document.getElementById('offline-badge')?.classList.remove('hidden');
+        showToast('ขาดการเชื่อมต่ออินเทอร์เน็ต • สลับใช้โหมดออฟไลน์');
+      });
+      const clearStuckLoader = () => { document.getElementById('top-loading')?.classList.add('hidden'); };
+      window.addEventListener('error', clearStuckLoader);
+      window.addEventListener('unhandledrejection', clearStuckLoader);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      initTheme(); initPWA();
+      initTheme(); initPWA(); initResilienceGuards();
       syncFishToWaterMode();
       initMap(); initMapSearch(); initSheetDrag();
-      renderSavedSpots(); renderCatchAnalytics(); renderMonthlyCalendar();
-      renderOfflineCacheList(); renderChecklist(); initStartLocation();
+      renderSavedSpots();
+      initStartLocation();
     });
   </script>
 </body>
