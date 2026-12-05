@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ThaiFish Pro — พยากรณ์และนำทางตกปลา</title>
+  <title>ThaiFish Pro — พยากรณ์ตามชนิดปลาและนำทางตกปลา</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -142,6 +142,21 @@
     .seg-btn { padding: 6px 4px; border-radius: 9px; font-size: 11px; font-weight: 500; color: var(--muted); text-align: center; }
     .seg-btn.active { background: #fff; color: var(--teal); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
+    /* Fish Species Selector Bar */
+    .fish-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .fish-pill { padding: 8px 6px; border-radius: 13px; border: 1.5px solid var(--line); background: #fff; text-align: center; transition: 0.15s; }
+    .fish-pill.active { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 2px 8px rgba(15,118,110,0.12); }
+    .fish-pill-emoji { font-size: 18px; line-height: 1.1; }
+    .fish-pill-name { font-size: 11px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+    .fish-pill.active .fish-pill-name { color: var(--teal); }
+    .fish-pill-sub { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+
+    /* Peak Bite Window Card */
+    .peak-box { background: linear-gradient(135deg, #0F172A, #134E4A); color: #fff; border-radius: 18px; padding: 13px 14px; }
+    .peak-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .peak-slot { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 9px 10px; }
+    .peak-slot.top1 { background: rgba(20,184,166,0.22); border-color: #2DD4BF; }
+
     /* Sheet Body & Cards */
     #sheet-body { flex: 1; overflow-y: auto; background: var(--bg); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .section-stack { display: flex; flex-direction: column; gap: 12px; }
@@ -239,9 +254,8 @@
     </div>
   </div>
 
-  <!-- 2. TOP BAR (SEARCH BAR OR IN-APP NAVIGATION HUD) -->
+  <!-- 2. TOP BAR -->
   <header class="top-bar">
-
     <!-- IN-APP TURN-BY-TURN NAVIGATION HUD -->
     <div id="nav-hud" class="hidden">
       <div class="nav-turn-row">
@@ -251,22 +265,11 @@
           <div id="nav-turn-instr" class="nav-turn-instr">เตรียมออกเดินทางไปยังหมายตกปลา</div>
         </div>
       </div>
-
       <div class="nav-stats-row">
-        <div>
-          <div class="nav-stat-lbl">เวลาถึง</div>
-          <div id="nav-hud-eta" class="nav-stat-val" style="color:#FBBF24;">-- นาที</div>
-        </div>
-        <div>
-          <div class="nav-stat-lbl">ระยะคงเหลือ</div>
-          <div id="nav-hud-dist" class="nav-stat-val" style="color:#5EEAD4;">-- กม.</div>
-        </div>
-        <div>
-          <div class="nav-stat-lbl">ความเร็ว</div>
-          <div id="nav-hud-speed" class="nav-stat-val">0 กม./ชม.</div>
-        </div>
+        <div><div class="nav-stat-lbl">เวลาถึง</div><div id="nav-hud-eta" class="nav-stat-val" style="color:#FBBF24;">-- นาที</div></div>
+        <div><div class="nav-stat-lbl">ระยะคงเหลือ</div><div id="nav-hud-dist" class="nav-stat-val" style="color:#5EEAD4;">-- กม.</div></div>
+        <div><div class="nav-stat-lbl">ความเร็ว</div><div id="nav-hud-speed" class="nav-stat-val">0 กม./ชม.</div></div>
       </div>
-
       <div class="nav-ctrl-row">
         <button type="button" id="btn-nav-voice" class="nav-btn on" onclick="toggleNavVoice()">🔊 เสียง: เปิด</button>
         <button type="button" id="btn-nav-follow" class="nav-btn on" onclick="toggleNavFollow()">🎯 ตามรถ</button>
@@ -281,7 +284,7 @@
       <button type="button" class="alert-close" onclick="document.getElementById('safety-alert-banner').classList.add('hidden')">ปิด</button>
     </div>
 
-    <!-- Search Bar (Hidden while Navigating to keep Map Clear) -->
+    <!-- Search Bar -->
     <div id="map-search-wrapper" class="search-wrap">
       <div class="search-box">
         <div class="brand-badge" aria-hidden="true">
@@ -324,7 +327,6 @@
 
   <!-- 4. DRAGGABLE BOTTOM SHEET -->
   <section id="bottom-sheet">
-    <!-- Riding Bottom-Right FABs (GPS & In-App Navigation) -->
     <div id="sheet-fabs">
       <button type="button" class="fab-sq" onclick="locateUser(true)" title="ตำแหน่งปัจจุบัน (GPS)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.2">
@@ -339,7 +341,6 @@
       </button>
     </div>
 
-    <!-- Sheet Header -->
     <div id="sheet-handle">
       <div class="drag-bar"></div>
       <div class="sheet-head-row">
@@ -360,14 +361,12 @@
         <button type="button" id="btn-sheet-toggle" class="btn-toggle-sheet" onclick="cycleSheetState()" title="ย่อ/ขยาย">⇕</button>
       </div>
 
-      <!-- 3 Distinct Action Pills -->
       <div class="action-strip">
         <button type="button" class="pill-btn primary" onclick="openSaveSpotModal()">🔖 บันทึกหมาย</button>
         <button type="button" class="pill-btn" onclick="toggleWaterModeManual()">🌊 สลับน้ำจืด/เค็ม</button>
         <button type="button" class="pill-btn" onclick="openModal('modal-offline')">💾 ออฟไลน์</button>
       </div>
 
-      <!-- 4 Main Tabs -->
       <div class="seg-tabs">
         <button type="button" id="tab-btn-overview" class="seg-btn active truncate" onclick="switchMainTab('overview')">ภาพรวม</button>
         <button type="button" id="tab-btn-calendar" class="seg-btn truncate" onclick="switchMainTab('calendar')">7 วัน &amp; ปฏิทิน</button>
@@ -376,11 +375,30 @@
       </div>
     </div>
 
-    <!-- Scrollable Body -->
     <div id="sheet-body">
 
       <!-- TAB 1: OVERVIEW -->
       <div id="tab-overview" class="section-stack">
+
+        <!-- Fish Species Selector -->
+        <div>
+          <div class="row-between" style="margin-bottom:6px; padding:0 2px;">
+            <span style="font-size:12px; font-weight:700; color:var(--ink-2);">🎯 เลือกชนิดปลาเป้าหมาย</span>
+            <span id="fish-mode-hint" style="font-size:10px; color:var(--muted);">ปรับสูตรคะแนน &amp; เหยื่อตามปลา</span>
+          </div>
+          <div id="fish-selector-bar" class="fish-bar"></div>
+        </div>
+
+        <!-- Best Peak Bite Windows Today -->
+        <div class="peak-box">
+          <div class="row-between">
+            <span style="font-size:12px; font-weight:700; color:#5EEAD4;">🔥 ช่วงเวลาที่ปลากัดดีที่สุด (24 ชม. ข้างหน้า)</span>
+            <span id="peak-fish-tag" style="font-size:10px; background:rgba(255,255,255,0.15); padding:2px 8px; border-radius:8px; font-weight:600;">--</span>
+          </div>
+          <div id="peak-windows-grid" class="peak-grid"></div>
+        </div>
+
+        <!-- Score Hero -->
         <div class="card">
           <div class="hero-top">
             <div id="hero-score-box" class="hero-box">
@@ -391,8 +409,9 @@
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <span id="hero-score-label" class="badge-sm" style="background:var(--teal-tint); color:var(--teal); font-size:12px; font-weight:700;">กำลังประเมิน...</span>
                 <span id="golden-hour-pill" class="badge-sm hidden" style="background:var(--amber-soft); color:#B45309;">✨ ช่วงแสงทอง</span>
+                <span id="thermal-shock-pill" class="badge-sm hidden" style="background:var(--rose-soft); color:#BE123C;">❄️ ระวังปลาน็อกหนาว</span>
               </div>
-              <p id="hero-score-reason" class="hero-reason">กำลังวิเคราะห์ความกดอากาศ ข้างขึ้นข้างแรม และลม...</p>
+              <p id="hero-score-reason" class="hero-reason">กำลังวิเคราะห์ความกดอากาศ อุณหภูมิ และพฤติกรรมปลา...</p>
             </div>
           </div>
           <div id="score-breakdown" class="breakdown-grid"></div>
@@ -400,7 +419,7 @@
 
         <div class="grid-4">
           <div class="metric">
-            <p class="metric-lbl">อุณหภูมิอากาศ</p>
+            <p class="metric-lbl">อุณหภูมิ (เทียบเมื่อวาน)</p>
             <p id="m-temp" class="metric-val">--°C</p>
             <p id="m-weather-desc" class="metric-sub truncate" style="color:var(--sky); font-weight:600;">--</p>
           </div>
@@ -421,9 +440,10 @@
           </div>
         </div>
 
+        <!-- Fish-Specific Lure & Bait Advisor -->
         <div class="card">
           <div class="row-between" style="margin-bottom:10px;">
-            <h3 class="card-title">🎣 แนะนำเหยื่อและสีเหยื่อ</h3>
+            <h3 id="lure-card-title" class="card-title">🎣 แนะนำเหยื่อและสีเหยื่อ</h3>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <span id="lure-water-clarity" class="badge-sm" style="background:#E0F2FE; color:#0369A1;">--</span>
               <span id="lure-condition-tag" class="badge-sm" style="background:var(--amber-soft); color:#B45309;">--</span>
@@ -431,15 +451,15 @@
           </div>
           <div class="grid-3" style="grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));">
             <div class="soft-box">
-              <div style="font-size:10px; color:var(--muted);">ประเภทเหยื่อ</div>
+              <div style="font-size:10px; color:var(--muted);">เหยื่อแนะนำ</div>
               <div id="lure-type" style="font-size:12px; font-weight:600; margin-top:3px;">--</div>
             </div>
             <div class="soft-box">
-              <div style="font-size:10px; color:var(--muted);">โทนสีเหยื่อ</div>
+              <div style="font-size:10px; color:var(--muted);">โทนสี / กลิ่น</div>
               <div id="lure-colors" style="display:flex; gap:5px; flex-wrap:wrap; margin-top:4px;"></div>
             </div>
             <div class="soft-box">
-              <div style="font-size:10px; color:var(--muted);">จังหวะกรอสาย</div>
+              <div style="font-size:10px; color:var(--muted);">วิธีตก / จังหวะสาย</div>
               <div id="lure-retrieve" style="font-size:12px; font-weight:600; color:var(--teal); margin-top:3px;">--</div>
             </div>
           </div>
@@ -475,7 +495,7 @@
 
         <div class="card">
           <div class="row-between">
-            <h3 class="card-title">📊 พยากรณ์รายชั่วโมง (24 ชม.)</h3>
+            <h3 id="chart24h-title" class="card-title">📊 พยากรณ์รายชั่วโมง (24 ชม.)</h3>
             <div style="display:flex; gap:10px; font-size:10px; font-weight:600;">
               <span style="color:var(--teal);">■ คะแนน</span>
               <span style="color:var(--amber);">— อุณหภูมิ</span>
@@ -512,7 +532,7 @@
       <!-- TAB 2: 7 DAYS & CALENDAR -->
       <div id="tab-calendar" class="section-stack hidden">
         <div class="card">
-          <h3 class="card-title" style="margin-bottom:10px;">📅 พยากรณ์ล่วงหน้า 7 วัน</h3>
+          <h3 id="forecast-7day-title" class="card-title" style="margin-bottom:10px;">📅 พยากรณ์ล่วงหน้า 7 วัน</h3>
           <div id="forecast-7day-list"></div>
         </div>
         <div class="card">
@@ -580,7 +600,7 @@
       <!-- Footer -->
       <div class="sheet-footer">
         <button type="button" class="footer-btn" onclick="openModal('modal-about')">
-          ℹ️ ThaiFish Pro v2.2 • เครดิตข้อมูล &amp; นโยบายความเป็นส่วนตัว
+          ℹ️ ThaiFish Pro v2.3 • เครดิตข้อมูล &amp; นโยบายความเป็นส่วนตัว
         </button>
       </div>
     </div>
@@ -736,8 +756,8 @@
     <div class="modal-card" style="max-width:500px;">
       <div class="row-between">
         <div>
-          <h3 class="card-title" style="font-size:16px;">ThaiFish Pro v2.2</h3>
-          <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">แอพพยากรณ์และนำทางตกปลา</p>
+          <h3 class="card-title" style="font-size:16px;">ThaiFish Pro v2.3</h3>
+          <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">พยากรณ์แยกตามชนิดปลาและนำทางตกปลา</p>
         </div>
         <button type="button" class="modal-close" onclick="closeModal('modal-about')">✕</button>
       </div>
@@ -759,7 +779,7 @@
         </div>
         <div style="background:var(--amber-soft); border:1px solid #FDE68A; border-radius:12px; padding:11px; color:#78350F;">
           <div style="font-weight:700; color:#92400E; margin-bottom:4px;">⚠️ ข้อจำกัดความรับผิดชอบและกฎหมายพื้นที่</div>
-          <div>1. ข้อมูลพยากรณ์ คะแนนตกปลา ระดับน้ำทะเล และเส้นทางนำทางเป็นเพียงข้อมูลช่วยวางแผน โปรดสังเกตป้ายจราจรและสภาพอากาศหน้างานจริงทุกครั้ง</div>
+          <div>1. ข้อมูลพยากรณ์ คะแนนปลากัด ระดับน้ำทะเล และเส้นทางนำทางเป็นค่าประมาณการเพื่อช่วยวางแผน โปรดสังเกตป้ายจราจรและสภาพอากาศหน้างานจริงทุกครั้ง</div>
           <div style="margin-top:4px;">2. ผู้ใช้งานมีหน้าที่ตรวจสอบกฎระเบียบพื้นที่ เขตอุทยานแห่งชาติ เขตทหาร เขตอภัยทาน ฤดูสัตว์น้ำมีไข่ และไม่บุกรุกพื้นที่ส่วนบุคคลด้วยตนเอง</div>
         </div>
         <div class="soft-box">
@@ -770,7 +790,7 @@
 
       <div id="about-tab-privacy" class="section-stack hidden" style="font-size:11.5px; color:var(--ink-2); line-height:1.55;">
         <div class="soft-box" style="display:flex; flex-direction:column; gap:8px;">
-          <div><strong>1. สิทธิ์ที่แอปขอใช้งาน:</strong> ตำแหน่ง GPS (ใช้แสดงจุดปัจจุบัน ดึงสภาพอากาศ และนำทางในแอป), รูปภาพ (เฉพาะเมื่อผู้ใช้เลือกแนบรูปลงสมุดปลา), และเซนเซอร์เข็มทิศ</div>
+          <div><strong>1. สิทธิ์ที่แอปขอใช้งาน:</strong> ตำแหน่ง GPS (แสดงจุดปัจจุบัน ดึงสภาพอากาศ และนำทางในแอป), รูปภาพ (เฉพาะเมื่อผู้ใช้เลือกแนบรูปลงสมุดปลา), และเซนเซอร์เข็มทิศ</div>
           <div><strong>2. การเก็บข้อมูล (Local-First):</strong> หมายส่วนตัว สมุดปลา รูปภาพ แคชออฟไลน์ และประวัติการค้นหาถูกเก็บไว้ในเครื่องของคุณเท่านั้น ไม่มีเซิร์ฟเวอร์กลางเก็บหรือขายข้อมูลส่วนตัว</div>
           <div><strong>3. บริการภายนอก:</strong> ขณะเชื่อมต่ออินเทอร์เน็ต แอปจะส่งเฉพาะพิกัดละติจูด/ลองจิจูดหรือคำค้นหาไปยัง Open-Meteo, Esri, OSRM, BigDataCloud และ RainViewer เพื่อคำนวณเส้นทาง อากาศ และแผนที่</div>
         </div>
@@ -789,7 +809,7 @@
     </div>
   </div>
 
-  <!-- 6. APPLICATION JAVASCRIPT -->
+  <!-- 6. APPLICATION JAVASCRIPT (SPECIES-CALIBRATED ENGINE) -->
   <script>
     const DEFAULT_LAT = 13.2080;
     const DEFAULT_LNG = 100.9550;
@@ -807,6 +827,18 @@
       sea:    { label: 'ชายฝั่ง/ทะเล',   color: '#D97706', emoji: '🟠' },
       dam:    { label: 'เขื่อน/อ่างเก็บน้ำ', color: '#7C3AED', emoji: '🟣' },
       secret: { label: 'หมายลับส่วนตัว',  color: '#E11D48', emoji: '🔴' }
+    };
+
+    // Species-Specific Scientific & Field Behavior Profiles
+    const FISH_PROFILES = {
+      // Freshwater
+      predator: { id: 'predator', water: 'fresh', emoji: '🐟', name: 'ช่อน/ชะโด/กระสูบ', short: 'ล่าเหยื่อ', optTemp: [26, 31], maxWind: 16, prefers: 'golden_overcast' },
+      bottom:   { id: 'bottom',   water: 'fresh', emoji: '🐠', name: 'นิล/ตะเพียน/ยี่สก', short: 'หน้าดิน/ทุ่น', optTemp: [26, 32], maxWind: 13, prefers: 'stable_calm' },
+      catfish:  { id: 'catfish',  water: 'fresh', emoji: '🐋', name: 'ดุก/สวาย/กดคัง',    short: 'ปลาหนัง/ค่ำ', optTemp: [25, 31], maxWind: 18, prefers: 'lowlight_rain' },
+      // Saltwater
+      seabass:  { id: 'seabass',  water: 'salt',  emoji: '🐟', name: 'กะพง/กุเรา/สาก',    short: 'ชายฝั่ง/ปากอ่าว', optTemp: [26, 31], maxWind: 15, prefers: 'tide_golden' },
+      squid:    { id: 'squid',    water: 'salt',  emoji: '🦑', name: 'หมึกหอม/หมึกศอก',   short: 'ตกหมึก', optTemp: [25, 30], maxWind: 12, prefers: 'night_clear' },
+      reef:     { id: 'reef',     water: 'salt',  emoji: '🐠', name: 'เก๋า/อินทรี/ทะเล',  short: 'ลงเรือ/หน้าดิน', optTemp: [25, 31], maxWind: 16, prefers: 'strong_tide' }
     };
 
     const FRESHWATER_KEYWORDS = ['อ่างเก็บน้ำ', 'เขื่อน', 'บึง', 'แม่น้ำ', 'คลอง', 'กว๊าน', 'หนอง', 'บ่อ', 'ฝาย', 'ห้วย', 'reservoir', 'dam', 'lake', 'river'];
@@ -852,6 +884,7 @@
     let currentLat = DEFAULT_LAT, currentLng = DEFAULT_LNG;
     let currentLocationName = 'อ่างเก็บน้ำบางพระ จ.ชลบุรี';
     let waterMode = 'fresh', manualWaterOverride = false;
+    let selectedFish = 'predator';
     let sheetState = 'half', activeTab = 'overview';
     let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
     let lastData = null, debounceTimer = null;
@@ -861,16 +894,9 @@
     let pendingCatchPhoto = '';
 
     // In-App Turn-by-Turn Navigation State
-    let navWatchId = null;
-    let navTarget = null;
-    let navSteps = [];
-    let navStepIndex = 0;
-    let navVoiceOn = true;
-    let navFollowOn = true;
-    let navLastSpokenKey = '';
-    let navLastRouteAt = 0;
-    let navLastRoutePos = null;
-    let navWakeLock = null;
+    let navWatchId = null, navTarget = null, navSteps = [], navStepIndex = 0;
+    let navVoiceOn = true, navFollowOn = true, navLastSpokenKey = '';
+    let navLastRouteAt = 0, navLastRoutePos = null, navWakeLock = null;
 
     function getLocalHourIso(date = new Date()) {
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${String(date.getHours()).padStart(2, '0')}`;
@@ -889,6 +915,37 @@
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 0. FISH SPECIES SELECTOR
+    // =========================================================================
+    function syncFishToWaterMode() {
+      const curProfile = FISH_PROFILES[selectedFish];
+      if (!curProfile || curProfile.water !== waterMode) {
+        selectedFish = waterMode === 'salt' ? 'seabass' : 'predator';
+      }
+      renderFishSelector();
+    }
+
+    function selectFishProfile(fishId) {
+      if (!FISH_PROFILES[fishId]) return;
+      selectedFish = fishId;
+      renderFishSelector();
+      if (lastData) renderAll(lastData);
+    }
+
+    function renderFishSelector() {
+      const list = Object.values(FISH_PROFILES).filter(f => f.water === waterMode);
+      const bar = document.getElementById('fish-selector-bar');
+      if (!bar) return;
+      bar.innerHTML = list.map(f => `
+        <button type="button" class="fish-pill ${selectedFish === f.id ? 'active' : ''}" onclick="selectFishProfile('${f.id}')">
+          <div class="fish-pill-emoji">${f.emoji}</div>
+          <div class="fish-pill-name truncate">${f.name}</div>
+          <div class="fish-pill-sub truncate">${f.short}</div>
+        </button>
+      `).join('');
     }
 
     // =========================================================================
@@ -925,12 +982,11 @@
 
       map.on('click', (e) => {
         closeSearchDropdown();
-        if (navTarget) return; // Don't accidentally move target pin while navigating
+        if (navTarget) return;
         if (isCenterPinMode) { map.panTo(e.latlng); return; }
         updatePin(e.latlng.lat, e.latlng.lng, true);
       });
       map.on('dragstart', () => {
-        // If user manually pans the map while navigating, pause auto-follow
         if (navTarget && navFollowOn) {
           navFollowOn = false;
           document.getElementById('btn-nav-follow').classList.remove('on');
@@ -1004,15 +1060,10 @@
     }
 
     function formatThaiManeuver(step) {
-      const type = step?.maneuver?.type || '';
-      const mod = step?.maneuver?.modifier || '';
+      const type = step?.maneuver?.type || '', mod = step?.maneuver?.modifier || '';
       const road = step?.name ? ` เข้าสู่ ${step.name}` : '';
-
       if (type === 'arrive') return { icon: '🏁', text: `ถึงจุดหมาย ${navTarget?.name || 'หมายตกปลา'}` };
-      if (type === 'roundabout' || type === 'rotary') {
-        const exit = step.maneuver.exit ? ` ทางออกที่ ${step.maneuver.exit}` : '';
-        return { icon: '🔄', text: `เข้าวงเวียน${exit}${road}` };
-      }
+      if (type === 'roundabout' || type === 'rotary') return { icon: '🔄', text: `เข้าวงเวียน${step.maneuver.exit ? ` ทางออกที่ ${step.maneuver.exit}` : ''}${road}` };
       if (mod === 'uturn') return { icon: '↩️', text: `กลับรถ${road}` };
       if (mod === 'sharp left') return { icon: '⬅️', text: `เลี้ยวซ้ายหักศอก${road}` };
       if (mod === 'left') return { icon: '⬅️', text: `เลี้ยวซ้าย${road}` };
@@ -1026,13 +1077,7 @@
 
     function speakThai(text) {
       if (!navVoiceOn || !('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'th-TH';
-        u.rate = 1.05;
-        window.speechSynthesis.speak(u);
-      } catch {}
+      try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'th-TH'; u.rate = 1.05; window.speechSynthesis.speak(u); } catch {}
     }
 
     function toggleNavVoice() {
@@ -1049,24 +1094,12 @@
       if (navFollowOn && map) map.setView([userLat, userLng], Math.max(map.getZoom(), 16), { animate: true });
     }
 
-    async function requestScreenWakeLock() {
-      try {
-        if ('wakeLock' in navigator && !navWakeLock) {
-          navWakeLock = await navigator.wakeLock.request('screen');
-        }
-      } catch {}
-    }
-
-    function releaseScreenWakeLock() {
-      try { if (navWakeLock) { navWakeLock.release(); navWakeLock = null; } } catch {}
-    }
+    async function requestScreenWakeLock() { try { if ('wakeLock' in navigator && !navWakeLock) navWakeLock = await navigator.wakeLock.request('screen'); } catch {} }
+    function releaseScreenWakeLock() { try { if (navWakeLock) { navWakeLock.release(); navWakeLock = null; } } catch {} }
 
     function startLiveNavigation(targetLat, targetLng, targetName) {
       navTarget = { lat: targetLat, lng: targetLng, name: targetName || `พิกัด ${targetLat.toFixed(4)}, ${targetLng.toFixed(4)}` };
-      navSteps = [];
-      navStepIndex = 0;
-      navLastSpokenKey = '';
-      navFollowOn = true;
+      navSteps = []; navStepIndex = 0; navLastSpokenKey = ''; navFollowOn = true;
 
       document.getElementById('nav-hud').classList.remove('hidden');
       document.getElementById('map-search-wrapper').classList.add('hidden');
@@ -1088,11 +1121,9 @@
         if (navWatchId !== null) navigator.geolocation.clearWatch(navWatchId);
         navWatchId = navigator.geolocation.watchPosition(
           (pos) => {
-            userLat = pos.coords.latitude;
-            userLng = pos.coords.longitude;
+            userLat = pos.coords.latitude; userLng = pos.coords.longitude;
             const speedKmh = pos.coords.speed != null && pos.coords.speed > 0 ? Math.round(pos.coords.speed * 3.6) : 0;
             if (pos.coords.heading != null && !isNaN(pos.coords.heading)) deviceHeading = pos.coords.heading;
-
             updateUserGPSMarker(userLat, userLng);
             if (navFollowOn && map) map.panTo([userLat, userLng], { animate: true, duration: 0.4 });
             updateInAppNavProgress(userLat, userLng, speedKmh);
@@ -1104,35 +1135,24 @@
     }
 
     function stopLiveNavigation() {
-      if (navWatchId !== null && navigator.geolocation) {
-        navigator.geolocation.clearWatch(navWatchId);
-        navWatchId = null;
-      }
-      navTarget = null;
-      navSteps = [];
+      if (navWatchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(navWatchId); navWatchId = null; }
+      navTarget = null; navSteps = [];
       if (navRouteLayer) navRouteLayer.clearLayers();
       releaseScreenWakeLock();
       if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch {}
-
       document.getElementById('nav-hud').classList.add('hidden');
       document.getElementById('map-search-wrapper').classList.remove('hidden');
       document.getElementById('map-fabs').classList.remove('nav-offset');
-      if (isCenterPinMode) {
-        document.getElementById('center-pin-overlay').classList.remove('hidden');
-        if (mainMarker) map.removeLayer(mainMarker);
-      }
+      if (isCenterPinMode) { document.getElementById('center-pin-overlay').classList.remove('hidden'); if (mainMarker) map.removeLayer(mainMarker); }
       showToast('หยุดการนำทางแล้ว');
     }
 
     async function fetchInAppRoute(fromLat, fromLng, toLat, toLng, isInitial = false) {
       if (!map || !navRouteLayer || !navTarget) return;
-      navLastRouteAt = Date.now();
-      navLastRoutePos = { lat: fromLat, lng: fromLng };
-
+      navLastRouteAt = Date.now(); navLastRoutePos = { lat: fromLat, lng: fromLng };
       const straightMeters = haversineKm(fromLat, fromLng, toLat, toLng) * 1000;
       const drawStraightFallback = () => {
-        navRouteLayer.clearLayers();
-        navSteps = [];
+        navRouteLayer.clearLayers(); navSteps = [];
         L.polyline([[fromLat, fromLng], [toLat, toLng]], { color: '#14B8A6', weight: 4, dashArray: '8, 8', opacity: 0.9 }).addTo(navRouteLayer);
         document.getElementById('nav-turn-icon').textContent = '🧭';
         document.getElementById('nav-turn-dist').textContent = `ตรงไป ${formatDistThai(straightMeters)}`;
@@ -1142,55 +1162,35 @@
         document.getElementById('nav-hud-eta').textContent = mins >= 60 ? `${Math.floor(mins / 60)} ชม. ${mins % 60} น.` : `~${mins} นาที`;
         if (isInitial) map.fitBounds(L.latLngBounds([[fromLat, fromLng], [toLat, toLng]]), { padding: [60, 170], maxZoom: 16 });
       };
-
       if (!navigator.onLine) { drawStraightFallback(); return; }
-
       try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson&steps=true`;
-        const data = await fetchWithTimeout(url, 6000);
+        const data = await fetchWithTimeout(`https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson&steps=true`, 6000);
         if (!data?.routes?.length) { drawStraightFallback(); return; }
-
-        const route = data.routes[0];
-        const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+        const route = data.routes[0], coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
         navRouteLayer.clearLayers();
         L.polyline(coords, { color: '#0F172A', weight: 9, opacity: 0.85 }).addTo(navRouteLayer);
         const roadLine = L.polyline(coords, { color: '#14B8A6', weight: 5, opacity: 1 }).addTo(navRouteLayer);
-
-        navSteps = route.legs?.[0]?.steps || [];
-        navStepIndex = 0;
-
+        navSteps = route.legs?.[0]?.steps || []; navStepIndex = 0;
         document.getElementById('nav-hud-dist').textContent = formatDistThai(route.distance);
         const mins = Math.max(1, Math.round(route.duration / 60));
         document.getElementById('nav-hud-eta').textContent = mins >= 60 ? `${Math.floor(mins / 60)} ชม. ${mins % 60} น.` : `${mins} นาที`;
-
         updateTurnStepDisplay(fromLat, fromLng, isInitial);
-
-        if (isInitial) {
-          map.fitBounds(roadLine.getBounds(), { padding: [60, 180], maxZoom: 16 });
-        }
-      } catch {
-        drawStraightFallback();
-      }
+        if (isInitial) map.fitBounds(roadLine.getBounds(), { padding: [60, 180], maxZoom: 16 });
+      } catch { drawStraightFallback(); }
     }
 
     function updateTurnStepDisplay(uLat, uLng, announce = false) {
       if (!navTarget) return;
       const distToTargetM = haversineKm(uLat, uLng, navTarget.lat, navTarget.lng) * 1000;
-
       if (distToTargetM <= 45) {
         document.getElementById('nav-turn-icon').textContent = '🏁';
         document.getElementById('nav-turn-dist').textContent = 'ถึงหมายแล้ว!';
         document.getElementById('nav-turn-instr').textContent = navTarget.name;
         document.getElementById('nav-hud-dist').textContent = `${Math.round(distToTargetM)} ม.`;
         document.getElementById('nav-hud-eta').textContent = 'ถึงแล้ว';
-        if (navLastSpokenKey !== 'arrived') {
-          navLastSpokenKey = 'arrived';
-          speakThai(`ถึงหมายตกปลา ${navTarget.name} แล้วครับ`);
-          showToast('🏁 ถึงหมายตกปลาแล้ว!');
-        }
+        if (navLastSpokenKey !== 'arrived') { navLastSpokenKey = 'arrived'; speakThai(`ถึงหมายตกปลา ${navTarget.name} แล้วครับ`); showToast('🏁 ถึงหมายตกปลาแล้ว!'); }
         return;
       }
-
       if (!navSteps.length) {
         document.getElementById('nav-turn-icon').textContent = '🧭';
         document.getElementById('nav-turn-dist').textContent = `ตรงไป ${formatDistThai(distToTargetM)}`;
@@ -1198,54 +1198,35 @@
         document.getElementById('nav-hud-dist').textContent = formatDistThai(distToTargetM);
         return;
       }
-
-      // Advance to the next step once user passes close to the current maneuver point
       while (navStepIndex < navSteps.length - 1) {
         const loc = navSteps[navStepIndex + 1]?.maneuver?.location;
         if (!loc) break;
-        const dNext = haversineKm(uLat, uLng, loc[1], loc[0]) * 1000;
-        if (dNext < 35) navStepIndex++;
-        else break;
+        if (haversineKm(uLat, uLng, loc[1], loc[0]) * 1000 < 35) navStepIndex++; else break;
       }
-
       const nextStep = navSteps[Math.min(navStepIndex + 1, navSteps.length - 1)] || navSteps[navStepIndex];
       const mLoc = nextStep?.maneuver?.location;
       const distToTurn = mLoc ? haversineKm(uLat, uLng, mLoc[1], mLoc[0]) * 1000 : distToTargetM;
       const mv = formatThaiManeuver(nextStep);
-
       document.getElementById('nav-turn-icon').textContent = mv.icon;
       document.getElementById('nav-turn-dist').textContent = `อีก ${formatDistThai(distToTurn)}`;
       document.getElementById('nav-turn-instr').textContent = mv.text;
 
-      // Estimate remaining route distance from current step onward
-      let remDist = distToTurn;
-      let remDur = (distToTurn / 1000) / 40 * 3600;
-      for (let i = navStepIndex + 1; i < navSteps.length; i++) {
-        remDist += (navSteps[i].distance || 0);
-        remDur += (navSteps[i].duration || 0);
-      }
+      let remDist = distToTurn, remDur = (distToTurn / 1000) / 40 * 3600;
+      for (let i = navStepIndex + 1; i < navSteps.length; i++) { remDist += (navSteps[i].distance || 0); remDur += (navSteps[i].duration || 0); }
       document.getElementById('nav-hud-dist').textContent = formatDistThai(remDist);
       const mins = Math.max(1, Math.round(remDur / 60));
       document.getElementById('nav-hud-eta').textContent = mins >= 60 ? `${Math.floor(mins / 60)} ชม. ${mins % 60} น.` : `${mins} นาที`;
 
-      // Speak instruction once when starting or approaching within 180m of the turn
       const speakKey = `${navStepIndex}_${distToTurn <= 180 ? 'near' : 'far'}`;
-      if ((announce || distToTurn <= 180) && navLastSpokenKey !== speakKey) {
-        navLastSpokenKey = speakKey;
-        speakThai(`อีก ${formatDistThai(distToTurn)} ${mv.text}`);
-      }
+      if ((announce || distToTurn <= 180) && navLastSpokenKey !== speakKey) { navLastSpokenKey = speakKey; speakThai(`อีก ${formatDistThai(distToTurn)} ${mv.text}`); }
     }
 
     function updateInAppNavProgress(uLat, uLng, speedKmh) {
       if (!navTarget) return;
       document.getElementById('nav-hud-speed').textContent = `${speedKmh} กม./ชม.`;
       updateTurnStepDisplay(uLat, uLng, false);
-
-      // Periodic route refresh every 20s if user moved > 60m (auto-reroute if off-track)
       const movedM = navLastRoutePos ? haversineKm(uLat, uLng, navLastRoutePos.lat, navLastRoutePos.lng) * 1000 : 999;
-      if (Date.now() - navLastRouteAt > 20000 && movedM > 60) {
-        fetchInAppRoute(uLat, uLng, navTarget.lat, navTarget.lng, false);
-      }
+      if (Date.now() - navLastRouteAt > 20000 && movedM > 60) fetchInAppRoute(uLat, uLng, navTarget.lat, navTarget.lng, false);
     }
 
     function openExternalMaps(lat, lng) {
@@ -1278,15 +1259,11 @@
       if (type === 'sat') satelliteLayer.addTo(map);
       else if (type === 'street') streetLayer.addTo(map);
       else topoLayer.addTo(map);
-      syncLayerModalUI();
-      fixMapSize();
+      syncLayerModalUI(); fixMapSize();
     }
 
     function syncLayerModalUI() {
-      ['sat', 'street', 'topo'].forEach(k => {
-        const el = document.getElementById(`layer-card-${k}`);
-        if (el) el.classList.toggle('on', currentMapType === k);
-      });
+      ['sat', 'street', 'topo'].forEach(k => document.getElementById(`layer-card-${k}`)?.classList.toggle('on', currentMapType === k));
       document.getElementById('tile-wind')?.classList.toggle('on', showWindRain);
       document.getElementById('tile-saved')?.classList.toggle('on', showSavedMarkers);
       document.getElementById('tile-center')?.classList.toggle('on', isCenterPinMode);
@@ -1394,12 +1371,9 @@
           userLat = pos.coords.latitude; userLng = pos.coords.longitude;
           updateUserGPSMarker(userLat, userLng);
           if (navTarget) {
-            navFollowOn = true;
-            document.getElementById('btn-nav-follow').classList.add('on');
+            navFollowOn = true; document.getElementById('btn-nav-follow').classList.add('on');
             if (map) map.setView([userLat, userLng], 16, { animate: true });
-          } else {
-            jumpToSpot(userLat, userLng, null);
-          }
+          } else jumpToSpot(userLat, userLng, null);
           if (notify) showToast('ย้ายแผนที่มายังตำแหน่งปัจจุบันแล้ว');
         },
         () => { if (notify) showToast('ไม่สามารถเข้าถึง GPS ได้ กรุณาเปิดตำแหน่งที่ตั้งบนมือถือ'); },
@@ -1468,7 +1442,7 @@
     }
 
     // =========================================================================
-    // 3. DATA PIPELINE WITH AUTOMATIC OFFLINE FALLBACK
+    // 3. DATA PIPELINE (INCLUDES HOURLY WEATHER_CODE + PAST 24H + REAL MARINE)
     // =========================================================================
     async function fetchAllData(lat, lng, customName = null) {
       const loader = document.getElementById('top-loading');
@@ -1477,7 +1451,7 @@
       offBadge.classList.add('hidden');
 
       const fLat = lat.toFixed(4), fLng = lng.toFixed(4);
-      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${fLat}&longitude=${fLng}&current=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,uv_index,precipitation,weather_code&hourly=temperature_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,cloud_cover,uv_index&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max,wind_gusts_10m_max&past_days=1&forecast_days=7&timezone=auto`;
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${fLat}&longitude=${fLng}&current=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,uv_index,precipitation,weather_code&hourly=temperature_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,cloud_cover,uv_index,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max,wind_gusts_10m_max&past_days=1&forecast_days=7&timezone=auto`;
       const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${fLat}&longitude=${fLng}&current=wave_height,wave_direction,sea_surface_temperature,ocean_current_velocity,sea_level_height_msl&hourly=wave_height,sea_level_height_msl,ocean_current_velocity&forecast_days=2&timezone=auto`;
       const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fLat}&longitude=${fLng}&localityLanguage=th`;
       const arcgisRevUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?location=${fLng},${fLat}&langCode=th&f=json`;
@@ -1494,12 +1468,14 @@
           if (cached) {
             lastData = cached.data; currentLocationName = cached.name;
             if (!manualWaterOverride) waterMode = cached.waterMode;
+            syncFishToWaterMode();
             offBadge.classList.remove('hidden');
             renderAll(lastData);
             showToast(`ไม่มีสัญญาณ • โหลดแคชออฟไลน์: ${cached.name}`);
             return;
           }
           currentLocationName = customName || `พิกัด ${fLat}, ${fLng}`;
+          syncFishToWaterMode();
           lastData = { lat, lng, locationName: currentLocationName, weather: createFallbackWeather(), marine: null, astro: calculateAstronomy(lat, lng, new Date(), false), usedFallback: true };
           renderAll(lastData);
           return;
@@ -1527,6 +1503,7 @@
         const hasMarine = marineRes?.current?.wave_height != null || marineRes?.current?.sea_level_height_msl != null;
         const isKnownFreshwater = FRESHWATER_KEYWORDS.some(k => currentLocationName.toLowerCase().includes(k));
         if (!manualWaterOverride) waterMode = (hasMarine && !isKnownFreshwater) ? 'salt' : 'fresh';
+        syncFishToWaterMode();
 
         const astro = calculateAstronomy(lat, lng, new Date(), false);
         lastData = { lat, lng, locationName: currentLocationName, weather: weatherRes, marine: hasMarine ? marineRes : null, astro, usedFallback: false };
@@ -1547,7 +1524,7 @@
 
     function createFallbackWeather() {
       const now = new Date();
-      const hTime = [], hTemp = [], hPress = [], hWind = [], hGust = [], hPop = [], hPrecip = [], hCloud = [], hUv = [];
+      const hTime = [], hTemp = [], hPress = [], hWind = [], hGust = [], hPop = [], hPrecip = [], hCloud = [], hUv = [], hCode = [];
       for (let i = -24; i < 48; i++) {
         const d = new Date(now.getTime() + i * 3600000);
         hTime.push(`${getLocalHourIso(d)}:00`);
@@ -1557,7 +1534,7 @@
         hWind.push(+(9 + 4 * Math.abs(Math.sin(i * 0.3))).toFixed(1));
         hGust.push(+(15 + 6 * Math.abs(Math.sin(i * 0.3))).toFixed(1));
         hPop.push(Math.round(15 + 25 * Math.abs(Math.cos(i * 0.25))));
-        hPrecip.push(0); hCloud.push(40); hUv.push(hr >= 9 && hr <= 15 ? 7 : 1);
+        hPrecip.push(0); hCloud.push(40); hUv.push(hr >= 9 && hr <= 15 ? 7 : 1); hCode.push(2);
       }
       const dTime = [], dMax = [], dMin = [], dPop = [], dCode = [], dWind = [], dGust = [];
       for (let i = -1; i < 7; i++) {
@@ -1568,7 +1545,7 @@
       }
       return {
         current: { temperature_2m: 29.4, relative_humidity_2m: 72, pressure_msl: 1009.4, wind_speed_10m: 10.2, wind_gusts_10m: 18.0, wind_direction_10m: 190, cloud_cover: 38, uv_index: 6.5, precipitation: 0, weather_code: 2 },
-        hourly: { time: hTime, temperature_2m: hTemp, pressure_msl: hPress, wind_speed_10m: hWind, wind_gusts_10m: hGust, precipitation_probability: hPop, precipitation: hPrecip, cloud_cover: hCloud, uv_index: hUv },
+        hourly: { time: hTime, temperature_2m: hTemp, pressure_msl: hPress, wind_speed_10m: hWind, wind_gusts_10m: hGust, precipitation_probability: hPop, precipitation: hPrecip, cloud_cover: hCloud, uv_index: hUv, weather_code: hCode },
         daily: { time: dTime, temperature_2m_max: dMax, temperature_2m_min: dMin, precipitation_probability_max: dPop, weather_code: dCode, wind_speed_10m_max: dWind, wind_gusts_10m_max: dGust }
       };
     }
@@ -1628,116 +1605,272 @@
     }
     function hourDist(a, b) { const d = Math.abs(a - b); return Math.min(d, 24 - d); }
     function isInGoldenHour(hr, astro) { return (hr >= astro.sunRiseHr - 0.75 && hr <= astro.sunRiseHr + 1.5) || (hr >= astro.sunSetHr - 1.5 && hr <= astro.sunSetHr + 0.5); }
+    function isNightHour(hr, astro) { return hr < astro.sunRiseHr - 0.5 || hr > astro.sunSetHr + 0.5; }
 
     // =========================================================================
-    // 5. FISHING SCORE & LURE ADVISOR
+    // 5. SPECIES-CALIBRATED SCORING ENGINE (ALL 5 BLIND SPOTS FIXED)
     // =========================================================================
-    function evaluateHourScore({ hr, temp, pNow, pYesterday, p3hLater, wind, gust, pop, rainMm, weatherCode, astro, mode, wave, tideFlowStrength }) {
-      const pDiff24 = pYesterday != null ? (pNow - pYesterday) : 0;
-      const pDiff3h = p3hLater != null ? (p3hLater - pNow) : 0;
-      let pressScore = 80, pressTrend = '→ คงที่', reason = 'ความกดอากาศนิ่ง ปลาออกหากินตามปกติ';
-      if (pDiff3h < -3.8 || weatherCode >= 95) { pressScore = 45; pressTrend = '↓ ลดฮวบ (พายุ)'; reason = 'ความกดอากาศตกฮวบ ระวังพายุฝนฟ้าคะนอง'; }
-      else if (pDiff24 <= -1.0 && pDiff24 >= -4.5) { pressScore = 95; pressTrend = `↘ ${pDiff24.toFixed(1)} hPa (ดีมาก)`; reason = 'ความกดอากาศต่ำกว่าเมื่อวานเล็กน้อย ปลาตื่นตัวดี'; }
-      else if (pDiff24 > 2.5) { pressScore = 54; pressTrend = `↗ +${pDiff24.toFixed(1)} hPa`; reason = 'ความกดอากาศพุ่งขึ้นสูงกว่าเมื่อวาน ปลาอาจชะลอการกิน'; }
-      else if (pNow >= 1007 && pNow <= 1014) { pressScore = 86; pressTrend = `→ เสถียร (${pDiff24 >= 0 ? '+' : ''}${pDiff24.toFixed(1)})`; }
-
-      const dMajor = Math.min(hourDist(hr, astro.transitHour), hourDist(hr, astro.underfootHour));
-      const dMinor = Math.min(hourDist(hr, astro.minor1), hourDist(hr, astro.minor2));
-      const golden = isInGoldenHour(hr, astro);
-      let solunarScore = dMajor <= 1.2 ? 92 : dMinor <= 0.75 ? 82 : dMajor <= 2.5 ? 76 : 64;
-      if (astro.isSpringTide) solunarScore += 5; else if (!astro.isTransitionTide) solunarScore -= 4;
-      if (golden) solunarScore += 10;
-      solunarScore = Math.max(40, Math.min(100, solunarScore));
-
-      let windScore = (wind >= 4 && wind <= 15) ? 94 : (wind < 4 ? 82 : wind <= 22 ? 68 : 38);
-      if (gust > 35) windScore = Math.min(windScore, 35); else if (gust > 26) windScore -= 12;
-      if (rainMm > 6 || pop > 80) windScore = Math.min(windScore, 40);
-      else if (rainMm > 0.5 && rainMm <= 4) windScore = Math.min(96, windScore + 4);
-      windScore = Math.max(25, Math.min(100, windScore));
-
-      const tempScore = (temp >= 25 && temp <= 31) ? 92 : (temp > 35 || temp < 21) ? 55 : 76;
-
-      let tideScore = 80;
-      if (mode === 'salt') {
-        const w = wave ?? 0.6;
-        tideScore = w <= 0.7 ? 88 : w <= 1.2 ? 72 : 35;
-        if (tideFlowStrength != null && w <= 1.2) tideScore += tideFlowStrength > 0.12 ? 10 : tideFlowStrength > 0.05 ? 4 : -8;
-        else if (astro.isSpringTide && w <= 1.2) tideScore += 6;
-        tideScore = Math.max(25, Math.min(100, tideScore));
+    function buildMarineHourlyMap(marine) {
+      const mapObj = {};
+      if (!marine?.hourly?.time) return mapObj;
+      const tArr = marine.hourly.time;
+      const wArr = marine.hourly.wave_height || [];
+      const slArr = marine.hourly.sea_level_height_msl || [];
+      const curArr = marine.hourly.ocean_current_velocity || [];
+      for (let i = 0; i < tArr.length; i++) {
+        let flow = null;
+        if (slArr[i] != null) {
+          const prev = slArr[Math.max(0, i - 1)];
+          const next = slArr[Math.min(tArr.length - 1, i + 1)];
+          if (prev != null && next != null) flow = Math.abs(next - prev) / 2;
+        }
+        mapObj[tArr[i].slice(0, 13)] = { wave: wArr[i], seaLevel: slArr[i], flow, currentVel: curArr[i] };
       }
-
-      let total = 0, breakdown = [];
-      if (mode === 'salt') {
-        total = Math.round(solunarScore * 0.30 + pressScore * 0.25 + tideScore * 0.20 + windScore * 0.15 + tempScore * 0.10);
-        breakdown = [
-          { label: 'Solunar & แสงทอง', val: solunarScore }, { label: 'ความกดอากาศ', val: pressScore },
-          { label: 'น้ำเดิน / คลื่น', val: tideScore }, { label: 'ลมกระโชก & ฝน', val: windScore }, { label: 'อุณหภูมิ', val: tempScore }
-        ];
-      } else {
-        total = Math.round(solunarScore * 0.32 + pressScore * 0.28 + windScore * 0.22 + tempScore * 0.18);
-        breakdown = [
-          { label: 'Solunar & แสงทอง', val: solunarScore }, { label: 'ความกดอากาศ', val: pressScore },
-          { label: 'ลมกระโชก & ฝน', val: windScore }, { label: 'อุณหภูมิ', val: tempScore }
-        ];
-      }
-      if (golden && total >= 75) reason = 'ช่วงแสงทองเปลี่ยนเวลา • ' + reason;
-      const label = total >= 80 ? 'ปลากินจัด!' : total >= 65 ? 'เหมาะตกปลา' : total < 50 ? 'ไม่แนะนำ' : 'ปานกลาง';
-      const color = total >= 80 ? '#0F766E' : total >= 65 ? '#0284C7' : total < 50 ? '#E11D48' : '#D97706';
-      const tintBg = total >= 80 ? '#CCFBF1' : total >= 65 ? '#E0F2FE' : total < 50 ? '#FFE4E6' : '#FEF3C7';
-      return { total, label, color, tintBg, pressTrend, reason, breakdown, golden };
+      return mapObj;
     }
 
-    function computeLureAdvice(cur, astro, rain24hPast, mode) {
+    function evaluateFishHourScore({
+      fishId, hr, temp, tempYesterday, pNow, pYesterday, p3hLater,
+      wind, gust, pop, rainMm, rain24hPast, cloud, uv, weatherCode,
+      astro, wave, tideFlowStrength
+    }) {
+      const fish = FISH_PROFILES[fishId] || FISH_PROFILES.predator;
+      const isNight = isNightHour(hr, astro);
+      const golden = isInGoldenHour(hr, astro);
+
+      // 1) Barometric Pressure vs Yesterday (cuts tropical diurnal bias)
+      const pDiff24 = pYesterday != null ? (pNow - pYesterday) : 0;
+      const pDiff3h = p3hLater != null ? (p3hLater - pNow) : 0;
+      let pressScore = 80, pressTrend = '→ คงที่';
+      if (pDiff3h < -3.8 || weatherCode >= 95) { pressScore = 40; pressTrend = '↓ ลดฮวบ (พายุ)'; }
+      else if (pDiff24 <= -1.0 && pDiff24 >= -4.5) {
+        pressScore = (fishId === 'bottom') ? 82 : 96; // Predators & catfish love slight pre-rain drop
+        pressTrend = `↘ ${pDiff24.toFixed(1)} hPa`;
+      } else if (pDiff24 > 2.5) {
+        pressScore = 52; pressTrend = `↗ +${pDiff24.toFixed(1)} hPa`;
+      } else if (pNow >= 1007 && pNow <= 1014) {
+        pressScore = (fishId === 'bottom') ? 94 : 86;
+        pressTrend = `→ เสถียร (${pDiff24 >= 0 ? '+' : ''}${pDiff24.toFixed(1)})`;
+      }
+
+      // 2) Temperature & Thermal Shock Detection (ปลาน็อกหนาว)
+      const tempDiff24 = tempYesterday != null ? (temp - tempYesterday) : 0;
+      const thermalShock = tempDiff24 <= -3.5;
+      let tempScore = (temp >= fish.optTemp[0] && temp <= fish.optTemp[1]) ? 92 : (temp > 35 || temp < 21) ? 50 : 76;
+      if (thermalShock) tempScore = Math.max(30, tempScore - (fishId === 'squid' || fishId === 'reef' ? 14 : 28));
+      else if (tempDiff24 <= -2.2) tempScore = Math.max(45, tempScore - 12);
+
+      // 3) Timing, Solunar & Light/Cloud Behavior per Species
+      const dMajor = Math.min(hourDist(hr, astro.transitHour), hourDist(hr, astro.underfootHour));
+      const dMinor = Math.min(hourDist(hr, astro.minor1), hourDist(hr, astro.minor2));
+      let timeScore = dMajor <= 1.2 ? 88 : dMinor <= 0.75 ? 80 : 66;
+      if (astro.isSpringTide) timeScore += 5; else if (!astro.isTransitionTide) timeScore -= 4;
+
+      let peakTag = dMajor <= 1.2 ? 'ช่วง Major' : 'อากาศเหมาะ';
+      if (fishId === 'predator') {
+        if (golden) { timeScore += 14; peakTag = 'แสงทองล่าเหยื่อ'; }
+        else if (isNight) { timeScore -= 16; }
+        else if (cloud >= 45 && cloud <= 85 && uv < 7) { timeScore += 8; peakTag = 'ฟ้าครึ้มแสงนุ่ม'; }
+        else if (uv >= 8 && cloud < 30) { timeScore -= 12; }
+      } else if (fishId === 'bottom') {
+        if (hr >= 6 && hr <= 11 || hr >= 15 && hr <= 18) { timeScore += 9; peakTag = 'ช่วงปลารวมฝูง'; }
+        else if (isNight) { timeScore -= 12; }
+        else if (temp >= 34 && uv >= 8) { timeScore -= 8; }
+      } else if (fishId === 'catfish') {
+        if (isNight || (hr >= astro.sunSetHr - 1 && hr <= 23) || hr <= astro.sunRiseHr + 1) { timeScore += 14; peakTag = 'ช่วงค่ำ-กลางคืน'; }
+        else if (cloud >= 65) { timeScore += 6; peakTag = 'ฟ้าครึ้มปลาหนัง'; }
+        else if (uv >= 8 && cloud < 35) { timeScore -= 14; }
+      } else if (fishId === 'seabass') {
+        if (golden || (hr >= astro.sunSetHr && hr <= 22)) { timeScore += 12; peakTag = 'แสงเปลี่ยน/หัวค่ำ'; }
+        else if (cloud >= 50 && uv < 7) { timeScore += 6; }
+      } else if (fishId === 'squid') {
+        if (isNight || hr >= astro.sunSetHr - 0.5 || hr <= astro.sunRiseHr + 0.5) { timeScore += 18; peakTag = 'ช่วงค่ำ-ดึกตกหมึก'; }
+        else { timeScore -= 24; }
+        if (astro.fraction >= 0.45 && isNight) timeScore += 5; // Moonlit night boosts squid visibility
+      } else if (fishId === 'reef') {
+        if (golden) { timeScore += 8; peakTag = 'แสงทองทะเล'; }
+        else if (!isNight) { timeScore += 4; }
+      }
+      timeScore = Math.max(30, Math.min(100, timeScore));
+
+      // 4) Wind, Gusts, Storm & 24h Rain Turbidity (ความขุ่น/น้ำแดง)
+      let envScore = (wind >= 3 && wind <= fish.maxWind) ? 92 : (wind < 3 ? 84 : wind <= fish.maxWind + 7 ? 64 : 34);
+      if (gust > 35 || weatherCode >= 95) envScore = Math.min(envScore, 30);
+      else if (gust > 26) envScore -= 14;
+      if (rainMm > 6 || pop > 80) envScore = Math.min(envScore, 38);
+      else if (rainMm > 0.4 && rainMm <= 3.5 && (fishId === 'predator' || fishId === 'catfish')) envScore = Math.min(96, envScore + 5);
+
+      // Turbidity from 24h accumulated rain
+      if (rain24hPast >= 25) {
+        if (fishId === 'squid') envScore -= 28; // Squid hate murky freshwater runoff
+        else if (fishId === 'predator' || fishId === 'seabass') envScore -= 15;
+        else if (fishId === 'catfish') envScore = Math.min(96, envScore + 6); // Catfish like fresh runoff
+      } else if (rain24hPast >= 6 && rain24hPast < 20 && fishId === 'catfish') {
+        envScore = Math.min(96, envScore + 8);
+      }
+      envScore = Math.max(20, Math.min(100, envScore));
+
+      // 5) Marine Tide Flow & Waves (Hourly real values!)
+      let tideScore = 80;
+      if (fish.water === 'salt') {
+        const w = wave ?? 0.6;
+        const maxSafeWave = fishId === 'squid' ? 0.65 : fishId === 'seabass' ? 0.85 : 1.15;
+        tideScore = w <= maxSafeWave ? 88 : w <= maxSafeWave + 0.45 ? 65 : 30;
+        if (tideFlowStrength != null && w <= maxSafeWave + 0.4) {
+          if (tideFlowStrength >= 0.12) { tideScore += 12; peakTag = 'หัวน้ำเดินแรง'; }
+          else if (tideFlowStrength >= 0.05) { tideScore += 4; }
+          else { tideScore -= 10; } // Slack water
+        } else if (astro.isSpringTide && w <= maxSafeWave + 0.3) {
+          tideScore += 6;
+        }
+        tideScore = Math.max(20, Math.min(100, tideScore));
+      }
+
+      // Weighted Total per Species
+      let total = 0, breakdown = [];
+      if (fish.water === 'salt') {
+        const wTide = fishId === 'squid' ? 0.22 : 0.28;
+        const wTime = fishId === 'squid' ? 0.34 : 0.26;
+        const wEnv  = fishId === 'squid' ? 0.24 : 0.18;
+        const wPres = 0.18;
+        const wTemp = +(1 - wTide - wTime - wEnv - wPres).toFixed(2);
+        total = Math.round(timeScore * wTime + tideScore * wTide + envScore * wEnv + pressScore * wPres + tempScore * wTemp);
+        breakdown = [
+          { label: `ช่วงเวลา/แสง (${Math.round(wTime*100)}%)`, val: timeScore },
+          { label: `น้ำเดิน/คลื่น (${Math.round(wTide*100)}%)`, val: tideScore },
+          { label: `ลม/น้ำใส (${Math.round(wEnv*100)}%)`, val: envScore },
+          { label: `ความกดอากาศ (${Math.round(wPres*100)}%)`, val: pressScore }
+        ];
+      } else {
+        const wTime = fishId === 'bottom' ? 0.22 : 0.32;
+        const wPres = fishId === 'bottom' ? 0.32 : 0.24;
+        const wEnv  = 0.22;
+        const wTemp = +(1 - wTime - wPres - wEnv).toFixed(2);
+        total = Math.round(timeScore * wTime + pressScore * wPres + envScore * wEnv + tempScore * wTemp);
+        breakdown = [
+          { label: `ช่วงเวลา/แสง (${Math.round(wTime*100)}%)`, val: timeScore },
+          { label: `ความกดอากาศ (${Math.round(wPres*100)}%)`, val: pressScore },
+          { label: `ลม/ฝน/สีน้ำ (${Math.round(wEnv*100)}%)`, val: envScore },
+          { label: `อุณหภูมิ (${Math.round(wTemp*100)}%)`, val: tempScore }
+        ];
+      }
+
+      // Build Tailored Reason
+      let reason = '';
+      if (thermalShock) reason = `อุณหภูมิลดฮวบ ${tempDiff24.toFixed(1)}°C จากเมื่อวาน ${fish.name}อาจซึมและกินช้าลง`;
+      else if (weatherCode >= 95 || gust > 35) reason = 'มีพายุฝนหรือลมกระโชกแรง ไม่ปลอดภัยต่อการออกหมาย';
+      else if (fishId === 'squid' && !isNight && !golden) reason = 'ช่วงกลางวันแดดจัด หมึกหลบเข้าที่ลึก แนะนำรอช่วงพลบค่ำถึงกลางคืน';
+      else if (fishId === 'squid' && rain24hPast >= 25) reason = 'ฝนตกหนักสะสม น้ำชายฝั่งขุ่นและจืด หมึกจะถอยออกห่างฝั่ง';
+      else if (fishId === 'catfish' && rain24hPast >= 6 && rain24hPast < 25) reason = 'มีน้ำใหม่ไหลลงหมาย ปลาหนังตื่นตัวและออกหากินดีมาก';
+      else if (fish.water === 'salt' && tideFlowStrength != null && tideFlowStrength >= 0.12) reason = `ช่วงหัวน้ำเดินดี + ${fish.name}กำลังเข้าฉวยเหยื่อ`;
+      else if (golden && total >= 74) reason = `ช่วงแสงทองเปลี่ยนเวลา เหมาะมากสำหรับ${fish.name}`;
+      else if (total >= 80) reason = `สภาพอากาศและช่วงเวลาลงตัวมากสำหรับ${fish.name}`;
+      else if (total >= 65) reason = `สภาพอากาศปกติ พอมีตัวกัดสำหรับ${fish.name}`;
+      else reason = `ปัจจัยแวดล้อมยังไม่เอื้อต่อ${fish.name} แนะนำรอช่วงเวลาพีคด้านบน`;
+
+      const label = total >= 80 ? 'กัดจัด!' : total >= 65 ? 'เหมาะตก' : total < 50 ? 'ไม่แนะนำ' : 'ปานกลาง';
+      const color = total >= 80 ? '#0F766E' : total >= 65 ? '#0284C7' : total < 50 ? '#E11D48' : '#D97706';
+      const tintBg = total >= 80 ? '#CCFBF1' : total >= 65 ? '#E0F2FE' : total < 50 ? '#FFE4E6' : '#FEF3C7';
+
+      return { total, label, color, tintBg, pressTrend, reason, breakdown, golden, thermalShock, tempDiff24, peakTag };
+    }
+
+    function computeFishLureAdvice(fishId, cur, astro, rain24hPast) {
       const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
       const cloud = cur.cloud_cover ?? 40, uv = cur.uv_index ?? 5, wind = cur.wind_speed_10m ?? 10;
-      const isNight = hr < astro.sunRiseHr - 0.5 || hr > astro.sunSetHr + 0.5;
-      const isGolden = isInGoldenHour(hr, astro);
+      const isNight = isNightHour(hr, astro), isGolden = isInGoldenHour(hr, astro);
       const isBright = !isNight && !isGolden && cloud < 45 && uv >= 5;
-      const isMurky = rain24hPast >= 15, isSemiMurky = !isMurky && rain24hPast >= 5, isWindy = wind >= 16;
+      const isMurky = rain24hPast >= 18, isSemiMurky = !isMurky && rain24hPast >= 5, isWindy = wind >= 15;
 
       const waterClarity = isMurky ? 'น้ำขุ่น/น้ำแดง' : isSemiMurky ? 'น้ำเริ่มขุ่น' : 'น้ำใส-ปกติ';
       const condTag = isNight ? 'กลางคืน' : isGolden ? 'แสงทอง เช้า/เย็น' : isBright ? 'แดดจ้า' : 'ฟ้าครึ้ม';
-      const type = mode === 'salt'
-        ? (isNight ? 'ปลั๊กดำตื้น / ปลายาง / กุ้งเป็น' : isGolden ? 'ป๊อปเปอร์ / เพนซิลผิวน้ำ' : isWindy ? 'Micro Jig / กระดี่ทะเล' : 'ปลั๊กดำตื้น / ปลายาง')
-        : (isNight ? 'กบใบพัด / บัซเบท' : isGolden ? 'กบกระโดด / ป๊อปเปอร์' : isMurky || isWindy ? 'กระดี่เหล็ก / สปินเนอร์เบท' : 'ปลั๊กดำตื้น / กบยาง');
-      const retrieve = mode === 'salt'
-        ? (isNight ? 'กรอช้ามากสม่ำเสมอ' : isGolden ? 'เคาะผิวน้ำเป็นจังหวะ' : isWindy ? 'เจิร์กช้าชิดหน้าดิน' : 'กรอสลับหยุด (Stop & Go)')
-        : (isMurky ? 'กรอช้าเน้นแรงสั่น' : isGolden ? 'กรอผิวน้ำสร้างคลื่น' : isBright ? 'กรอเนียนตามแนวสาหร่าย' : 'กรอสลับกระตุกเบาๆ');
-      const colors = (isMurky || isNight)
-        ? [{ name: 'ดำตัดเงา', hex: '#0F172A' }, { name: 'เขียวสะท้อน', hex: '#84CC16' }, { name: 'ส้ม/แดง', hex: '#F97316' }]
-        : isBright
-        ? [{ name: 'ธรรมชาติ/เงิน', hex: '#94A3B8' }, { name: 'ใส/มุก', hex: '#E2E8F0' }, { name: 'เขียวหลังดำ', hex: '#0F766E' }]
-        : [{ name: 'ทองหลังดำ', hex: '#F59E0B' }, { name: 'ชมพู/หัวแดง', hex: '#EC4899' }, { name: 'ธรรมชาติ', hex: '#64748B' }];
+
+      let type = '', retrieve = '', colors = [];
+      if (fishId === 'predator') {
+        type = isGolden ? 'กบกระโดด / ป๊อปเปอร์ / เพนซิลผิวน้ำ' : isMurky || isWindy ? 'กระดี่เหล็ก / สปินเนอร์เบท / แครงค์' : isBright ? 'กบยาง / ปลั๊กดำตื้น / หนอนยาง' : 'ปลั๊กดำตื้น / กบส่าย';
+        retrieve = isMurky ? 'กรอช้าเน้นแรงสั่นสะเทือนตามตลิ่ง' : isGolden ? 'กรอผิวน้ำสร้างคลื่นเป็นจังหวะ' : 'กรอเนียนช้าๆ ตามแนวสาหร่าย/ร่มไม้';
+        colors = isMurky ? [{ name: 'ดำตัดเงา', hex: '#0F172A' }, { name: 'เขียวสะท้อน', hex: '#84CC16' }, { name: 'ส้มสด', hex: '#F97316' }]
+          : isBright ? [{ name: 'ธรรมชาติ/เงิน', hex: '#94A3B8' }, { name: 'เขียวหลังดำ', hex: '#0F766E' }, { name: 'ขาวมุก', hex: '#E2E8F0' }]
+          : [{ name: 'ทองหลังดำ', hex: '#F59E0B' }, { name: 'แดง/ส้ม', hex: '#EF4444' }, { name: 'ธรรมชาติ', hex: '#64748B' }];
+      } else if (fishId === 'bottom') {
+        type = isWindy ? 'ตะกร้อหน้าดิน / รำ+ขนมปังปั่น' : 'ชิงหลิว-ทุ่นลอย / ไฮเกรดผสมรำละเอียด';
+        retrieve = isMurky ? 'อ่อยจุดเดียวให้กลิ่นกระจาย รอทุ่นตอกนิ่งๆ' : 'ตั้งทุ่นบาลานซ์แตะพื้น แตะตะกั่วเล็กน้อย';
+        colors = [{ name: 'กลิ่นหอม/นมเนย', hex: '#FDE68A' }, { name: 'รำคั่วธรรมชาติ', hex: '#D97706' }, { name: 'หัวเชื้อเขียว/ใบเตย', hex: '#16A34A' }];
+      } else if (fishId === 'catfish') {
+        type = isNight || isMurky ? 'ตับไก่ / ไส้ปลาทู / ขนมปังหมักเปรี้ยว' : 'ขนมปังชิ้นเกี่ยวตะกร้อ / ไส้เดือน';
+        retrieve = 'วางหน้าดินตามร่องน้ำลึกหรือแนวน้ำวน เน้นกลิ่นคาวแรง';
+        colors = [{ name: 'กลิ่นคาว/เลือด', hex: '#991B1B' }, { name: 'หมักเปรี้ยว/กะทิ', hex: '#FEF3C7' }, { name: 'รำหมักเข้มข้น', hex: '#92400E' }];
+      } else if (fishId === 'seabass') {
+        type = isGolden ? 'ป๊อปเปอร์ / เพนซิล / ปลั๊กดำตื้น' : isNight ? 'ปลั๊กดำตื้น / ปลายางหางโบก / กุ้งเป็น' : 'ปลายาง / กระดี่ทะเล / ปลั๊กดำลึก';
+        retrieve = isNight ? 'กรอช้ามากสม่ำเสมอตามแนวตอม่อ/ไฟส่อง' : isGolden ? 'เคาะผิวน้ำสลับหยุด (Walk / Pause)' : 'กรอสลับหยุด (Stop & Go) ชิดโครงสร้าง';
+        colors = (isMurky || isNight) ? [{ name: 'ขาวหัวแดง', hex: '#EF4444' }, { name: 'เขียวสะท้อน', hex: '#84CC16' }, { name: 'ทอง/ส้ม', hex: '#F59E0B' }]
+          : [{ name: 'หลังฟ้า/เงิน', hex: '#0284C7' }, { name: 'ใสเกล็ดเงิน', hex: '#CBD5E1' }, { name: 'ชมพูมุก', hex: '#EC4899' }];
+      } else if (fishId === 'squid') {
+        type = isNight ? 'โยทะกาเรืองแสง (Glow) เบอร์ 2.5–3.0' : 'โยทะกาสีธรรมชาติ / โยผ้าเบิร์ด เบอร์ 2.0–2.5';
+        retrieve = 'ปล่อยจมตามนับวินาที แล้วเจิร์ก 2–3 ทีสลับปล่อยจมนิ่ง (จับสายตึง)';
+        colors = isNight ? [{ name: 'ชมพู Glow', hex: '#EC4899' }, { name: 'ส้ม Glow', hex: '#F97316' }, { name: 'เขียวเรืองแสง', hex: '#4ADE80' }]
+          : [{ name: 'ลายกุ้งธรรมชาติ', hex: '#D97706' }, { name: 'หลังฟ้า/เงิน', hex: '#0284C7' }, { name: 'ลายปลาทู', hex: '#64748B' }];
+      } else {
+        type = isWindy ? 'เหยื่อจิ๊ก (Slow Jig / Micro Jig) 20–60g' : 'ลูกปลาเป็น / หมึกแล่ / จิ๊กหน้าดิน';
+        retrieve = 'ปล่อยถึงหน้าดิน ยกสลับปล่อยตามจังหวะน้ำเดิน';
+        colors = [{ name: 'ชมพู/เงิน Zebra', hex: '#EC4899' }, { name: 'ฟ้า/เงิน', hex: '#0284C7' }, { name: 'ทองแดง/เขียว', hex: '#D97706' }];
+      }
       return { condTag, waterClarity, type, colors, retrieve };
     }
 
     // =========================================================================
-    // 6. RENDER DASHBOARD & CHARTS
+    // 6. RENDER DASHBOARD, PEAK BITE WINDOWS & CHARTS
     // =========================================================================
+    function renderPeakWindows(hourlyResults, fish) {
+      document.getElementById('peak-fish-tag').textContent = `${fish.emoji} ${fish.name}`;
+      if (hourlyResults.length < 3) return;
+
+      // Evaluate every 2-hour window average to find the genuine best 2-hour bite windows
+      const windows = [];
+      for (let i = 0; i < hourlyResults.length - 1; i++) {
+        const avg = Math.round((hourlyResults[i].score + hourlyResults[i + 1].score) / 2);
+        const endHr = (hourlyResults[i].hrNum + 2) % 24;
+        windows.push({
+          idx: i, avg,
+          range: `${String(hourlyResults[i].hrNum).padStart(2, '0')}:00–${String(endHr).padStart(2, '0')}:00 น.`,
+          tag: hourlyResults[i].score >= hourlyResults[i + 1].score ? hourlyResults[i].peakTag : hourlyResults[i + 1].peakTag
+        });
+      }
+      windows.sort((a, b) => b.avg - a.avg);
+      const top1 = windows[0];
+      const top2 = windows.find(w => Math.abs(w.idx - top1.idx) >= 4) || windows[1];
+
+      document.getElementById('peak-windows-grid').innerHTML = [top1, top2].filter(Boolean).map((w, idx) => `
+        <div class="peak-slot ${idx === 0 ? 'top1' : ''}">
+          <div style="font-size:10px; color:${idx === 0 ? '#5EEAD4' : '#CBD5E1'}; font-weight:600;">${idx === 0 ? '🥇 พีคสุดวันนี้' : '🥈 ช่วงรองลงมา'} • ${w.avg} คะแนน</div>
+          <div style="font-size:14px; font-weight:700; margin-top:2px;">${w.range}</div>
+          <div style="font-size:10px; color:#E2E8F0; margin-top:2px;">${w.tag}</div>
+        </div>
+      `).join('');
+    }
+
     function renderAll(data) {
       const { locationName, weather, marine, astro, usedFallback } = data;
       const cur = weather.current, h = weather.hourly;
+      const fish = FISH_PROFILES[selectedFish] || FISH_PROFILES.predator;
       const nowIdx = getCurrentHourIndex(h.time), nowHr = new Date().getHours() + new Date().getMinutes() / 60;
+      const marineMap = buildMarineHourlyMap(marine);
 
       let rain24hPast = 0;
       for (let k = Math.max(0, nowIdx - 24); k <= nowIdx; k++) rain24hPast += (h.precipitation?.[k] || 0);
       const pYesterday = nowIdx >= 24 ? h.pressure_msl?.[nowIdx - 24] : null;
+      const tempYesterday = nowIdx >= 24 ? h.temperature_2m?.[nowIdx - 24] : null;
       const p3hLater = h.pressure_msl?.[Math.min(nowIdx + 3, h.pressure_msl.length - 1)] ?? cur.pressure_msl;
       const popNow = h.precipitation_probability?.[nowIdx] ?? 0;
+      const mNow = marineMap[getLocalHourIso(new Date())] || {};
 
-      let tideFlowNow = null;
-      if (marine?.hourly?.sea_level_height_msl) {
-        const mIdx = getCurrentHourIndex(marine.hourly.time);
-        const sPrev = marine.hourly.sea_level_height_msl[Math.max(0, mIdx - 1)];
-        const sNext = marine.hourly.sea_level_height_msl[Math.min(marine.hourly.sea_level_height_msl.length - 1, mIdx + 1)];
-        if (sPrev != null && sNext != null) tideFlowNow = Math.abs(sNext - sPrev) / 2;
-      }
-
-      const score = evaluateHourScore({
-        hr: nowHr, temp: cur.temperature_2m, pNow: cur.pressure_msl, pYesterday, p3hLater,
+      const score = evaluateFishHourScore({
+        fishId: selectedFish, hr: nowHr, temp: cur.temperature_2m, tempYesterday,
+        pNow: cur.pressure_msl, pYesterday, p3hLater,
         wind: cur.wind_speed_10m, gust: cur.wind_gusts_10m ?? cur.wind_speed_10m,
-        pop: popNow, rainMm: cur.precipitation ?? 0, weatherCode: cur.weather_code,
-        astro, mode: waterMode, wave: marine?.current?.wave_height, tideFlowStrength: tideFlowNow
+        pop: popNow, rainMm: cur.precipitation ?? 0, rain24hPast,
+        cloud: cur.cloud_cover ?? 40, uv: cur.uv_index ?? 5, weatherCode: cur.weather_code,
+        astro, wave: mNow.wave ?? marine?.current?.wave_height, tideFlowStrength: mNow.flow
       });
 
       document.getElementById('sheet-location-name').textContent = locationName;
@@ -1749,13 +1882,14 @@
 
       const peekPill = document.getElementById('peek-score-pill');
       peekPill.textContent = score.total; peekPill.style.backgroundColor = score.color;
-      document.getElementById('peek-subline').textContent = `${score.label} • ${cur.temperature_2m.toFixed(1)}°C • ${astro.thaiLunar}`;
+      document.getElementById('peek-subline').textContent = `${fish.emoji} ${fish.short}: ${score.label} • ${cur.temperature_2m.toFixed(1)}°C`;
 
       document.getElementById('hero-score-num').textContent = score.total;
       document.getElementById('hero-score-box').style.backgroundColor = score.color;
       const heroLbl = document.getElementById('hero-score-label');
-      heroLbl.textContent = score.label; heroLbl.style.backgroundColor = score.tintBg; heroLbl.style.color = score.color;
+      heroLbl.textContent = `${fish.short} • ${score.label}`; heroLbl.style.backgroundColor = score.tintBg; heroLbl.style.color = score.color;
       document.getElementById('golden-hour-pill').classList.toggle('hidden', !score.golden);
+      document.getElementById('thermal-shock-pill').classList.toggle('hidden', !score.thermalShock);
       document.getElementById('hero-score-reason').textContent = `${score.reason} • ${astro.tideStatus}`;
 
       document.getElementById('score-breakdown').innerHTML = score.breakdown.map(b => `
@@ -1766,15 +1900,18 @@
       `).join('');
 
       document.getElementById('m-temp').textContent = `${cur.temperature_2m.toFixed(1)}°C`;
-      document.getElementById('m-weather-desc').textContent = weatherCodeThai(cur.weather_code);
+      const tdStr = tempYesterday != null ? ` (${score.tempDiff24 >= 0 ? '+' : ''}${score.tempDiff24.toFixed(1)}°)` : '';
+      document.getElementById('m-weather-desc').textContent = `${weatherCodeThai(cur.weather_code)}${tdStr}`;
       document.getElementById('m-pressure').textContent = `${cur.pressure_msl.toFixed(0)} hPa`;
       document.getElementById('m-pressure-trend').textContent = score.pressTrend;
       document.getElementById('m-wind').innerHTML = `${cur.wind_speed_10m.toFixed(1)} <span style="font-size:11px;font-weight:400;">กม./ชม.</span>`;
       document.getElementById('m-wind-dir').textContent = `กระโชก ${(cur.wind_gusts_10m ?? cur.wind_speed_10m).toFixed(0)} • ทิศ${degToThai(cur.wind_direction_10m)}`;
       document.getElementById('m-rain').textContent = `${popNow}%`;
-      document.getElementById('m-cloud-uv').textContent = `ฝน24ชม. ${rain24hPast.toFixed(1)} มม. • UV ${(cur.uv_index ?? 0).toFixed(1)}`;
+      document.getElementById('m-cloud-uv').textContent = `ฝน24ชม. ${rain24hPast.toFixed(1)} มม. • เมฆ ${cur.cloud_cover ?? 0}%`;
 
-      const lure = computeLureAdvice(cur, astro, rain24hPast, waterMode);
+      // Fish-specific Lure & Bait Card
+      const lure = computeFishLureAdvice(selectedFish, cur, astro, rain24hPast);
+      document.getElementById('lure-card-title').textContent = `🎣 แนะนำเหยื่อสำหรับ${fish.name}`;
       document.getElementById('lure-water-clarity').textContent = lure.waterClarity;
       document.getElementById('lure-condition-tag').textContent = lure.condTag;
       document.getElementById('lure-type').textContent = lure.type;
@@ -1795,9 +1932,10 @@
       document.getElementById('solunar-minor').innerHTML = astro.minorPeriods.map(p => `<div>${p}</div>`).join('');
 
       checkSafetyAlerts(cur, marine?.current, popNow);
-      render24hChart(weather, marine, astro, nowIdx);
+      const hourly24 = render24hChart(weather, marine, marineMap, astro, nowIdx, rain24hPast, fish);
+      renderPeakWindows(hourly24, fish);
       renderTideSection(marine, astro);
-      render7DayForecast(weather);
+      render7DayForecast(weather, fish);
       if (activeTab === 'calendar') renderMonthlyCalendar();
     }
 
@@ -1814,45 +1952,61 @@
       } else banner.classList.add('hidden');
     }
 
-    function render24hChart(weather, marine, astro, startIdx) {
-      if (typeof Chart === 'undefined') return;
-      const h = weather.hourly, labels = [], scores = [], temps = [], press = [];
+    function render24hChart(weather, marine, marineMap, astro, startIdx, baseRain24h, fish) {
+      document.getElementById('chart24h-title').textContent = `📊 กราฟ 24 ชม. (${fish.short})`;
+      const h = weather.hourly, labels = [], scores = [], temps = [], press = [], hourlyResults = [];
+
       for (let i = 0; i < 24; i++) {
         const idx = startIdx + i; if (!h.time[idx]) break;
+        const tIso = h.time[idx].slice(0, 13);
         const hrStr = h.time[idx].slice(11, 16), hrNum = parseInt(hrStr.slice(0, 2), 10);
         labels.push(hrStr);
         const t = h.temperature_2m[idx], p = h.pressure_msl[idx];
         temps.push(t); press.push(p);
+
         const pYest = idx >= 24 ? h.pressure_msl[idx - 24] : null;
+        const tYest = idx >= 24 ? h.temperature_2m[idx - 24] : null;
         const p3h = h.pressure_msl[Math.min(idx + 3, h.pressure_msl.length - 1)] ?? p;
-        scores.push(evaluateHourScore({
-          hr: hrNum, temp: t, pNow: p, pYesterday: pYest, p3hLater: p3h,
+        const mHr = marineMap[tIso] || {};
+        const sc = evaluateFishHourScore({
+          fishId: selectedFish, hr: hrNum, temp: t, tempYesterday: tYest,
+          pNow: p, pYesterday: pYest, p3hLater: p3h,
           wind: h.wind_speed_10m[idx], gust: h.wind_gusts_10m?.[idx] ?? h.wind_speed_10m[idx],
           pop: h.precipitation_probability?.[idx] ?? 0, rainMm: h.precipitation?.[idx] ?? 0,
-          weatherCode: 1, astro, mode: waterMode, wave: marine?.current?.wave_height, tideFlowStrength: null
-        }).total);
+          rain24hPast: baseRain24h, cloud: h.cloud_cover?.[idx] ?? 40, uv: h.uv_index?.[idx] ?? 5,
+          weatherCode: h.weather_code?.[idx] ?? 1, astro,
+          wave: mHr.wave ?? marine?.current?.wave_height, tideFlowStrength: mHr.flow
+        });
+        scores.push(sc.total);
+        hourlyResults.push({ hrNum, hrStr, score: sc.total, peakTag: sc.peakTag });
       }
-      const canvas = document.getElementById('chart24h'); if (!canvas) return;
-      if (chart24h) chart24h.destroy();
-      chart24h = new Chart(canvas.getContext('2d'), {
-        data: {
-          labels,
-          datasets: [
-            { type: 'bar', label: 'คะแนน', data: scores, backgroundColor: 'rgba(15,118,110,0.28)', borderColor: '#0F766E', borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
-            { type: 'line', label: 'อุณหภูมิ (°C)', data: temps, borderColor: '#D97706', borderWidth: 2.5, tension: 0.35, pointRadius: 1.5, yAxisID: 'y1' },
-            { type: 'line', label: 'ความกดอากาศ', data: press, borderColor: '#0284C7', borderWidth: 1.8, borderDash: [4, 4], tension: 0.3, pointRadius: 0, yAxisID: 'y2' }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { color: '#64748B', font: { size: 10 }, maxTicksLimit: 8 }, grid: { display: false } },
-            y: { min: 0, max: 100, ticks: { color: '#0F766E', font: { size: 10 } }, grid: { color: '#F1F5F9' } },
-            y1: { position: 'right', ticks: { color: '#D97706', font: { size: 10 } }, grid: { drawOnChartArea: false } },
-            y2: { display: false }
-          }
+
+      if (typeof Chart !== 'undefined') {
+        const canvas = document.getElementById('chart24h');
+        if (canvas) {
+          if (chart24h) chart24h.destroy();
+          chart24h = new Chart(canvas.getContext('2d'), {
+            data: {
+              labels,
+              datasets: [
+                { type: 'bar', label: 'คะแนน', data: scores, backgroundColor: scores.map(s => s >= 80 ? 'rgba(15,118,110,0.45)' : 'rgba(15,118,110,0.2)'), borderColor: '#0F766E', borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
+                { type: 'line', label: 'อุณหภูมิ (°C)', data: temps, borderColor: '#D97706', borderWidth: 2.5, tension: 0.35, pointRadius: 1.5, yAxisID: 'y1' },
+                { type: 'line', label: 'ความกดอากาศ', data: press, borderColor: '#0284C7', borderWidth: 1.8, borderDash: [4, 4], tension: 0.3, pointRadius: 0, yAxisID: 'y2' }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: '#64748B', font: { size: 10 }, maxTicksLimit: 8 }, grid: { display: false } },
+                y: { min: 0, max: 100, ticks: { color: '#0F766E', font: { size: 10 } }, grid: { color: '#F1F5F9' } },
+                y1: { position: 'right', ticks: { color: '#D97706', font: { size: 10 } }, grid: { drawOnChartArea: false } },
+                y2: { display: false }
+              }
+            }
+          });
         }
-      });
+      }
+      return hourlyResults;
     }
 
     function renderTideSection(marine, astro) {
@@ -1920,9 +2074,10 @@
     }
 
     // =========================================================================
-    // 7. 7-DAY FORECAST & MONTHLY CALENDAR
+    // 7. 7-DAY FORECAST (SPECIES-AWARE) & CALENDAR
     // =========================================================================
-    function render7DayForecast(weather) {
+    function render7DayForecast(weather, fish) {
+      document.getElementById('forecast-7day-title').textContent = `📅 พยากรณ์ล่วงหน้า 7 วัน (${fish.emoji} ${fish.name})`;
       const d = weather.daily; if (!d || !d.time) return;
       const dayNames = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
       const todayStr = getLocalHourIso(new Date()).slice(0, 10);
@@ -1932,15 +2087,26 @@
         const dt = new Date(d.time[i] + 'T12:00:00');
         const astro = calculateAstronomy(currentLat, currentLng, dt, true);
         const pop = d.precipitation_probability_max[i] ?? 20, wind = d.wind_speed_10m_max[i] ?? 10, gust = d.wind_gusts_10m_max?.[i] ?? wind;
-        const base = astro.isSpringTide ? 86 : astro.isTransitionTide ? 76 : 68;
-        const sc = Math.max(35, Math.min(96, base - (pop > 70 ? 18 : pop > 45 ? 7 : 0) - (wind > 24 || gust > 35 ? 16 : wind > 18 ? 6 : 0)));
+        const prevMax = i > 0 ? d.temperature_2m_max[i - 1] : d.temperature_2m_max[i];
+        const coldDrop = (d.temperature_2m_max[i] - prevMax) <= -3.5;
+
+        let base = astro.isSpringTide ? 86 : astro.isTransitionTide ? 78 : 70;
+        if (fish.id === 'squid' && astro.fraction >= 0.45) base += 4;
+        let penalty = 0;
+        if (pop > 70) penalty += (fish.id === 'catfish' ? 8 : fish.id === 'squid' ? 24 : 16);
+        else if (pop > 45) penalty += (fish.id === 'catfish' ? 0 : 7);
+        if (wind > fish.maxWind + 6 || gust > 35) penalty += 18;
+        else if (wind > fish.maxWind) penalty += 8;
+        if (coldDrop && fish.water === 'fresh') penalty += 14;
+
+        const sc = Math.max(30, Math.min(96, base - penalty));
         const bg = sc >= 80 ? '#0F766E' : sc >= 65 ? '#0284C7' : '#D97706';
         rows.push(`<div class="list-item">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <span style="font-size:20px;">${astro.moonEmoji}</span>
             <div style="min-width:0;">
               <div style="font-size:12px;font-weight:700;">${i === startDayIdx ? 'วันนี้' : dayNames[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1} • <span style="color:#B45309;">${astro.thaiLunar}</span></div>
-              <div style="font-size:11px;color:var(--muted);">${astro.tideStatus} • ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°C • ฝน ${pop}%</div>
+              <div style="font-size:11px;color:var(--muted);">${astro.tideStatus} • ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°C • ฝน ${pop}%${coldDrop ? ' • ❄️ อากาศลด' : ''}</div>
             </div>
           </div>
           <div class="score-tag" style="background:${bg}">${sc}</div>
@@ -1979,7 +2145,7 @@
     }
 
     // =========================================================================
-    // 8. SAVED SPOTS (DIRECT IN-APP NAVIGATION)
+    // 8. SAVED SPOTS & CATCH LOG
     // =========================================================================
     function getSavedSpots() { try { return JSON.parse(localStorage.getItem(KEYS.SPOTS) || '[]'); } catch { return []; } }
     function openSaveSpotModal() { document.getElementById('input-spot-name').value = currentLocationName; document.getElementById('input-spot-note').value = ''; openModal('modal-save-spot'); }
@@ -2023,9 +2189,6 @@
       }).join('');
     }
 
-    // =========================================================================
-    // 9. CATCH LOG & ANALYTICS
-    // =========================================================================
     function getCatches() { try { return JSON.parse(localStorage.getItem(KEYS.CATCHES) || '[]'); } catch { return []; } }
     function openCatchModal() {
       pendingCatchPhoto = '';
@@ -2118,7 +2281,7 @@
     }
 
     // =========================================================================
-    // 10. REAL-SENSOR COMPASS & OFFLINE CACHE
+    // 9. COMPASS & OFFLINE CACHE
     // =========================================================================
     function handleOrientation(e, isAbsolute) {
       let heading = null;
@@ -2170,7 +2333,13 @@
     }
     function deleteOfflineCache(id) { safeSetStorage(KEYS.OFFLINE, JSON.stringify(getOfflineCache().filter(c => c.id !== id))); renderOfflineCacheList(); }
 
-    function toggleWaterModeManual() { manualWaterOverride = true; waterMode = waterMode === 'fresh' ? 'salt' : 'fresh'; if (lastData) renderAll(lastData); showToast(`สลับเป็นโหมด${waterMode === 'salt' ? 'น้ำเค็ม (ทะเล)' : 'น้ำจืด'}แล้ว`); }
+    function toggleWaterModeManual() {
+      manualWaterOverride = true;
+      waterMode = waterMode === 'fresh' ? 'salt' : 'fresh';
+      syncFishToWaterMode();
+      if (lastData) renderAll(lastData);
+      showToast(`สลับเป็นโหมด${waterMode === 'salt' ? 'น้ำเค็ม (ทะเล)' : 'น้ำจืด'}แล้ว`);
+    }
     function weatherCodeThai(code) {
       return ({ 0: 'ท้องฟ้าแจ่มใส', 1: 'เมฆบางส่วน', 2: 'มีเมฆมาก', 3: 'เมฆครึ้ม', 45: 'มีหมอก', 48: 'หมอกหนา', 51: 'ฝนปรอยเบา', 53: 'ฝนปรอยปานกลาง', 55: 'ฝนปรอยหนัก', 61: 'ฝนตกเล็กน้อย', 63: 'ฝนปานกลาง', 65: 'ฝนตกหนัก', 80: 'ฝนฟ้าคะนอง', 81: 'ฝนซู่ปานกลาง', 82: 'ฝนตกหนักมาก', 95: 'พายุฝนฟ้าคะนอง', 96: 'พายุลูกเห็บ', 99: 'พายุรุนแรง' })[code] || 'อากาศปกติ';
     }
@@ -2185,7 +2354,7 @@
     function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.remove('hidden'); clearTimeout(t._tmr); t._tmr = setTimeout(() => t.classList.add('hidden'), 2600); }
 
     // =========================================================================
-    // 11. SEARCH BAR (WITH DIRECT IN-APP NAVIGATION BUTTON)
+    // 10. SEARCH BAR
     // =========================================================================
     function initMapSearch() {
       document.addEventListener('pointerdown', (e) => { const w = document.getElementById('map-search-wrapper'); if (w && !w.contains(e.target)) closeSearchDropdown(); });
@@ -2294,6 +2463,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      syncFishToWaterMode();
       initMap(); initMapSearch(); initSheetDrag();
       renderSavedSpots(); renderCatchAnalytics(); renderMonthlyCalendar();
       renderOfflineCacheList(); initStartLocation();
