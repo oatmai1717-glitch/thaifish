@@ -24,7 +24,7 @@
       -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
     }
     .leaflet-container { width: 100%; height: 100dvh; background: #CBD5E1; font-family: 'Prompt', sans-serif; touch-action: pan-x pan-y; }
-    .leaflet-top.leaflet-left { top: 196px; }
+    .leaflet-top.leaflet-left { top: 204px; }
     .leaflet-control-zoom a {
       width: 42px !important; height: 42px !important; line-height: 40px !important;
       font-size: 20px !important; font-weight: 800 !important;
@@ -44,7 +44,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="relative select-none">
+<body class="relative">
 
   <!-- 1. FULL-SCREEN MAP -->
   <div id="map" class="z-0"></div>
@@ -72,6 +72,48 @@
 
   <!-- 2. FLOATING TOP BAR -->
   <header class="fixed top-2.5 left-2.5 right-2.5 z-30 pointer-events-none flex flex-col gap-1.5 max-w-5xl mx-auto">
+
+    <!-- LIVE GPS NAVIGATION HUD BANNER (Shown when navigating) -->
+    <div id="nav-hud-banner" class="hidden pointer-events-auto bg-[#0F172A] text-white border-2 border-[#38BDF8] rounded-2xl p-2.5 shadow-2xl space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="nav-hud-arrow" class="w-9 h-9 rounded-xl bg-[#0284C7] border-2 border-white flex items-center justify-center shrink-0 transition-transform duration-200">
+            <span class="text-lg leading-none">⬆️</span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold text-[#38BDF8] truncate">กำลังนำทาง GPS ไปยังหมาย</p>
+            <p id="nav-hud-target" class="text-xs sm:text-sm font-extrabold truncate">--</p>
+          </div>
+        </div>
+        <button type="button" onclick="stopLiveNavigation()" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#DC2626] text-white text-xs font-extrabold border border-white/40">⏹ หยุด</button>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 text-center">
+        <div class="bg-white/10 rounded-xl py-1 px-1.5">
+          <p class="text-[10px] text-slate-300 font-bold">ระยะทาง</p>
+          <p id="nav-hud-dist" class="text-xs sm:text-sm font-extrabold text-[#4ADE80]">-- กม.</p>
+        </div>
+        <div class="bg-white/10 rounded-xl py-1 px-1.5">
+          <p class="text-[10px] text-slate-300 font-bold">เวลาถึง</p>
+          <p id="nav-hud-eta" class="text-xs sm:text-sm font-extrabold text-[#FBBF24]">-- นาที</p>
+        </div>
+        <div class="bg-white/10 rounded-xl py-1 px-1.5">
+          <p class="text-[10px] text-slate-300 font-bold">ความเร็ว</p>
+          <p id="nav-hud-speed" class="text-xs sm:text-sm font-extrabold text-white">0 กม./ชม.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openExternalGoogleMaps(navTarget.lat, navTarget.lng)"
+          class="flex-1 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-extrabold flex items-center justify-center gap-1">
+          <span>🗺️</span> เปิด Google Maps นำทางด้วยเสียง
+        </button>
+        <button type="button" onclick="copySpotCoords(navTarget.lat, navTarget.lng)"
+          class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold">
+          📋 พิกัด
+        </button>
+      </div>
+    </div>
+
+    <!-- Safety Alert Banner -->
     <div id="safety-alert-banner" class="hidden pointer-events-auto bg-[#DC2626] text-white border-2 border-[#0F172A] rounded-xl px-3.5 py-2 shadow-lg flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span class="text-lg shrink-0">⚠️</span>
@@ -85,8 +127,8 @@
       <div class="bg-white border-2 border-[#0F172A] rounded-2xl p-1.5 shadow-[0_4px_16px_rgba(15,23,42,0.25)] flex items-center gap-1.5">
         <div class="flex-1 flex items-center gap-2 pl-2 min-w-0">
           <span class="text-base shrink-0">🔍</span>
-          <input id="map-search-input" type="text" autocomplete="off"
-            placeholder="ค้นหาหมาย เขื่อน ทะเล จังหวัด หรือวางพิกัด GPS..."
+          <input id="map-search-input" type="search" inputmode="search" autocomplete="off"
+            placeholder="ค้นหาหมาย เขื่อน ทะเล จังหวัด หรือพิกัด GPS..."
             onfocus="openSearchDropdown()" oninput="handleSearchInput(this.value)" onkeydown="handleSearchKeydown(event)"
             class="w-full min-h-[38px] bg-transparent text-xs sm:text-sm font-bold text-[#0F172A] placeholder:text-slate-400 focus:outline-none truncate select-text" />
           <button type="button" id="btn-clear-search" onclick="clearSearchInput()" title="ล้างคำค้นหา"
@@ -100,12 +142,12 @@
         </button>
       </div>
       <div id="search-dropdown"
-        class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-50 bg-white border-2 border-[#0F172A] rounded-2xl shadow-[0_12px_32px_rgba(15,23,42,0.3)] max-h-[52dvh] overflow-y-auto sheet-scroll p-2.5 space-y-2.5"></div>
+        class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-50 bg-white border-2 border-[#0F172A] rounded-2xl shadow-[0_12px_32px_rgba(15,23,42,0.3)] max-h-[54dvh] overflow-y-auto sheet-scroll p-2.5 space-y-2.5"></div>
     </div>
 
-    <!-- Location Pill + Offline Toggle -->
+    <!-- Location Pill + Quick Nav + Offline Toggle -->
     <div class="pointer-events-auto bg-white border-2 border-[#0F172A] rounded-2xl px-3 py-1.5 shadow-[0_4px_16px_rgba(15,23,42,0.22)] flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex items-center gap-2 min-w-0">
         <div class="w-9 h-9 shrink-0 rounded-xl bg-[#0284C7] text-white flex items-center justify-center border-2 border-[#0F172A]">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5 3.19 0 6.08-1.27 8.15-3.32L23 19V5l-2.85 2.82C18.08 5.77 15.19 4.5 12 4.5zm-4.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
@@ -121,12 +163,16 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <div id="top-loading" class="hidden items-center gap-1 bg-[#0284C7] text-white text-xs font-bold px-2.5 py-1.5 rounded-xl">
+        <div id="top-loading" class="hidden items-center gap-1 bg-[#0284C7] text-white text-xs font-bold px-2 py-1.5 rounded-xl">
           <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
             <circle class="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-95" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
           </svg>
         </div>
+        <button type="button" onclick="startLiveNavigation(currentLat, currentLng, currentLocationName)"
+          class="min-h-[38px] px-2.5 sm:px-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] border-2 border-[#0F172A] text-white text-xs font-extrabold flex items-center gap-1 transition active:scale-95">
+          <span>🚗</span><span>นำทาง</span>
+        </button>
         <button type="button" id="btn-offline-mode" onclick="toggleOfflineMode()"
           class="min-h-[38px] px-2.5 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 border-2 border-[#0F172A] text-[#0F172A] text-xs font-extrabold flex items-center gap-1 transition">
           <span>📡</span><span class="hidden sm:inline" id="offline-btn-label">ออนไลน์</span>
@@ -139,6 +185,10 @@
       <button type="button" onclick="locateUser(true)"
         class="min-h-[38px] shrink-0 px-3 rounded-xl bg-[#059669] hover:bg-[#047857] border-2 border-[#0F172A] text-white text-xs font-extrabold shadow-sm flex items-center gap-1">
         <span>🧭</span><span>ตำแหน่งฉัน</span>
+      </button>
+      <button type="button" onclick="startLiveNavigation(currentLat, currentLng, currentLocationName)"
+        class="min-h-[38px] shrink-0 px-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] border-2 border-[#0F172A] text-white text-xs font-extrabold shadow-sm flex items-center gap-1">
+        <span>🚗</span><span>GPS ไปหมายนี้</span>
       </button>
       <button type="button" id="btn-layer" onclick="toggleMapLayer()"
         class="min-h-[38px] shrink-0 px-3 rounded-xl bg-white border-2 border-[#0F172A] text-[#0F172A] text-xs font-extrabold shadow-sm flex items-center gap-1">
@@ -173,7 +223,7 @@
   </header>
 
   <!-- 3. FLOATING RIGHT TOOLS -->
-  <div class="fixed right-2.5 top-[196px] z-20 flex flex-col gap-2">
+  <div class="fixed right-2.5 top-[204px] z-20 flex flex-col gap-2">
     <button type="button" onclick="openModal('modal-ai-fish')" title="AI สแกนชนิดปลา"
       class="w-11 h-11 sm:w-auto sm:px-3.5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white border-2 border-[#0F172A] shadow-lg flex items-center justify-center gap-1.5 font-extrabold text-xs transition active:scale-95">
       <span class="text-base">📸</span><span class="hidden sm:inline">AI สแกนปลา</span>
@@ -197,7 +247,7 @@
   <section id="bottom-sheet"
     class="fixed bottom-0 left-0 right-0 z-30 bg-[#F1F5F9] border-t-[3px] border-[#0F172A] rounded-t-3xl shadow-[0_-8px_32px_rgba(15,23,42,0.3)] flex flex-col max-w-5xl mx-auto"
     style="height: 44dvh;">
-    <div id="sheet-handle" class="shrink-0 bg-white rounded-t-3xl px-3.5 pt-2 pb-2.5 border-b-2 border-[#CBD5E1] cursor-grab active:cursor-grabbing">
+    <div id="sheet-handle" class="shrink-0 bg-white rounded-t-3xl px-3.5 pt-2 pb-2.5 border-b-2 border-[#CBD5E1] cursor-grab active:cursor-grabbing select-none">
       <div class="w-14 h-1.5 bg-[#0F172A] rounded-full mx-auto mb-2"></div>
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -239,10 +289,11 @@
                 <p id="hero-score-reason" class="text-xs sm:text-sm font-semibold text-slate-700 mt-1">กำลังวิเคราะห์ความกดอากาศ ข้างขึ้นข้างแรม และลม...</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <button type="button" onclick="toggleWaterModeManual()" class="flex-1 sm:flex-none min-h-[42px] px-3 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 border-2 border-[#0F172A] text-xs font-extrabold text-[#0F172A]">สลับน้ำจืด/เค็ม</button>
-              <button type="button" onclick="openSaveSpotModal()" class="flex-1 sm:flex-none min-h-[42px] px-3.5 rounded-xl bg-[#059669] hover:bg-[#047857] border-2 border-[#0F172A] text-xs font-extrabold text-white">+ บันทึกหมาย</button>
-              <button type="button" onclick="saveCurrentSpotOffline()" class="min-h-[42px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] border-2 border-[#0F172A] text-xs font-extrabold text-white" title="บันทึกดูออฟไลน์">💾</button>
+            <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+              <button type="button" onclick="startLiveNavigation(currentLat, currentLng, currentLocationName)" class="min-h-[42px] px-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] border-2 border-[#0F172A] text-xs font-extrabold text-white">🚗 GPS ไปหมายนี้</button>
+              <button type="button" onclick="openSaveSpotModal()" class="min-h-[42px] px-3 rounded-xl bg-[#059669] hover:bg-[#047857] border-2 border-[#0F172A] text-xs font-extrabold text-white">+ บันทึกหมาย</button>
+              <button type="button" onclick="toggleWaterModeManual()" class="min-h-[42px] px-3 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 border-2 border-[#0F172A] text-xs font-extrabold text-[#0F172A]">สลับน้ำจืด/เค็ม</button>
+              <button type="button" onclick="saveCurrentSpotOffline()" class="min-h-[42px] px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] border-2 border-[#0F172A] text-xs font-extrabold text-white">💾 ออฟไลน์</button>
             </div>
           </div>
           <div id="score-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t-2 border-[#F1F5F9]"></div>
@@ -570,43 +621,49 @@
     </div>
   </div>
 
-  <!-- MODAL 5: Compass & Google Maps Nav -->
+  <!-- MODAL 5: Compass & GPS Navigation -->
   <div id="modal-compass" class="hidden fixed inset-0 z-50 bg-[#0F172A]/70 flex items-center justify-center p-4">
-    <div class="bg-white border-[3px] border-[#0F172A] rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4 text-center">
+    <div class="bg-white border-[3px] border-[#0F172A] rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-3.5 text-center">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-[#0F172A]">🧭 เข็มทิศ & นำทางไปหมาย</h3>
         <button type="button" onclick="closeModal('modal-compass')" class="w-9 h-9 rounded-xl bg-[#F1F5F9] border-2 border-[#CBD5E1] font-extrabold text-lg">&times;</button>
       </div>
       <p id="compass-target-name" class="text-sm font-extrabold text-[#0284C7] truncate">--</p>
-      <div class="relative w-44 h-44 mx-auto rounded-full bg-[#F1F5F9] border-[4px] border-[#0F172A] flex items-center justify-center shadow-inner">
+      <div class="relative w-40 h-40 mx-auto rounded-full bg-[#F1F5F9] border-[4px] border-[#0F172A] flex items-center justify-center shadow-inner">
         <span class="absolute top-1.5 text-xs font-extrabold text-[#DC2626]">N</span>
         <span class="absolute bottom-1.5 text-xs font-extrabold text-slate-600">S</span>
         <span class="absolute left-2 text-xs font-extrabold text-slate-600">W</span>
         <span class="absolute right-2 text-xs font-extrabold text-slate-600">E</span>
         <div id="compass-arrow" class="transition-transform duration-150">
-          <svg class="w-24 h-24 text-[#0284C7]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+          <svg class="w-20 h-20 text-[#0284C7]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <div class="bg-[#F1F5F9] p-2.5 rounded-xl border border-[#CBD5E1]">
+        <div class="bg-[#F1F5F9] p-2 rounded-xl border border-[#CBD5E1]">
           <p class="text-[11px] font-bold text-slate-500">ระยะห่างถึงหมาย</p>
-          <p id="compass-dist" class="text-lg font-extrabold text-[#0F172A]">-- กม.</p>
+          <p id="compass-dist" class="text-base font-extrabold text-[#0F172A]">-- กม.</p>
         </div>
-        <div class="bg-[#F1F5F9] p-2.5 rounded-xl border border-[#CBD5E1]">
+        <div class="bg-[#F1F5F9] p-2 rounded-xl border border-[#CBD5E1]">
           <p class="text-[11px] font-bold text-slate-500">มุมทิศเป้าหมาย</p>
-          <p id="compass-bearing" class="text-lg font-extrabold text-[#0284C7]">--°</p>
+          <p id="compass-bearing" class="text-base font-extrabold text-[#0284C7]">--°</p>
         </div>
       </div>
-      <div class="bg-[#F1F5F9] p-2.5 rounded-xl border border-[#CBD5E1] text-left">
+      <div class="bg-[#F1F5F9] p-2 rounded-xl border border-[#CBD5E1] text-left">
         <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
-          <span>จำลองการหันหัวเรือ/มือถือ</span><span id="compass-heading-val">0°</span>
+          <span>ปรับมุมเข็มทิศ</span><span id="compass-heading-val">0°</span>
         </div>
         <input id="compass-slider" type="range" min="0" max="359" value="0" oninput="updateCompassHeading(this.value)" class="w-full accent-[#0284C7]" />
       </div>
-      <a id="btn-gmaps-nav" href="#" target="_blank" rel="noopener noreferrer"
-        class="w-full h-12 rounded-xl bg-[#059669] hover:bg-[#047857] text-white border-2 border-[#0F172A] text-sm font-extrabold flex items-center justify-center gap-2">
-        <span>🗺️</span> เปิดนำทาง Google Maps
-      </a>
+      <button type="button" onclick="closeModal('modal-compass'); startLiveNavigation(currentLat, currentLng, currentLocationName)"
+        class="w-full h-11 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white border-2 border-[#0F172A] text-sm font-extrabold flex items-center justify-center gap-2">
+        <span>🚗</span> เริ่มนำทาง GPS สดบนแผนที่
+      </button>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="openExternalGoogleMaps(currentLat, currentLng)"
+          class="h-11 rounded-xl bg-[#059669] hover:bg-[#047857] text-white border-2 border-[#0F172A] text-xs font-extrabold">🗺️ Google Maps</button>
+        <button type="button" onclick="copySpotCoords(currentLat, currentLng)"
+          class="h-11 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 text-[#0F172A] border-2 border-[#0F172A] text-xs font-extrabold">📋 คัดลอกพิกัด</button>
+      </div>
     </div>
   </div>
 
@@ -667,22 +724,50 @@
       secret: { label: 'หมายลับส่วนตัว',  color: '#DC2626', emoji: '🔴' }
     };
 
-    const POPULAR_SPOTS = [
+    // Built-in Thai Fishing Spots Database (Instant Search + Offline Ready)
+    const THAI_FISHING_SPOTS = [
       { name: 'อ่างเก็บน้ำบางพระ จ.ชลบุรี', lat: 13.2145, lng: 100.9625, tag: 'น้ำจืด' },
       { name: 'เกาะสีชัง จ.ชลบุรี', lat: 13.1530, lng: 100.8120, tag: 'น้ำเค็ม' },
-      { name: 'เขื่อนศรีนครินทร์ จ.กาญจนบุรี', lat: 14.4100, lng: 99.1260, tag: 'เขื่อน' },
+      { name: 'บางแสน / อ่างศิลา จ.ชลบุรี', lat: 13.3040, lng: 100.9160, tag: 'ชายฝั่ง' },
       { name: 'อ่าวแสมสาร จ.ชลบุรี', lat: 12.6050, lng: 100.9530, tag: 'ทะเล' },
-      { name: 'เขื่อนรัชชประภา จ.สุราษฎร์ธานี', lat: 8.9720, lng: 98.8070, tag: 'เขื่อน' },
-      { name: 'ปากน้ำบางปะกง จ.ฉะเชิงเทรา', lat: 13.4850, lng: 100.9850, tag: 'น้ำกร่อย' }
+      { name: 'สัตหีบ / หาดนางรำ จ.ชลบุรี', lat: 12.6160, lng: 100.9210, tag: 'ทะเล' },
+      { name: 'อ่างเก็บน้ำหนองค้อ จ.ชลบุรี', lat: 13.1390, lng: 101.0330, tag: 'น้ำจืด' },
+      { name: 'อ่างเก็บน้ำดอกกราย จ.ระยอง', lat: 12.8850, lng: 101.2010, tag: 'น้ำจืด' },
+      { name: 'อ่างเก็บน้ำประแสร์ จ.ระยอง', lat: 12.9680, lng: 101.5680, tag: 'เขื่อน' },
+      { name: 'เกาะเสม็ด / บ้านเพ จ.ระยอง', lat: 12.5670, lng: 101.4500, tag: 'ทะเล' },
+      { name: 'ปากน้ำบางปะกง จ.ฉะเชิงเทรา', lat: 13.4850, lng: 100.9850, tag: 'น้ำกร่อย' },
+      { name: 'เขื่อนขุนด่านปราการชล จ.นครนายก', lat: 14.3160, lng: 101.3210, tag: 'เขื่อน' },
+      { name: 'อ่างเก็บน้ำนฤบดินทรจินดา (ห้วยโสมง) จ.ปราจีนบุรี', lat: 14.1290, lng: 101.9690, tag: 'เขื่อน' },
+      { name: 'เขื่อนศรีนครินทร์ จ.กาญจนบุรี', lat: 14.4100, lng: 99.1260, tag: 'เขื่อน' },
+      { name: 'เขื่อนเขาแหลม (วชิราลงกรณ) จ.กาญจนบุรี', lat: 14.8000, lng: 98.5980, tag: 'เขื่อน' },
+      { name: 'เขื่อนป่าสักชลสิทธิ์ จ.ลพบุรี', lat: 14.8610, lng: 101.0660, tag: 'เขื่อน' },
+      { name: 'เขื่อนแก่งกระจาน จ.เพชรบุรี', lat: 12.9150, lng: 99.6310, tag: 'เขื่อน' },
+      { name: 'หาดชะอำ จ.เพชรบุรี', lat: 12.7990, lng: 99.9810, tag: 'ทะเล' },
+      { name: 'หัวหิน / เขาตะเกียบ จ.ประจวบคีรีขันธ์', lat: 12.5150, lng: 99.9810, tag: 'ทะเล' },
+      { name: 'เขื่อนภูมิพล จ.ตาก', lat: 17.2430, lng: 98.9720, tag: 'เขื่อน' },
+      { name: 'เขื่อนสิริกิติ์ จ.อุตรดิตถ์', lat: 17.7650, lng: 100.5620, tag: 'เขื่อน' },
+      { name: 'เขื่อนแม่งัดสมบูรณ์ชล จ.เชียงใหม่', lat: 19.1630, lng: 99.0410, tag: 'เขื่อน' },
+      { name: 'เขื่อนอุบลรัตน์ จ.ขอนแก่น', lat: 16.7740, lng: 102.6180, tag: 'เขื่อน' },
+      { name: 'เขื่อนลำปาว จ.กาฬสินธุ์', lat: 16.6050, lng: 103.4470, tag: 'เขื่อน' },
+      { name: 'เขื่อนสิรินธร จ.อุบลราชธานี', lat: 15.2040, lng: 105.4300, tag: 'เขื่อน' },
+      { name: 'เขื่อนลำตะคอง จ.นครราชสีมา', lat: 14.8640, lng: 101.5600, tag: 'เขื่อน' },
+      { name: 'เขื่อนรัชชประภา (เชี่ยวหลาน) จ.สุราษฎร์ธานี', lat: 8.9720, lng: 98.8070, tag: 'เขื่อน' },
+      { name: 'บึงบอระเพ็ด จ.นครสวรรค์', lat: 15.7020, lng: 100.2430, tag: 'บึง' },
+      { name: 'กว๊านพะเยา จ.พะเยา', lat: 19.1660, lng: 99.8820, tag: 'บึง' },
+      { name: 'เกาะช้าง จ.ตราด', lat: 12.0600, lng: 102.3300, tag: 'ทะเล' },
+      { name: 'เกาะล้าน พัทยา จ.ชลบุรี', lat: 12.9150, lng: 100.7780, tag: 'ทะเล' },
+      { name: 'แม่น้ำเจ้าพระยา (ปทุมธานี/อยุธยา)', lat: 14.0200, lng: 100.5300, tag: 'แม่น้ำ' },
+      { name: 'แม่น้ำแม่กลอง จ.สมุทรสงคราม', lat: 13.4090, lng: 100.0010, tag: 'น้ำกร่อย' }
     ];
 
     let map = null, mainMarker = null, userLocationMarker = null;
     let satelliteLayer = null, streetLayer = null, windLayerGroup = null;
     let rainRadarLayer = null, savedSpotsLayer = null, reportsLayer = null;
+    let navRouteLayer = null;
 
     let isSatellite = true, isCenterPinMode = false, showWindRain = false;
     let showSavedMarkers = true, showReportMarkers = true;
-    let offlineMode = !navigator.onLine;
+    let offlineMode = false; // Default online to prevent false WebView offline blocks
 
     let searchDebounceTimer = null, searchAbortCtrl = null, currentSearchItems = [];
     let currentLat = DEFAULT_LAT, currentLng = DEFAULT_LNG;
@@ -692,13 +777,19 @@
     let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
     let lastData = null, debounceTimer = null;
     let chart24h = null, chartTide = null, chartAnalytics = null;
+
+    // GPS & Live Navigation State
     let userLat = DEFAULT_LAT, userLng = DEFAULT_LNG, deviceHeading = 0;
+    let navWatchId = null;
+    let navTarget = null;
+    let lastRouteFetchTime = 0;
+
     let majorAlertEnabled = false, alertNotifiedForCurrent = false;
     let pendingCatchPhoto = '', aiFishBase64 = '', aiFishMime = 'image/jpeg', lastAiFishResult = null;
 
     function safeSetStorage(key, valueStr) {
       try { localStorage.setItem(key, valueStr); return true; }
-      catch (e) { showToast('พื้นที่จัดเก็บในเครื่องเต็ม กรุณาลบข้อมูลเก่าบางส่วน'); return false; }
+      catch { showToast('พื้นที่จัดเก็บในเครื่องเต็ม กรุณาลบข้อมูลเก่าบางส่วน'); return false; }
     }
 
     function escapeHtml(str) {
@@ -717,7 +808,6 @@
       if (typeof L === 'undefined') { showToast('ไม่สามารถโหลดแผนที่ได้ กรุณาตรวจสอบอินเทอร์เน็ต'); return; }
       map = L.map('map', { center: [DEFAULT_LAT, DEFAULT_LNG], zoom: 13, zoomControl: true, preferCanvas: true, tap: false });
 
-      // Google Maps Thai Tiles (Satellite Hybrid & Street) - No 403 / No API Key Required
       satelliteLayer = L.tileLayer(
         'https://mt{s}.google.com/vt/lyrs=y&hl=th&x={x}&y={y}&z={z}',
         { attribution: '&copy; Google Maps', subdomains: ['0', '1', '2', '3'], maxZoom: 20 }
@@ -731,6 +821,7 @@
       windLayerGroup = L.layerGroup();
       savedSpotsLayer = L.layerGroup().addTo(map);
       reportsLayer = L.layerGroup().addTo(map);
+      navRouteLayer = L.layerGroup().addTo(map);
 
       const pinIcon = L.divIcon({
         className: 'main-pin',
@@ -766,7 +857,7 @@
       if (userLocationMarker) userLocationMarker.setLatLng([lat, lng]);
       else {
         userLocationMarker = L.circleMarker([lat, lng], {
-          radius: 8, fillColor: '#0284C7', color: '#FFFFFF', weight: 3, opacity: 1, fillOpacity: 1
+          radius: 9, fillColor: '#0284C7', color: '#FFFFFF', weight: 3, opacity: 1, fillOpacity: 1
         }).addTo(map).bindPopup('📍 ตำแหน่งปัจจุบันของคุณ');
       }
     }
@@ -799,6 +890,142 @@
         },
         { enableHighAccuracy: true, timeout: 7000, maximumAge: 60000 }
       );
+    }
+
+    // =========================================================================
+    // 1.5 LIVE GPS NAVIGATION TO SPOT (IN-APP ROUTE + GOOGLE MAPS)
+    // =========================================================================
+    function startLiveNavigation(targetLat, targetLng, targetName) {
+      navTarget = { lat: targetLat, lng: targetLng, name: targetName || `พิกัด ${targetLat.toFixed(4)}, ${targetLng.toFixed(4)}` };
+      document.getElementById('nav-hud-target').textContent = navTarget.name;
+      document.getElementById('nav-hud-banner').classList.remove('hidden');
+      setSheetState('peek');
+      showToast(`เริ่มนำทาง GPS ไปยัง "${navTarget.name}"`);
+
+      // Place target pin on map
+      if (mainMarker && !isCenterPinMode) mainMarker.setLatLng([targetLat, targetLng]);
+
+      // Draw initial route using last known user position
+      updateNavHudNumbers(userLat, userLng, 0);
+      fetchRouteAndDraw(userLat, userLng, targetLat, targetLng, true);
+
+      // Start continuous GPS watchPosition
+      if (navigator.geolocation) {
+        if (navWatchId !== null) navigator.geolocation.clearWatch(navWatchId);
+        navWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            userLat = pos.coords.latitude;
+            userLng = pos.coords.longitude;
+            const speedKmh = pos.coords.speed != null && pos.coords.speed > 0 ? Math.round(pos.coords.speed * 3.6) : 0;
+            if (pos.coords.heading != null && !isNaN(pos.coords.heading)) {
+              deviceHeading = pos.coords.heading;
+            }
+            updateUserGPSMarker(userLat, userLng);
+            updateNavHudNumbers(userLat, userLng, speedKmh);
+
+            const now = Date.now();
+            if (now - lastRouteFetchTime > 12000) {
+              fetchRouteAndDraw(userLat, userLng, navTarget.lat, navTarget.lng, false);
+            }
+          },
+          () => {
+            showToast('กำลังใช้ตำแหน่งล่าสุด กรุณาเปิด GPS เพื่อติดตามแบบสด');
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 3000 }
+        );
+      }
+    }
+
+    function stopLiveNavigation() {
+      if (navWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(navWatchId);
+        navWatchId = null;
+      }
+      navTarget = null;
+      if (navRouteLayer) navRouteLayer.clearLayers();
+      document.getElementById('nav-hud-banner').classList.add('hidden');
+      showToast('หยุดการนำทางแล้ว');
+    }
+
+    function updateNavHudNumbers(uLat, uLng, speedKmh) {
+      if (!navTarget) return;
+      const straightKm = haversineKm(uLat, uLng, navTarget.lat, navTarget.lng);
+      const bearing = calcBearing(uLat, uLng, navTarget.lat, navTarget.lng);
+      const relAngle = (bearing - deviceHeading + 360) % 360;
+
+      document.getElementById('nav-hud-dist').textContent = straightKm < 1 ? `${Math.round(straightKm * 1000)} ม.` : `${straightKm.toFixed(1)} กม.`;
+      const estMins = Math.max(1, Math.round((straightKm / 45) * 60));
+      document.getElementById('nav-hud-eta').textContent = estMins >= 60 ? `${Math.floor(estMins / 60)} ชม. ${estMins % 60} น.` : `~${estMins} นาที`;
+      document.getElementById('nav-hud-speed').textContent = `${speedKmh} กม./ชม.`;
+      document.getElementById('nav-hud-arrow').style.transform = `rotate(${relAngle}deg)`;
+    }
+
+    async function fetchRouteAndDraw(fromLat, fromLng, toLat, toLng, fitMap = false) {
+      if (!map || !navRouteLayer) return;
+      lastRouteFetchTime = Date.now();
+      navRouteLayer.clearLayers();
+
+      // Always draw straight dashed reference line first
+      const straightLine = L.polyline([[fromLat, fromLng], [toLat, toLng]], {
+        color: '#38BDF8', weight: 4, dashArray: '8, 8', opacity: 0.85
+      }).addTo(navRouteLayer);
+
+      if (fitMap) {
+        map.fitBounds(L.latLngBounds([[fromLat, fromLng], [toLat, toLng]]), { padding: [70, 140], maxZoom: 15 });
+      }
+
+      if (offlineMode) return;
+
+      // Try OSRM public driving route for real road path & ETA
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson`;
+        const data = await fetchWithTimeout(url, 5000);
+        if (data?.routes?.length) {
+          const route = data.routes[0];
+          const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+          navRouteLayer.clearLayers();
+          // White outline + bright blue route for sunlight visibility
+          L.polyline(coords, { color: '#FFFFFF', weight: 9, opacity: 0.9 }).addTo(navRouteLayer);
+          const roadLine = L.polyline(coords, { color: '#2563EB', weight: 5, opacity: 1 }).addTo(navRouteLayer);
+
+          const distKm = route.distance / 1000;
+          const mins = Math.max(1, Math.round(route.duration / 60));
+          document.getElementById('nav-hud-dist').textContent = distKm < 1 ? `${Math.round(route.distance)} ม.` : `${distKm.toFixed(1)} กม.`;
+          document.getElementById('nav-hud-eta').textContent = mins >= 60 ? `${Math.floor(mins / 60)} ชม. ${mins % 60} น.` : `${mins} นาที`;
+
+          if (fitMap) {
+            map.fitBounds(roadLine.getBounds(), { padding: [70, 150], maxZoom: 15 });
+          }
+        }
+      } catch {
+        // Keep straight GPS line if off-road/boat/network slow
+      }
+    }
+
+    function openExternalGoogleMaps(lat, lng) {
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!win) window.location.href = url;
+    }
+
+    function copySpotCoords(lat, lng) {
+      const text = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(`คัดลอกพิกัด ${text} แล้ว`))
+          .catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand('copy'); showToast(`คัดลอกพิกัด ${text} แล้ว`); }
+      catch { showToast(`พิกัด: ${text}`); }
+      document.body.removeChild(ta);
     }
 
     function updatePin(lat, lng, pan = true, customName = null) {
@@ -1003,7 +1230,7 @@
     }
 
     // =========================================================================
-    // 3. DATA PIPELINE + THAI REVERSE GEOCODING (BIGDATACLOUD + NOMINATIM)
+    // 3. DATA PIPELINE + THAI REVERSE GEOCODING
     // =========================================================================
     async function fetchAllData(lat, lng, customName = null) {
       const loader = document.getElementById('top-loading');
@@ -1024,7 +1251,7 @@
       const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${fLat}&longitude=${fLng}&current=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_direction_10m,cloud_cover,uv_index,rain,weather_code&hourly=temperature_2m,pressure_msl,wind_speed_10m,precipitation_probability,cloud_cover,uv_index&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max&forecast_days=7&timezone=auto`;
       const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${fLat}&longitude=${fLng}&current=wave_height,wave_direction,sea_surface_temperature&timezone=auto`;
       const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fLat}&longitude=${fLng}&localityLanguage=th`;
-      const nomUrl = `https://nominatim.openstreetmap.org/reverse?lat=${fLat}&lon=${fLng}&format=json&accept-language=th`;
+      const arcgisRevUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?location=${fLng},${fLat}&langCode=th&f=json`;
 
       let usedFallback = false;
       try {
@@ -1046,10 +1273,10 @@
             if (parts.length) resolvedName = parts.slice(0, 2).join(', ');
           }
           if (!resolvedName) {
-            const nomRes = await fetchWithTimeout(nomUrl, 4000);
-            if (nomRes && (nomRes.name || nomRes.display_name)) {
-              const a = nomRes.address || {};
-              const parts = [nomRes.name || a.water || a.village || a.suburb || a.town, a.county || a.state || a.province].filter(Boolean);
+            const arcRes = await fetchWithTimeout(arcgisRevUrl, 4000);
+            if (arcRes?.address) {
+              const a = arcRes.address;
+              const parts = [...new Set([a.District || a.Neighborhood || a.City, a.Subregion || a.Region].filter(Boolean))];
               if (parts.length) resolvedName = parts.slice(0, 2).join(', ');
             }
           }
@@ -1074,9 +1301,10 @@
       }
     }
 
-    async function fetchWithTimeout(url, ms) {
+    async function fetchWithTimeout(url, ms, signal = null) {
       const ctrl = new AbortController();
       const id = setTimeout(() => ctrl.abort(), ms);
+      if (signal) signal.addEventListener('abort', () => ctrl.abort(), { once: true });
       try { const r = await fetch(url, { signal: ctrl.signal }); clearTimeout(id); return r.ok ? await r.json() : null; }
       catch { clearTimeout(id); return null; }
     }
@@ -1433,7 +1661,7 @@
     }
 
     // =========================================================================
-    // 8. SAVED SPOTS & COMMUNITY REPORTS
+    // 8. SAVED SPOTS (WITH DIRECT GPS NAV BUTTON) & COMMUNITY REPORTS
     // =========================================================================
     function getSavedSpots() { try { return JSON.parse(localStorage.getItem(KEYS.SPOTS) || '[]'); } catch { return []; } }
     function openSaveSpotModal() {
@@ -1451,6 +1679,7 @@
     }
     function deleteSpot(id) { safeSetStorage(KEYS.SPOTS, JSON.stringify(getSavedSpots().filter(s => s.id !== id))); renderSavedSpots(); showToast('ลบหมายส่วนตัวแล้ว'); }
     function jumpToSavedSpotByIndex(idx) { const s = getSavedSpots()[idx]; if (s) jumpToSpot(s.lat, s.lng, s.name); }
+    function navigateSavedSpotByIndex(idx) { const s = getSavedSpots()[idx]; if (s) startLiveNavigation(s.lat, s.lng, s.name); }
 
     function renderSavedSpots() {
       const spots = getSavedSpots();
@@ -1473,7 +1702,10 @@
             ${s.note ? `<p class="text-xs font-semibold text-slate-700 mt-1">${escapeHtml(s.note)}</p>` : ''}
             <p class="text-[10px] font-bold text-slate-500 mt-1">${s.lat.toFixed(4)}, ${s.lng.toFixed(4)} • ${escapeHtml(s.savedAt)}</p>
           </div>
-          <button type="button" onclick="deleteSpot(${s.id})" class="px-2.5 py-1 rounded-lg bg-red-50 border border-[#DC2626] text-[#DC2626] text-xs font-extrabold">ลบ</button>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button type="button" onclick="navigateSavedSpotByIndex(${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#1D4ED8] text-white text-xs font-extrabold">🚗 นำทาง</button>
+            <button type="button" onclick="deleteSpot(${s.id})" class="px-2.5 py-1 rounded-lg bg-red-50 border border-[#DC2626] text-[#DC2626] text-[11px] font-extrabold">ลบ</button>
+          </div>
         </div>`;
       }).join('');
     }
@@ -1692,7 +1924,6 @@
 
     function openCompassModal() {
       document.getElementById('compass-target-name').textContent = currentLocationName;
-      document.getElementById('btn-gmaps-nav').href = `https://www.google.com/maps/dir/?api=1&destination=${currentLat},${currentLng}`;
       updateCompassUI(); openModal('modal-compass');
     }
     function updateCompassHeading(val) { deviceHeading = parseFloat(val) || 0; document.getElementById('compass-heading-val').textContent = `${Math.round(deviceHeading)}°`; updateCompassUI(); }
@@ -1720,6 +1951,11 @@
         const sl = document.getElementById('compass-slider'); if (sl) sl.value = Math.round(deviceHeading);
         const hv = document.getElementById('compass-heading-val'); if (hv) hv.textContent = `${Math.round(deviceHeading)}°`;
         updateCompassUI();
+        if (navTarget) {
+          const b = calcBearing(userLat, userLng, navTarget.lat, navTarget.lng);
+          const ar = document.getElementById('nav-hud-arrow');
+          if (ar) ar.style.transform = `rotate(${(b - deviceHeading + 360) % 360}deg)`;
+        }
       }
     });
 
@@ -1784,10 +2020,13 @@
     function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.remove('hidden'); clearTimeout(t._tmr); t._tmr = setTimeout(() => t.classList.add('hidden'), 2800); }
 
     // =========================================================================
-    // 11. MAP SEARCH BAR (WITH PHOTON FALLBACK FOR WEBVIEW)
+    // 11. FIXED MAP SEARCH BAR (LOCAL DB + ARCGIS THAI + OPEN-METEO)
     // =========================================================================
     function initMapSearch() {
-      document.addEventListener('click', (e) => { const w = document.getElementById('map-search-wrapper'); if (w && !w.contains(e.target)) closeSearchDropdown(); });
+      document.addEventListener('pointerdown', (e) => {
+        const w = document.getElementById('map-search-wrapper');
+        if (w && !w.contains(e.target)) closeSearchDropdown();
+      });
     }
     function openSearchDropdown() {
       const val = document.getElementById('map-search-input').value.trim();
@@ -1806,17 +2045,19 @@
       document.getElementById('search-dropdown').classList.remove('hidden');
       clearTimeout(searchDebounceTimer);
       if (!val) { renderEmptySearchDropdown(); return; }
-      searchDebounceTimer = setTimeout(() => runMapSearch(val), 450);
+      searchDebounceTimer = setTimeout(() => runMapSearch(val), 350);
     }
     function handleSearchKeydown(e) { if (e.key === 'Enter') { e.preventDefault(); triggerManualSearch(); } else if (e.key === 'Escape') closeSearchDropdown(); }
     function triggerManualSearch() {
-      const val = document.getElementById('map-search-input').value.trim();
+      const inp = document.getElementById('map-search-input');
+      const val = inp.value.trim();
+      inp.blur();
       document.getElementById('search-dropdown').classList.remove('hidden');
       clearTimeout(searchDebounceTimer);
       if (!val) renderEmptySearchDropdown(); else runMapSearch(val);
     }
     function parseGPSCoords(text) {
-      const m = text.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+      const m = text.match(/(-?\d{1,2}\.\d+)\s*[,\s]\s*(-?\d{1,3}\.\d+)/);
       if (!m) return null;
       const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
       return (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) ? { lat, lng } : null;
@@ -1825,68 +2066,93 @@
     function saveRecentSearch(item) { const list = getRecentSearches().filter(x => x.name !== item.name); list.unshift(item); safeSetStorage(KEYS.RECENT_SEARCH, JSON.stringify(list.slice(0, 6))); }
     function clearRecentSearches() { localStorage.removeItem(KEYS.RECENT_SEARCH); renderEmptySearchDropdown(); }
     function registerSearchItem(lat, lng, name) { const idx = currentSearchItems.length; currentSearchItems.push({ lat, lng, name }); return idx; }
-    function pickSearchItem(idx) { const item = currentSearchItems[idx]; if (item) selectSearchResult(item.lat, item.lng, item.name, true); }
+    function pickSearchItem(idx, startNav = false) {
+      const item = currentSearchItems[idx];
+      if (!item) return;
+      selectSearchResult(item.lat, item.lng, item.name, true);
+      if (startNav) setTimeout(() => startLiveNavigation(item.lat, item.lng, item.name), 300);
+    }
 
     function renderEmptySearchDropdown() {
       currentSearchItems = [];
       const dd = document.getElementById('search-dropdown'), recents = getRecentSearches();
       let html = '';
       if (recents.length > 0) {
-        html += `<div><div class="flex items-center justify-between px-1 mb-1.5"><span class="text-[11px] font-extrabold text-slate-500">🕒 ค้นหาล่าสุด</span><button type="button" onclick="clearRecentSearches()" class="text-[11px] font-extrabold text-[#DC2626] hover:underline">ล้างประวัติ</button></div><div class="space-y-1">${recents.map(r => { const idx = registerSearchItem(r.lat, r.lng, r.name); return `<button type="button" onclick="pickSearchItem(${idx})" class="w-full text-left px-3 py-2 rounded-xl bg-[#F1F5F9] hover:bg-sky-50 border border-[#CBD5E1] flex items-center justify-between gap-2 transition"><span class="text-xs font-extrabold text-[#0F172A] truncate">📍 ${escapeHtml(r.name)}</span><span class="text-[10px] font-bold text-slate-500 shrink-0">${r.lat.toFixed(3)}, ${r.lng.toFixed(3)}</span></button>`; }).join('')}</div></div>`;
+        html += `<div><div class="flex items-center justify-between px-1 mb-1.5"><span class="text-[11px] font-extrabold text-slate-500">🕒 ค้นหาล่าสุด</span><button type="button" onclick="clearRecentSearches()" class="text-[11px] font-extrabold text-[#DC2626] hover:underline">ล้างประวัติ</button></div><div class="space-y-1">${recents.map(r => { const idx = registerSearchItem(r.lat, r.lng, r.name); return `<div class="flex items-center gap-1"><button type="button" onclick="pickSearchItem(${idx}, false)" class="flex-1 text-left px-3 py-2 rounded-xl bg-[#F1F5F9] hover:bg-sky-50 border border-[#CBD5E1] flex items-center justify-between gap-2 min-w-0"><span class="text-xs font-extrabold text-[#0F172A] truncate">📍 ${escapeHtml(r.name)}</span></button><button type="button" onclick="pickSearchItem(${idx}, true)" class="shrink-0 px-2.5 py-2 rounded-xl bg-[#1D4ED8] text-white text-xs font-extrabold">🚗</button></div>`; }).join('')}</div></div>`;
       }
-      html += `<div><p class="text-[11px] font-extrabold text-slate-500 px-1 mb-1.5">⭐ หมายยอดนิยมของไทย</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${POPULAR_SPOTS.map(p => { const idx = registerSearchItem(p.lat, p.lng, p.name); return `<button type="button" onclick="pickSearchItem(${idx})" class="text-left px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border-2 border-[#CBD5E1] hover:border-[#059669] flex items-center justify-between gap-2 transition"><span class="text-xs font-extrabold text-[#0F172A] truncate">${escapeHtml(p.name)}</span><span class="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#F1F5F9] text-[#1D4ED8]">${escapeHtml(p.tag)}</span></button>`; }).join('')}</div></div>`;
+      html += `<div><p class="text-[11px] font-extrabold text-slate-500 px-1 mb-1.5">⭐ หมายยอดนิยมของไทย</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${THAI_FISHING_SPOTS.slice(0, 8).map(p => { const idx = registerSearchItem(p.lat, p.lng, p.name); return `<div class="flex items-center gap-1"><button type="button" onclick="pickSearchItem(${idx}, false)" class="flex-1 text-left px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border-2 border-[#CBD5E1] flex items-center justify-between gap-1.5 min-w-0"><span class="text-xs font-extrabold text-[#0F172A] truncate">${escapeHtml(p.name)}</span><span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#1D4ED8]">${escapeHtml(p.tag)}</span></button><button type="button" onclick="pickSearchItem(${idx}, true)" title="นำทางไปหมายนี้" class="shrink-0 px-2.5 py-2 rounded-xl bg-[#1D4ED8] text-white text-xs font-extrabold">🚗</button></div>`; }).join('')}</div></div>`;
       dd.innerHTML = html;
     }
 
     async function runMapSearch(query) {
       currentSearchItems = [];
       const dd = document.getElementById('search-dropdown');
+      const qLower = query.toLowerCase();
       const gps = parseGPSCoords(query);
-      const savedMatches = getSavedSpots().filter(s => s.name.toLowerCase().includes(query.toLowerCase()) || (s.note && s.note.toLowerCase().includes(query.toLowerCase())));
+      const savedMatches = getSavedSpots().filter(s => s.name.toLowerCase().includes(qLower) || (s.note && s.note.toLowerCase().includes(qLower)));
+      const localSpots = THAI_FISHING_SPOTS.filter(p => p.name.toLowerCase().includes(qLower) || p.tag.toLowerCase().includes(qLower));
       let topHtml = '';
 
       if (gps) {
         const idx = registerSearchItem(gps.lat, gps.lng, `พิกัด ${gps.lat.toFixed(4)}, ${gps.lng.toFixed(4)}`);
-        topHtml += `<button type="button" onclick="pickSearchItem(${idx})" class="w-full text-left p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-[#059669] flex items-center justify-between gap-2"><div><span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#059669] text-white mb-0.5">พิกัด GPS</span><p class="text-sm font-extrabold text-[#0F172A]">วาร์ปไปพิกัด ${gps.lat.toFixed(4)}, ${gps.lng.toFixed(4)}</p></div><span class="text-lg">🚀</span></button>`;
+        topHtml += `<div class="flex items-center gap-1.5"><button type="button" onclick="pickSearchItem(${idx}, false)" class="flex-1 text-left p-2.5 rounded-xl bg-emerald-50 border-2 border-[#059669]"><span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#059669] text-white mb-0.5">พิกัด GPS</span><p class="text-xs font-extrabold text-[#0F172A]">ไปที่ ${gps.lat.toFixed(4)}, ${gps.lng.toFixed(4)}</p></button><button type="button" onclick="pickSearchItem(${idx}, true)" class="px-3 py-3 rounded-xl bg-[#1D4ED8] text-white text-xs font-extrabold">🚗 นำทาง</button></div>`;
       }
       if (savedMatches.length > 0) {
-        topHtml += `<div class="space-y-1"><p class="text-[11px] font-extrabold text-[#059669] px-1">📍 หมายส่วนตัวที่ตรงกัน</p>${savedMatches.map(s => { const idx = registerSearchItem(s.lat, s.lng, s.name); return `<button type="button" onclick="pickSearchItem(${idx})" class="w-full text-left px-3 py-2 rounded-xl bg-emerald-50/70 hover:bg-emerald-100 border-2 border-[#059669] flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-extrabold text-[#0F172A] truncate">${escapeHtml(s.name)}</p>${s.note ? `<p class="text-[10px] font-semibold text-slate-600 truncate">${escapeHtml(s.note)}</p>` : ''}</div><span class="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#059669] text-white">หมายส่วนตัว</span></button>`; }).join('')}</div>`;
+        topHtml += `<div class="space-y-1"><p class="text-[11px] font-extrabold text-[#059669] px-1">📍 หมายส่วนตัวที่ตรงกัน</p>${savedMatches.map(s => { const idx = registerSearchItem(s.lat, s.lng, s.name); return `<div class="flex items-center gap-1"><button type="button" onclick="pickSearchItem(${idx}, false)" class="flex-1 text-left px-3 py-2 rounded-xl bg-emerald-50/70 border-2 border-[#059669] min-w-0"><p class="text-xs font-extrabold text-[#0F172A] truncate">${escapeHtml(s.name)}</p></button><button type="button" onclick="pickSearchItem(${idx}, true)" class="shrink-0 px-2.5 py-2 rounded-xl bg-[#1D4ED8] text-white text-xs font-extrabold">🚗</button></div>`; }).join('')}</div>`;
       }
+      if (localSpots.length > 0) {
+        topHtml += `<div class="space-y-1"><p class="text-[11px] font-extrabold text-[#0284C7] px-1">🎣 หมายตกปลาในฐานข้อมูล</p>${localSpots.slice(0, 5).map(p => { const idx = registerSearchItem(p.lat, p.lng, p.name); return `<div class="flex items-center gap-1"><button type="button" onclick="pickSearchItem(${idx}, false)" class="flex-1 text-left px-3 py-2 rounded-xl bg-sky-50/80 border border-[#0284C7] flex items-center justify-between gap-2 min-w-0"><span class="text-xs font-extrabold text-[#0F172A] truncate">${escapeHtml(p.name)}</span><span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white text-[#0284C7]">${escapeHtml(p.tag)}</span></button><button type="button" onclick="pickSearchItem(${idx}, true)" class="shrink-0 px-2.5 py-2 rounded-xl bg-[#1D4ED8] text-white text-xs font-extrabold">🚗</button></div>`; }).join('')}</div>`;
+      }
+
       if (gps) { dd.innerHTML = topHtml; return; }
-      dd.innerHTML = topHtml + `<div class="text-center py-3 text-xs font-extrabold text-[#1D4ED8]">⏳ กำลังค้นหาสถานที่ "${escapeHtml(query)}"...</div>`;
-      if (offlineMode) { dd.innerHTML = topHtml + `<p class="text-xs font-bold text-[#EA580C] text-center py-2">อยู่ในโหมดออฟไลน์ — ค้นหาได้เฉพาะหมายส่วนตัวหรือวางพิกัด GPS</p>`; return; }
+      dd.innerHTML = topHtml + `<div class="text-center py-2.5 text-xs font-extrabold text-[#1D4ED8]">⏳ กำลังค้นหาสถานที่ "${escapeHtml(query)}"...</div>`;
+      if (offlineMode) { dd.innerHTML = topHtml + `<p class="text-xs font-bold text-[#EA580C] text-center py-2">โหมดออฟไลน์ — แสดงเฉพาะหมายในเครื่องและพิกัด GPS</p>`; return; }
 
       if (searchAbortCtrl) searchAbortCtrl.abort();
       searchAbortCtrl = new AbortController();
+      const sig = searchAbortCtrl.signal;
 
       try {
-        let items = [];
-        try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&accept-language=th&limit=6`, { signal: searchAbortCtrl.signal });
-          if (res.ok) {
-            const raw = await res.json();
-            items = raw.map(p => ({ lat: parseFloat(p.lat), lng: parseFloat(p.lon), title: p.name || p.display_name.split(',')[0], sub: p.display_name }));
-          }
-        } catch {}
+        // Run ArcGIS Thai Geocoder + Open-Meteo Geocoder in parallel (both WebView friendly & CORS safe)
+        const arcUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(query)}&countryCode=THA&langCode=th&maxLocations=6&outFields=PlaceName,Place_addr,Match_addr&f=json`;
+        const omUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=6&language=th&format=json`;
 
-        // Fallback to Photon API if Nominatim blocks WebView
-        if (!items.length) {
-          const res2 = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6`, { signal: searchAbortCtrl.signal });
-          if (res2.ok) {
-            const raw2 = await res2.json();
-            items = (raw2.features || []).map(f => {
-              const pr = f.properties || {};
-              const title = pr.name || pr.city || pr.state || query;
-              const sub = [pr.city, pr.state, pr.country].filter(Boolean).join(', ');
-              return { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], title, sub };
-            });
-          }
+        const [arcData, omData] = await Promise.all([
+          fetchWithTimeout(arcUrl, 6000, sig),
+          fetchWithTimeout(omUrl, 6000, sig)
+        ]);
+
+        let items = [];
+        if (arcData?.candidates?.length) {
+          arcData.candidates.forEach(c => {
+            if (c.location) {
+              const title = c.attributes?.PlaceName || c.address.split(',')[0];
+              items.push({ lat: c.location.y, lng: c.location.x, title, sub: c.attributes?.Place_addr || c.address });
+            }
+          });
+        }
+        if (omData?.results?.length) {
+          omData.results.forEach(r => {
+            const sub = [r.admin1, r.admin2, r.country].filter(Boolean).join(', ');
+            if (!items.some(x => haversineKm(x.lat, x.lng, r.latitude, r.longitude) < 1.5)) {
+              items.push({ lat: r.latitude, lng: r.longitude, title: r.name, sub });
+            }
+          });
         }
 
-        if (!items.length) { dd.innerHTML = topHtml + `<p class="text-xs font-bold text-slate-500 text-center py-3">ไม่พบสถานที่ "${escapeHtml(query)}" ลองพิมพ์ชื่อจังหวัดหรือวางพิกัด GPS</p>`; return; }
-        dd.innerHTML = topHtml + `<div class="space-y-1"><p class="text-[11px] font-extrabold text-slate-500 px-1">🗺️ ผลการค้นหาแผนที่</p>${items.map(p => { const idx = registerSearchItem(p.lat, p.lng, p.title); return `<button type="button" onclick="pickSearchItem(${idx})" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#F1F5F9] hover:bg-sky-50 border border-[#CBD5E1] hover:border-[#1D4ED8] transition"><p class="text-xs sm:text-sm font-extrabold text-[#0F172A] truncate">${escapeHtml(p.title)}</p><p class="text-[11px] font-semibold text-slate-600 truncate">${escapeHtml(p.sub)}</p></button>`; }).join('')}</div>`;
+        if (!items.length && !topHtml) {
+          dd.innerHTML = `<p class="text-xs font-bold text-slate-500 text-center py-3">ไม่พบสถานที่ "${escapeHtml(query)}" ลองพิมพ์ชื่ออำเภอ จังหวัด หรือวางพิกัด GPS</p>`;
+          return;
+        }
+
+        const remoteHtml = items.length ? `<div class="space-y-1"><p class="text-[11px] font-extrabold text-slate-500 px-1">🗺️ ผลการค้นหาแผนที่</p>${items.slice(0, 7).map(p => {
+          const idx = registerSearchItem(p.lat, p.lng, p.title);
+          return `<div class="flex items-center gap-1"><button type="button" onclick="pickSearchItem(${idx}, false)" class="flex-1 text-left px-3 py-2 rounded-xl bg-[#F1F5F9] hover:bg-sky-50 border border-[#CBD5E1] min-w-0"><p class="text-xs sm:text-sm font-extrabold text-[#0F172A] truncate">${escapeHtml(p.title)}</p><p class="text-[11px] font-semibold text-slate-600 truncate">${escapeHtml(p.sub)}</p></button><button type="button" onclick="pickSearchItem(${idx}, true)" title="นำทางไปจุดนี้" class="shrink-0 px-3 py-3 rounded-xl bg-[#1D4ED8] text-white text-xs font-extrabold">🚗</button></div>`;
+        }).join('')}</div>` : '';
+
+        dd.innerHTML = topHtml + remoteHtml;
       } catch (err) {
-        if (err.name !== 'AbortError') dd.innerHTML = topHtml + `<p class="text-xs font-bold text-[#DC2626] text-center py-2">ไม่สามารถเชื่อมต่อระบบค้นหาแผนที่ได้ชั่วคราว</p>`;
+        if (err.name !== 'AbortError') dd.innerHTML = topHtml + `<p class="text-xs font-bold text-[#DC2626] text-center py-2">เชื่อมต่อระบบค้นหาชั่วคราวไม่ได้ ลองเลือกจากฐานข้อมูลด้านบน</p>`;
       }
     }
 
