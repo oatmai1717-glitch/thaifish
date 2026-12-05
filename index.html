@@ -16,313 +16,338 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
   <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
   <style>
     :root {
-      --teal: #0F766E;
-      --teal-dark: #115E59;
-      --teal-bright: #14B8A6;
-      --teal-soft: #F0FDFA;
-      --teal-tint: #CCFBF1;
-      --sky: #0284C7;
-      --sky-soft: #F0F9FF;
-      --amber: #D97706;
-      --amber-soft: #FEF3C7;
-      --rose: #E11D48;
-      --rose-soft: #FFF1F2;
-      --ink: #0F172A;
-      --ink-2: #334155;
-      --muted: #64748B;
-      --line: #E2E8F0;
-      --border-strong: #CBD5E1;
+      --teal: #0B534B;
+      --teal-dark: #083D37;
+      --teal-bright: #198578;
+      --teal-soft: rgba(11, 83, 75, 0.065);
+      --teal-tint: rgba(11, 83, 75, 0.11);
+      --sky: #1E5F8A;
+      --sky-soft: rgba(30, 95, 138, 0.075);
+      --amber: #A67532;
+      --amber-soft: rgba(166, 117, 50, 0.10);
+      --gold: #C89B54;
+      --rose: #B4233C;
+      --rose-soft: rgba(180, 35, 60, 0.085);
+      --ink: #0D1117;
+      --ink-2: #3A424E;
+      --muted: #6C7480;
+      --line: rgba(13, 17, 23, 0.075);
+      --border-strong: rgba(13, 17, 23, 0.13);
       --surface: #FFFFFF;
-      --surface-glass: rgba(255, 255, 255, 0.96);
-      --surface-soft: #F1F5F9;
-      --bg: #F8FAFC;
-      --shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
-      --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.24);
+      --surface-glass: rgba(255, 255, 255, 0.84);
+      --surface-soft: #ECEBE6;
+      --bg: #F3F2EE;
+      --cta-bg: #0D1117;
+      --cta-fg: #FFFFFF;
+      --shadow-sm: 0 1px 2px rgba(13, 17, 23, 0.04);
+      --shadow: 0 4px 18px rgba(13, 17, 23, 0.09), 0 1px 3px rgba(13, 17, 23, 0.05);
+      --shadow-lg: 0 14px 36px rgba(13, 17, 23, 0.18), 0 2px 8px rgba(13, 17, 23, 0.06);
     }
 
     [data-theme="dark"] {
-      --teal: #14B8A6;
-      --teal-dark: #0D9488;
-      --teal-bright: #2DD4BF;
-      --teal-soft: rgba(20, 184, 166, 0.14);
-      --teal-tint: rgba(20, 184, 166, 0.22);
-      --sky: #38BDF8;
-      --sky-soft: rgba(56, 189, 248, 0.14);
-      --amber: #F59E0B;
-      --amber-soft: rgba(245, 158, 11, 0.16);
-      --rose: #FB7185;
-      --rose-soft: rgba(251, 113, 133, 0.16);
-      --ink: #F1F5F9;
-      --ink-2: #CBD5E1;
-      --muted: #94A3B8;
-      --line: #1E293B;
-      --border-strong: #334155;
-      --surface: #0F172A;
-      --surface-glass: rgba(15, 23, 42, 0.94);
-      --surface-soft: #1E293B;
-      --bg: #0B1220;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-      --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.6);
+      --teal: #34C7B2;
+      --teal-dark: #25A592;
+      --teal-bright: #5EEAD4;
+      --teal-soft: rgba(52, 199, 178, 0.10);
+      --teal-tint: rgba(52, 199, 178, 0.16);
+      --sky: #6BB2E0;
+      --sky-soft: rgba(107, 178, 224, 0.11);
+      --amber: #D8AE68;
+      --amber-soft: rgba(216, 174, 104, 0.13);
+      --gold: #D8AE68;
+      --rose: #F06A7E;
+      --rose-soft: rgba(240, 106, 126, 0.13);
+      --ink: #F3F5F7;
+      --ink-2: #BFC7D1;
+      --muted: #7F8A99;
+      --line: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --surface: #11151B;
+      --surface-glass: rgba(17, 21, 27, 0.84);
+      --surface-soft: #1A2029;
+      --bg: #080A0D;
+      --cta-bg: #F3F5F7;
+      --cta-fg: #080A0D;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 6px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
     * { box-sizing: border-box; }
     html, body {
       height: 100vh; height: 100dvh; width: 100%; margin: 0; padding: 0; overflow: hidden;
-      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg); color: var(--ink);
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
     }
     button, input, select, textarea { font-family: inherit; }
-    button { cursor: pointer; border: none; background: none; padding: 0; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; color: inherit; transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
     .hidden { display: none !important; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .ico-lg { width: 19px; height: 19px; }
 
     /* Map */
-    #map { width: 100%; height: 100vh; height: 100dvh; z-index: 0; background: #1E293B; touch-action: pan-x pan-y; }
-    [data-theme="dark"] .leaflet-tile-pane { filter: brightness(0.76) contrast(1.06) saturate(0.92); }
-    .leaflet-top.leaflet-left { top: 76px; left: 6px; }
-    .leaflet-control-zoom { border: 1px solid var(--border-strong) !important; box-shadow: var(--shadow) !important; border-radius: 14px !important; overflow: hidden; }
-    .leaflet-control-zoom a { width: 36px !important; height: 36px !important; line-height: 36px !important; font-size: 18px !important; font-weight: 600 !important; color: var(--ink) !important; border: none !important; background: var(--surface) !important; }
+    #map { width: 100%; height: 100vh; height: 100dvh; z-index: 0; background: #12171F; touch-action: pan-x pan-y; }
+    [data-theme="dark"] .leaflet-tile-pane { filter: brightness(0.74) contrast(1.06) saturate(0.88); }
+    .leaflet-top.leaflet-left { top: 76px; left: 8px; }
+    .leaflet-control-zoom { border: 1px solid var(--border-strong) !important; box-shadow: var(--shadow) !important; border-radius: 14px !important; overflow: hidden; backdrop-filter: blur(18px); }
+    .leaflet-control-zoom a { width: 38px !important; height: 38px !important; line-height: 38px !important; font-size: 17px !important; font-weight: 500 !important; color: var(--ink) !important; border: none !important; background: var(--surface-glass) !important; }
     .leaflet-control-zoom a:first-child { border-bottom: 1px solid var(--line) !important; }
-    .leaflet-control-attribution { background: var(--surface-glass) !important; color: var(--muted) !important; font-size: 9px !important; border-top-left-radius: 8px; }
-    [data-theme="dark"] .leaflet-popup-content-wrapper, [data-theme="dark"] .leaflet-popup-tip { background: #1E293B; color: #F1F5F9; }
+    .leaflet-control-attribution { background: var(--surface-glass) !important; color: var(--muted) !important; font-size: 9px !important; border-top-left-radius: 8px; padding: 1px 6px !important; }
+    [data-theme="dark"] .leaflet-popup-content-wrapper, [data-theme="dark"] .leaflet-popup-tip { background: #141921; color: #F3F5F7; border: 1px solid rgba(255,255,255,0.1); }
 
     /* Center Pin, Wind/Radar Legend & Measure HUD */
     #center-pin-overlay { pointer-events: none; position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; }
-    .buoy-head { width: 38px; height: 38px; border-radius: 50%; background: var(--teal); border: 3px solid #fff; box-shadow: 0 3px 10px rgba(15,23,42,0.45); display: flex; align-items: center; justify-content: center; }
-    .buoy-dot { width: 11px; height: 11px; border-radius: 50%; background: #F59E0B; border: 1.5px solid #fff; }
-    .buoy-stem { width: 4px; height: 12px; background: #0F172A; border-radius: 0 0 4px 4px; margin-top: -2px; }
+    .buoy-head { width: 36px; height: 36px; border-radius: 50%; background: #0D1117; border: 2.5px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.42); display: flex; align-items: center; justify-content: center; }
+    .buoy-dot { width: 10px; height: 10px; border-radius: 50%; background: #C89B54; border: 1.5px solid #fff; }
+    .buoy-stem { width: 3px; height: 12px; background: #0D1117; border-radius: 0 0 4px 4px; margin-top: -1px; }
 
     #wind-legend {
       position: fixed; left: 12px; bottom: 44vh; bottom: 44dvh; z-index: 20;
       background: var(--surface-glass); border: 1px solid var(--border-strong); border-radius: 16px;
-      padding: 9px 12px; box-shadow: var(--shadow); font-size: 11px; color: var(--ink-2);
-      min-width: 205px; max-width: calc(100vw - 82px); backdrop-filter: blur(8px);
+      padding: 10px 13px; box-shadow: var(--shadow); font-size: 11px; color: var(--ink-2);
+      min-width: 215px; max-width: calc(100vw - 82px); backdrop-filter: blur(20px) saturate(180%);
     }
-    .legend-row { display: flex; align-items: center; gap: 10px; font-size: 10px; margin-top: 4px; }
-    .radar-ctrl { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+    .legend-row { display: flex; align-items: center; gap: 11px; font-size: 10px; margin-top: 5px; color: var(--muted); }
+    .radar-ctrl { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
     .radar-row { display: flex; align-items: center; gap: 8px; }
-    .radar-play-btn { width: 28px; height: 28px; border-radius: 9px; background: var(--teal); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .radar-slider { flex: 1; accent-color: var(--teal); height: 4px; cursor: pointer; }
-    .radar-time { font-size: 10.5px; font-weight: 700; color: var(--ink); }
+    .radar-play-btn { width: 28px; height: 28px; border-radius: 9px; background: var(--cta-bg); color: var(--cta-fg); font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .radar-slider { flex: 1; accent-color: var(--teal); height: 3px; cursor: pointer; }
+    .radar-time { font-size: 10.5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 
     #measure-hud {
-      pointer-events: auto; background: #0F172A; color: #fff; border: 1.5px solid #F59E0B;
-      border-radius: 16px; padding: 10px 12px; box-shadow: var(--shadow-lg);
+      pointer-events: auto; background: rgba(13, 17, 23, 0.94); color: #F3F5F7; border: 1px solid rgba(200, 155, 84, 0.45);
+      border-radius: 16px; padding: 11px 13px; box-shadow: var(--shadow-lg); backdrop-filter: blur(20px);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
-    .measure-dist { font-size: 15px; font-weight: 700; color: #FBBF24; }
-    .measure-sub { font-size: 10.5px; color: #CBD5E1; }
-    .measure-btn { height: 30px; padding: 0 10px; border-radius: 9px; background: rgba(255,255,255,0.14); color: #fff; font-size: 11px; font-weight: 600; }
-    .measure-btn.done { background: #F59E0B; color: #0F172A; font-weight: 700; }
+    .measure-dist { font-size: 14px; font-weight: 600; color: #E2BE7F; font-variant-numeric: tabular-nums; }
+    .measure-sub { font-size: 10.5px; color: #9AA4B2; }
+    .measure-btn { height: 30px; padding: 0 11px; border-radius: 9px; background: rgba(255,255,255,0.1); color: #F3F5F7; font-size: 11px; font-weight: 500; }
+    .measure-btn.done { background: #C89B54; color: #0D1117; font-weight: 600; }
 
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-    .pin-pulse { animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
-    @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.85; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .pin-pulse { animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.8; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
     @keyframes spin { to { transform: rotate(360deg); } }
     .spin { animation: spin 0.9s linear infinite; }
 
     /* Top Area */
-    .top-bar { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 30; pointer-events: none; max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
-    .alert-bar { pointer-events: auto; background: #BE123C; color: #fff; border-radius: 14px; padding: 7px 12px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }
-    .alert-close { background: rgba(255,255,255,0.2); color: #fff; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .top-bar { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 30; pointer-events: none; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .alert-bar { pointer-events: auto; background: rgba(159, 18, 57, 0.94); backdrop-filter: blur(14px); color: #fff; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 8px 12px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 500; }
+    .alert-close { background: rgba(255,255,255,0.16); color: #fff; padding: 3px 9px; border-radius: 8px; font-size: 11px; font-weight: 600; flex-shrink: 0; }
 
     /* In-App Turn-by-Turn Navigation HUD */
-    #nav-hud { pointer-events: auto; background: #0F172A; color: #fff; border: 1.5px solid var(--teal-bright); border-radius: 20px; padding: 12px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 10px; }
+    #nav-hud { pointer-events: auto; background: rgba(11, 15, 21, 0.95); backdrop-filter: blur(22px); color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 13px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 10px; }
     .nav-turn-row { display: flex; align-items: center; gap: 12px; }
-    .nav-turn-badge { width: 48px; height: 48px; border-radius: 14px; background: #0F766E; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
-    .nav-turn-dist { font-size: 18px; font-weight: 700; color: #5EEAD4; line-height: 1.15; }
-    .nav-turn-instr { font-size: 13px; font-weight: 600; color: #fff; margin-top: 2px; line-height: 1.3; }
-    .nav-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: rgba(255,255,255,0.08); border-radius: 12px; padding: 7px 8px; text-align: center; }
-    .nav-stat-lbl { font-size: 10px; color: #94A3B8; }
-    .nav-stat-val { font-size: 13px; font-weight: 700; color: #fff; margin-top: 1px; }
+    .nav-turn-badge { width: 46px; height: 46px; border-radius: 13px; background: rgba(52,199,178,0.16); border: 1px solid rgba(52,199,178,0.3); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .nav-turn-dist { font-size: 18px; font-weight: 600; color: #5EEAD4; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .nav-turn-instr { font-size: 13px; font-weight: 500; color: #F3F5F7; margin-top: 2px; line-height: 1.35; }
+    .nav-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 8px; text-align: center; }
+    .nav-stat-lbl { font-size: 10px; color: #8B95A5; }
+    .nav-stat-val { font-size: 13px; font-weight: 600; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums; }
     .nav-ctrl-row { display: flex; align-items: center; gap: 6px; }
-    .nav-btn { height: 34px; padding: 0 11px; border-radius: 10px; background: rgba(255,255,255,0.14); color: #fff; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
-    .nav-btn.on { background: #0F766E; color: #fff; }
-    .nav-btn.stop { background: #BE123C; color: #fff; font-weight: 700; margin-left: auto; padding: 0 14px; }
+    .nav-btn { height: 34px; padding: 0 11px; border-radius: 10px; background: rgba(255,255,255,0.09); color: #E2E8F0; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .nav-btn.on { background: rgba(52,199,178,0.2); color: #5EEAD4; border: 1px solid rgba(52,199,178,0.35); }
+    .nav-btn.stop { background: #B4233C; color: #fff; font-weight: 600; margin-left: auto; padding: 0 14px; }
 
     /* Search Bar */
     .search-wrap { pointer-events: auto; position: relative; width: 100%; }
-    .search-box { background: var(--surface-glass); backdrop-filter: blur(8px); border: 1px solid var(--border-strong); border-radius: 16px; height: 48px; padding: 0 8px 0 10px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 8px; }
-    .brand-badge { width: 32px; height: 32px; border-radius: 11px; background: #0F766E; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    #map-search-input { flex: 1; min-width: 0; height: 100%; border: none; background: transparent; font-size: 14px; font-weight: 500; color: var(--ink); outline: none; }
+    .search-box { background: var(--surface-glass); backdrop-filter: blur(22px) saturate(180%); border: 1px solid var(--border-strong); border-radius: 16px; height: 48px; padding: 0 7px 0 10px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 9px; }
+    .brand-badge { width: 32px; height: 32px; border-radius: 10px; background: var(--cta-bg); color: var(--cta-fg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #map-search-input { flex: 1; min-width: 0; height: 100%; border: none; background: transparent; font-size: 14px; font-weight: 400; color: var(--ink); outline: none; }
     #map-search-input::placeholder { color: var(--muted); }
-    .btn-clear { width: 30px; height: 30px; border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .btn-search { height: 34px; padding: 0 14px; border-radius: 11px; background: #0F766E; color: #fff; font-size: 12px; font-weight: 600; flex-shrink: 0; }
-    .btn-search:active { background: var(--teal-dark); }
-    #search-dropdown { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 50; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px; box-shadow: var(--shadow-lg); max-height: 58vh; max-height: 58dvh; overflow-y: auto; padding: 10px; }
-    .sr-row { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+    .btn-clear { width: 30px; height: 30px; border-radius: 9px; color: var(--muted); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .btn-clear:hover { background: var(--surface-soft); }
+    .btn-search { height: 34px; padding: 0 14px; border-radius: 10px; background: var(--cta-bg); color: var(--cta-fg); font-size: 12px; font-weight: 600; flex-shrink: 0; letter-spacing: 0.01em; }
+    .btn-search:active { opacity: 0.85; transform: scale(0.97); }
+    #search-dropdown { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 50; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px; box-shadow: var(--shadow-lg); max-height: 58vh; max-height: 58dvh; overflow-y: auto; padding: 8px; }
+    .sr-row { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--line); }
     .sr-row:last-child { border-bottom: none; }
-    .sr-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 5px 6px; border-radius: 12px; }
+    .sr-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 7px; border-radius: 11px; }
     .sr-main:hover { background: var(--surface-soft); }
-    .sr-icon { width: 32px; height: 32px; border-radius: 10px; background: var(--surface-soft); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
-    .sr-title { font-size: 13px; font-weight: 600; color: var(--ink); margin: 0; }
-    .sr-sub { font-size: 11px; color: var(--muted); margin: 0; }
-    .sr-nav { width: 34px; height: 34px; border-radius: 10px; background: var(--teal-tint); color: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+    .sr-icon { width: 32px; height: 32px; border-radius: 9px; background: var(--surface-soft); color: var(--ink-2); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+    .sr-title { font-size: 13px; font-weight: 500; color: var(--ink); margin: 0; }
+    .sr-sub { font-size: 11px; color: var(--muted); margin: 1px 0 0; }
+    .sr-nav { width: 34px; height: 34px; border-radius: 10px; background: var(--surface-soft); color: var(--ink-2); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+    .sr-nav:hover { background: var(--teal-soft); color: var(--teal); }
 
     /* Top-Right Map FABs */
     .map-fabs { position: fixed; right: 12px; top: 76px; z-index: 20; display: flex; flex-direction: column; gap: 8px; transition: top 0.25s; }
     .map-fabs.nav-offset { top: 208px; }
-    .fab-sq { width: 44px; height: 44px; border-radius: 14px; background: var(--surface-glass); border: 1px solid var(--border-strong); color: var(--ink); box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; font-size: 17px; }
-    .fab-sq.active-tool { background: #F59E0B; color: #0F172A; border-color: #F59E0B; }
-    .fab-sq:active { transform: scale(0.95); }
+    .fab-sq { width: 42px; height: 42px; border-radius: 13px; background: var(--surface-glass); backdrop-filter: blur(20px) saturate(180%); border: 1px solid var(--border-strong); color: var(--ink); box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; }
+    .fab-sq.active-tool { background: #C89B54; color: #0D1117; border-color: #C89B54; }
+    .fab-sq:active { transform: scale(0.94); }
 
     /* Bottom Sheet */
     #bottom-sheet {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: var(--surface); border-top: 1px solid var(--border-strong); border-radius: 24px 24px 0 0;
-      box-shadow: 0 -6px 26px rgba(15, 23, 42, 0.22);
-      display: flex; flex-direction: column; max-width: 740px; margin: 0 auto;
+      background: var(--surface); border-top: 1px solid var(--border-strong); border-radius: 28px 28px 0 0;
+      box-shadow: 0 -10px 36px rgba(13, 17, 23, 0.16);
+      display: flex; flex-direction: column; max-width: 720px; margin: 0 auto;
       height: 43vh; height: 43dvh; transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: height; padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     #bottom-sheet.dragging { transition: none; }
-    #sheet-fabs { position: absolute; top: -112px; right: 12px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; transition: opacity 0.2s; }
-    .fab-nav { height: 44px; padding: 0 16px; border-radius: 15px; background: #0F766E; color: #fff; box-shadow: 0 6px 16px rgba(15,118,110,0.4); display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
-    .fab-nav:active { background: var(--teal-dark); transform: scale(0.96); }
+    #sheet-fabs { position: absolute; top: -110px; right: 12px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; transition: opacity 0.2s; }
+    .fab-nav { height: 42px; padding: 0 17px; border-radius: 14px; background: var(--cta-bg); color: var(--cta-fg); box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
+    .fab-nav:active { opacity: 0.9; transform: scale(0.96); }
 
-    #sheet-handle { flex-shrink: 0; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 16px 10px; border-bottom: 1px solid var(--line); cursor: grab; user-select: none; }
-    .drag-bar { width: 40px; height: 4px; background: var(--border-strong); border-radius: 99px; margin: 0 auto 10px; }
-    .sheet-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .loc-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--ink); }
-    .meta-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; flex-wrap: wrap; }
-    .score-pill { padding: 2px 8px; border-radius: 8px; background: #0F766E; color: #fff; font-weight: 700; font-size: 12px; }
-    .badge-sm { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 7px; }
-    .coords-txt { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
-    .btn-toggle-sheet { width: 34px; height: 34px; border-radius: 11px; background: var(--surface-soft); color: var(--ink-2); font-size: 14px; font-weight: 700; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    #sheet-handle { flex-shrink: 0; background: var(--surface); border-radius: 28px 28px 0 0; padding: 10px 18px 12px; border-bottom: 1px solid var(--line); cursor: grab; user-select: none; }
+    .drag-bar { width: 36px; height: 4px; background: var(--border-strong); border-radius: 99px; margin: 0 auto 12px; }
+    .sheet-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .loc-title { font-size: 17px; font-weight: 600; margin: 0; color: var(--ink); letter-spacing: -0.015em; }
+    .meta-row { display: flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 12px; flex-wrap: wrap; }
+    .score-pill { padding: 2px 8px; border-radius: 7px; background: var(--teal); color: #fff; font-weight: 600; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+    .badge-sm { font-size: 10.5px; font-weight: 500; padding: 3px 8px; border-radius: 7px; letter-spacing: 0.01em; }
+    .coords-txt { font-size: 11px; color: var(--muted); margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+    .btn-toggle-sheet { width: 34px; height: 34px; border-radius: 11px; background: var(--surface-soft); color: var(--ink-2); font-size: 14px; font-weight: 600; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 
-    .action-strip { display: flex; gap: 7px; overflow-x: auto; padding: 10px 0; scrollbar-width: none; }
+    .action-strip { display: flex; gap: 7px; overflow-x: auto; padding: 12px 0 10px; scrollbar-width: none; }
     .action-strip::-webkit-scrollbar { display: none; }
-    .pill-btn { height: 32px; padding: 0 11px; border-radius: 11px; background: var(--surface-soft); color: var(--ink-2); font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .pill-btn.primary { background: var(--teal-tint); color: var(--teal); }
+    .pill-btn { height: 34px; padding: 0 12px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--line); color: var(--ink-2); font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .pill-btn.primary { background: var(--teal-soft); border-color: rgba(11, 83, 75, 0.18); color: var(--teal); font-weight: 600; }
+    [data-theme="dark"] .pill-btn.primary { border-color: rgba(52, 199, 178, 0.25); }
 
-    .seg-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface-soft); padding: 4px; border-radius: 12px; }
-    .seg-btn { padding: 6px 4px; border-radius: 9px; font-size: 11px; font-weight: 500; color: var(--muted); text-align: center; }
-    .seg-btn.active { background: var(--surface); color: var(--teal); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+    .seg-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; background: var(--surface-soft); padding: 3px; border-radius: 12px; }
+    .seg-btn { padding: 7px 4px; border-radius: 9px; font-size: 11.5px; font-weight: 500; color: var(--muted); text-align: center; }
+    .seg-btn.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.09); }
 
-    /* Fish Species Selector Bar */
-    .fish-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .fish-pill { padding: 8px 6px; border-radius: 13px; border: 1.5px solid var(--line); background: var(--surface); text-align: center; transition: 0.15s; }
-    .fish-pill.active { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 2px 8px rgba(15,118,110,0.14); }
-    .fish-pill-emoji { font-size: 18px; line-height: 1.1; }
-    .fish-pill-name { font-size: 11px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+    /* Fish Species Selector Bar — Restrained Editorial Cards */
+    .fish-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .fish-pill { padding: 10px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); text-align: left; position: relative; box-shadow: var(--shadow-sm); }
+    .fish-pill.active { border-color: var(--teal); background: var(--surface); box-shadow: 0 0 0 1px var(--teal), var(--shadow); }
+    .fish-pill-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+    .fish-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); transition: background 0.15s; }
+    .fish-pill.active .fish-pill-dot { background: var(--teal); box-shadow: 0 0 0 3px var(--teal-tint); }
+    .fish-pill-code { font-size: 9px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .fish-pill-name { font-size: 11.5px; font-weight: 600; color: var(--ink); line-height: 1.25; }
     .fish-pill.active .fish-pill-name { color: var(--teal); }
-    .fish-pill-sub { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+    .fish-pill-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-    /* Peak Bite Window Card */
-    .peak-box { background: linear-gradient(135deg, #0F172A, #134E4A); color: #fff; border-radius: 18px; padding: 13px 14px; }
-    .peak-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .peak-slot { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 9px 10px; }
-    .peak-slot.top1 { background: rgba(20,184,166,0.22); border-color: #2DD4BF; }
+    /* Peak Bite Window Card — Obsidian Instrument Panel */
+    .peak-box { background: #0E1319; color: #F3F5F7; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 20px; padding: 15px 16px; box-shadow: var(--shadow); }
+    .peak-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #D8AE68; }
+    .peak-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 11px; }
+    .peak-slot { background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 13px; padding: 10px 11px; }
+    .peak-slot.top1 { background: rgba(216, 174, 104, 0.09); border-color: rgba(216, 174, 104, 0.42); }
+    .peak-rank { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+    .peak-time { font-size: 14.5px; font-weight: 600; margin-top: 3px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: #FFFFFF; }
+    .peak-desc { font-size: 10.5px; color: #9BA5B4; margin-top: 3px; }
 
     /* Sheet Body & Cards */
-    #sheet-body { flex: 1; overflow-y: auto; background: var(--bg); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .section-stack { display: flex; flex-direction: column; gap: 12px; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
-    .card-title { font-size: 14px; font-weight: 700; margin: 0; color: var(--ink); }
+    #sheet-body { flex: 1; overflow-y: auto; background: var(--bg); padding: 16px; display: flex; flex-direction: column; gap: 13px; }
+    .section-stack { display: flex; flex-direction: column; gap: 13px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--shadow-sm); }
+    .card-title { font-size: 14px; font-weight: 600; margin: 0; color: var(--ink); letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 7px; }
+    .eyebrow-lbl { font-size: 10.5px; font-weight: 600; letter-spacing: 0.03em; color: var(--muted); }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
-    .hero-top { display: flex; align-items: center; gap: 14px; }
-    .hero-box { width: 64px; height: 64px; border-radius: 16px; background: #0F766E; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
-    .hero-num { font-size: 28px; font-weight: 700; line-height: 1; }
-    .hero-sub { font-size: 10px; opacity: 0.9; }
-    .hero-reason { font-size: 12px; color: var(--ink-2); margin: 5px 0 0; line-height: 1.45; }
-    .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
-    .bar-track { width: 100%; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .hero-top { display: flex; align-items: center; gap: 15px; }
+    .hero-box { width: 68px; height: 68px; border-radius: 18px; background: var(--teal); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); }
+    .hero-num { font-size: 29px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .hero-sub { font-size: 9.5px; opacity: 0.78; margin-top: 2px; letter-spacing: 0.04em; }
+    .hero-reason { font-size: 12.5px; color: var(--ink-2); margin: 6px 0 0; line-height: 1.5; }
+    .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 11px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .bar-track { width: 100%; height: 4px; background: var(--surface-soft); border-radius: 99px; overflow: hidden; margin-top: 5px; }
     .bar-fill { height: 100%; border-radius: 99px; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
     @media (min-width: 560px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
-    .metric { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 11px 12px; }
-    .metric-lbl { font-size: 11px; color: var(--muted); margin: 0; }
-    .metric-val { font-size: 20px; font-weight: 700; color: var(--ink); margin: 2px 0; }
+    .metric { background: var(--surface); border: 1px solid var(--line); border-radius: 17px; padding: 13px 14px; box-shadow: var(--shadow-sm); }
+    .metric-lbl { font-size: 10.5px; font-weight: 500; color: var(--muted); margin: 0; }
+    .metric-val { font-size: 21px; font-weight: 600; color: var(--ink); margin: 4px 0 2px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .metric-sub { font-size: 11px; color: var(--muted); margin: 0; }
-    .soft-box { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
-    .chip-color { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 10px; font-weight: 500; color: var(--ink); }
+    .soft-box { background: var(--bg); border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px; }
+    .chip-color { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 7px; background: var(--surface); border: 1px solid var(--line); font-size: 10.5px; font-weight: 500; color: var(--ink); }
 
-    .chart-h-lg { height: 205px; width: 100%; margin-top: 8px; }
-    .chart-h-md { height: 175px; width: 100%; margin-top: 8px; }
-    .chart-h-sm { height: 155px; width: 100%; margin-top: 8px; }
+    .chart-h-lg { height: 205px; width: 100%; margin-top: 10px; }
+    .chart-h-md { height: 175px; width: 100%; margin-top: 10px; }
+    .chart-h-sm { height: 155px; width: 100%; margin-top: 10px; }
 
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
-    .cal-cell { padding: 6px 2px; border-radius: 11px; background: var(--bg); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .cal-cell.today { background: var(--teal-soft); box-shadow: inset 0 0 0 2px var(--teal); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
+    .cal-cell { padding: 7px 2px; border-radius: 11px; background: var(--bg); border: 1px solid transparent; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+    .cal-cell.today { background: var(--teal-soft); border-color: var(--teal); }
 
-    .list-item { background: var(--bg); border: 1px solid var(--line); border-radius: 13px; padding: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .list-item.clickable { cursor: pointer; transition: border-color 0.15s, transform 0.1s; }
-    .list-item.clickable:hover { border-color: var(--teal); }
+    .list-item { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .list-item.clickable { cursor: pointer; }
+    .list-item.clickable:hover { border-color: var(--border-strong); background: var(--surface); }
     .list-item.clickable:active { transform: scale(0.99); }
     .list-item + .list-item { margin-top: 8px; }
-    .score-tag { width: 40px; height: 32px; border-radius: 9px; color: #fff; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .score-tag { width: 40px; height: 30px; border-radius: 8px; color: #fff; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-variant-numeric: tabular-nums; }
     .thumb { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
-    .thumb-empty { width: 54px; height: 54px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+    .thumb-empty { width: 54px; height: 54px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
     /* Filter Chips, Insights, Knots & Checklist */
     .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
     .filter-strip::-webkit-scrollbar { display: none; }
-    .filter-chip { height: 28px; padding: 0 10px; border-radius: 99px; background: var(--surface-soft); color: var(--muted); font-size: 11px; font-weight: 600; flex-shrink: 0; border: 1px solid transparent; }
-    .filter-chip.active { background: var(--teal-soft); color: var(--teal); border-color: var(--teal); }
+    .filter-chip { height: 29px; padding: 0 11px; border-radius: 99px; background: var(--surface-soft); color: var(--muted); font-size: 11px; font-weight: 500; flex-shrink: 0; border: 1px solid transparent; }
+    .filter-chip.active { background: var(--cta-bg); color: var(--cta-fg); font-weight: 600; }
 
-    .insight-box { background: linear-gradient(135deg, rgba(15,118,110,0.12), rgba(2,132,199,0.10)); border: 1px solid rgba(20,184,166,0.3); border-radius: 14px; padding: 11px 12px; margin-bottom: 10px; }
-    .loc-chip { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 8px; border-radius: 8px; background: var(--teal-soft); color: var(--teal); font-size: 10.5px; font-weight: 600; }
+    .insight-box { background: var(--teal-soft); border: 1px solid rgba(11, 83, 75, 0.16); border-radius: 14px; padding: 12px 13px; margin-bottom: 10px; }
+    [data-theme="dark"] .insight-box { border-color: rgba(52, 199, 178, 0.22); }
+    .loc-chip { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; padding: 3px 8px; border-radius: 7px; background: var(--teal-soft); color: var(--teal); font-size: 10.5px; font-weight: 500; }
 
-    .knot-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .knot-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 8px; }
     .knot-svg-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; justify-content: center; align-items: center; }
-    .knot-steps { margin: 0; padding-left: 18px; font-size: 11.5px; color: var(--ink-2); line-height: 1.55; }
-    .knot-tip { background: var(--amber-soft); border-radius: 10px; padding: 7px 9px; font-size: 11px; color: var(--ink-2); line-height: 1.45; }
-    .guide-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
-    .guide-table th, .guide-table td { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: left; }
-    .guide-table th { color: var(--muted); font-weight: 700; font-size: 10.5px; background: var(--surface-soft); }
+    .knot-steps { margin: 0; padding-left: 18px; font-size: 11.5px; color: var(--ink-2); line-height: 1.6; }
+    .knot-tip { background: var(--amber-soft); border-left: 2.5px solid var(--amber); border-radius: 8px; padding: 8px 10px; font-size: 11px; color: var(--ink-2); line-height: 1.5; }
+    .guide-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .guide-table th, .guide-table td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+    .guide-table th { color: var(--muted); font-weight: 600; font-size: 10.5px; background: var(--surface-soft); }
     .guide-table tr:last-child td { border-bottom: none; }
-    .guide-section { background: var(--bg); border: 1px solid var(--line); border-radius: 15px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
-    .guide-h { font-size: 13px; font-weight: 700; color: var(--ink); margin: 0; }
-    .guide-ul { margin: 0; padding-left: 17px; font-size: 11.5px; color: var(--ink-2); line-height: 1.58; display: flex; flex-direction: column; gap: 4px; }
+    .guide-section { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 7px; }
+    .guide-h { font-size: 13px; font-weight: 600; color: var(--ink); margin: 0; }
+    .guide-ul { margin: 0; padding-left: 17px; font-size: 11.5px; color: var(--ink-2); line-height: 1.62; display: flex; flex-direction: column; gap: 5px; }
 
-    .check-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
-    .check-row.checked { opacity: 0.65; }
+    .check-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+    .check-row.checked { opacity: 0.55; }
     .check-row.checked .check-label { text-decoration: line-through; color: var(--muted); }
-    .check-box { width: 20px; height: 20px; accent-color: #0F766E; cursor: pointer; flex-shrink: 0; }
+    .check-box { width: 18px; height: 18px; accent-color: var(--teal); cursor: pointer; flex-shrink: 0; }
 
-    .sheet-footer { text-align: center; padding: 6px 0 14px; }
+    .sheet-footer { text-align: center; padding: 8px 0 16px; }
     .footer-btn { font-size: 11px; color: var(--muted); padding: 6px 12px; border-radius: 10px; }
-    .footer-btn:hover { background: var(--surface); color: var(--teal); }
+    .footer-btn:hover { background: var(--surface); color: var(--ink); }
 
     /* Modals & Toast */
-    .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.58); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(8, 10, 13, 0.62); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.bottom { align-items: flex-end; padding: 0; }
     @media (min-width: 600px) { .modal-bg.bottom { align-items: center; padding: 16px; } }
-    .modal-card { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 24px; width: 100%; max-width: 470px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 14px; }
-    .modal-bg.bottom .modal-card { border-radius: 24px 24px 0 0; }
-    @media (min-width: 600px) { .modal-bg.bottom .modal-card { border-radius: 24px; } }
-    .modal-close { width: 32px; height: 32px; border-radius: 10px; color: var(--muted); font-size: 18px; display: flex; align-items: center; justify-content: center; }
-    .modal-close:hover { background: var(--surface-soft); }
-    .field-lbl { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    .field-in { width: 100%; height: 42px; padding: 0 12px; border-radius: 12px; background: var(--surface-soft); border: 1px solid transparent; font-size: 14px; color: var(--ink); outline: none; }
+    .modal-card { background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 26px; width: 100%; max-width: 480px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; padding: 22px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 15px; }
+    .modal-bg.bottom .modal-card { border-radius: 26px 26px 0 0; }
+    @media (min-width: 600px) { .modal-bg.bottom .modal-card { border-radius: 26px; } }
+    .modal-close { width: 32px; height: 32px; border-radius: 10px; background: var(--surface-soft); color: var(--muted); font-size: 14px; display: flex; align-items: center; justify-content: center; }
+    .modal-close:hover { color: var(--ink); }
+    .field-lbl { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .field-in { width: 100%; height: 42px; padding: 0 13px; border-radius: 12px; background: var(--surface-soft); border: 1px solid var(--line); font-size: 13.5px; color: var(--ink); outline: none; }
     .field-in:focus { background: var(--surface); border-color: var(--teal); }
-    textarea.field-in { height: auto; padding: 10px 12px; resize: none; }
-    .btn-primary { height: 42px; padding: 0 18px; border-radius: 12px; background: #0F766E; color: #fff; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-ghost { height: 42px; padding: 0 16px; border-radius: 12px; background: var(--surface-soft); color: var(--ink-2); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-danger { height: 38px; padding: 0 14px; border-radius: 11px; background: #BE123C; color: #fff; font-size: 12px; font-weight: 700; }
+    textarea.field-in { height: auto; padding: 10px 13px; resize: none; }
+    .btn-primary { height: 42px; padding: 0 18px; border-radius: 12px; background: var(--cta-bg); color: var(--cta-fg); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-ghost { height: 42px; padding: 0 16px; border-radius: 12px; background: var(--surface-soft); color: var(--ink-2); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-danger { height: 38px; padding: 0 14px; border-radius: 11px; background: var(--rose); color: #fff; font-size: 12px; font-weight: 600; }
 
-    .layer-opt { padding: 12px 6px; border-radius: 16px; border: 2px solid var(--line); background: var(--bg); text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-2); }
-    .layer-opt.on { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); font-weight: 700; }
-    .tile-toggle { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
-    .tile-toggle.on { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
+    .layer-opt { padding: 13px 8px; border-radius: 15px; border: 1.5px solid var(--line); background: var(--bg); text-align: center; font-size: 12px; font-weight: 500; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .layer-opt.on { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); font-weight: 600; }
+    .tile-toggle { padding: 11px 12px; border-radius: 13px; border: 1px solid var(--line); background: var(--bg); font-size: 12px; font-weight: 500; color: var(--ink-2); display: flex; align-items: center; gap: 9px; }
+    .tile-toggle.on { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); font-weight: 600; }
 
-    .compass-ring { position: relative; width: 156px; height: 156px; margin: 4px auto; border-radius: 50%; background: var(--bg); border: 4px solid var(--line); display: flex; align-items: center; justify-content: center; }
-    .dir-mark { position: absolute; font-size: 12px; font-weight: 700; color: var(--muted); }
-    .dir-n { top: 6px; color: var(--rose); } .dir-s { bottom: 6px; } .dir-w { left: 10px; } .dir-e { right: 10px; }
+    .compass-ring { position: relative; width: 160px; height: 160px; margin: 4px auto; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--border-strong); box-shadow: inset 0 0 0 10px var(--surface); display: flex; align-items: center; justify-content: center; }
+    .dir-mark { position: absolute; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+    .dir-n { top: 10px; color: var(--rose); } .dir-s { bottom: 10px; } .dir-w { left: 12px; } .dir-e { right: 12px; }
 
-    #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 60; background: #0F172A; color: #fff; border: 1px solid rgba(255,255,255,0.12); font-size: 13px; font-weight: 500; padding: 10px 18px; border-radius: 14px; box-shadow: var(--shadow-lg); text-align: center; max-width: 90vw; }
+    #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 60; background: rgba(13, 17, 23, 0.94); backdrop-filter: blur(16px); color: #F3F5F7; border: 1px solid rgba(255,255,255,0.12); font-size: 12.5px; font-weight: 500; padding: 10px 18px; border-radius: 14px; box-shadow: var(--shadow-lg); text-align: center; max-width: 90vw; }
   </style>
 </head>
 <body>
@@ -341,13 +366,16 @@
   <!-- Wind & Animated Rain Radar Legend -->
   <div id="wind-legend" class="hidden">
     <div class="row-between">
-      <div style="font-weight:700; color:var(--ink);">💨 ชั้นลม &amp; เรดาร์ฝน</div>
-      <span id="radar-status-tag" style="font-size:9.5px; color:var(--teal); font-weight:600;">กำลังโหลด...</span>
+      <div style="font-weight:600; color:var(--ink); display:flex; align-items:center; gap:6px;">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+        <span>ลมและเรดาร์ฝน</span>
+      </div>
+      <span id="radar-status-tag" style="font-size:10px; color:var(--teal); font-weight:600;">กำลังโหลด...</span>
     </div>
     <div class="legend-row">
-      <span><span class="dot" style="background:#0D9488"></span> อ่อน</span>
-      <span><span class="dot" style="background:#D97706"></span> ปานกลาง</span>
-      <span><span class="dot" style="background:#E11D48"></span> แรง</span>
+      <span><span class="dot" style="background:#0B534B"></span> อ่อน</span>
+      <span><span class="dot" style="background:#C89B54"></span> ปานกลาง</span>
+      <span><span class="dot" style="background:#B4233C"></span> แรง</span>
     </div>
     <div id="radar-controls" class="radar-ctrl hidden">
       <div class="radar-row">
@@ -388,13 +416,13 @@
     <!-- MEASURE DISTANCE HUD -->
     <div id="measure-hud" class="hidden">
       <div>
-        <div id="measure-total-txt" class="measure-dist">📏 แตะแผนที่เพื่อเริ่มวัดระยะ</div>
+        <div id="measure-total-txt" class="measure-dist">แตะแผนที่เพื่อเริ่มวัดระยะ</div>
         <div id="measure-sub-txt" class="measure-sub">แตะเพิ่มจุดได้ต่อเนื่องเพื่อดูระยะรวม</div>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
-        <button type="button" class="measure-btn" onclick="undoMeasurePoint()">↩️ ย้อน</button>
-        <button type="button" class="measure-btn" onclick="clearMeasurePoints()">🗑️ ล้าง</button>
-        <button type="button" class="measure-btn done" onclick="toggleMeasureMode(false)">✓ เสร็จ</button>
+        <button type="button" class="measure-btn" onclick="undoMeasurePoint()">ย้อนกลับ</button>
+        <button type="button" class="measure-btn" onclick="clearMeasurePoints()">ล้าง</button>
+        <button type="button" class="measure-btn done" onclick="toggleMeasureMode(false)">เสร็จสิ้น</button>
       </div>
     </div>
 
@@ -431,20 +459,27 @@
   <!-- 3. TOP-RIGHT MAP FABs -->
   <div id="map-fabs" class="map-fabs">
     <button type="button" class="fab-sq" onclick="openModal('modal-layers')" title="รูปแบบและชั้นแผนที่">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg class="ico ico-lg" viewBox="0 0 24 24">
         <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
         <polyline points="2 12 12 17 22 12"></polyline>
         <polyline points="2 17 12 22 22 17"></polyline>
       </svg>
     </button>
     <button type="button" class="fab-sq" onclick="openCompassModal()" title="เข็มทิศ &amp; ระยะห่างถึงหมาย">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg class="ico ico-lg" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="9"></circle>
         <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="var(--teal)" stroke="none"></polygon>
       </svg>
     </button>
-    <button type="button" id="fab-measure" class="fab-sq" onclick="toggleMeasureMode()" title="วัดระยะบนแผนที่">📏</button>
-    <button type="button" id="fab-theme" class="fab-sq" onclick="toggleDarkMode()" title="สลับโหมดกลางคืน/กลางวัน">🌙</button>
+    <button type="button" id="fab-measure" class="fab-sq" onclick="toggleMeasureMode()" title="วัดระยะบนแผนที่">
+      <svg class="ico ico-lg" viewBox="0 0 24 24">
+        <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/>
+        <path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>
+      </svg>
+    </button>
+    <button type="button" id="fab-theme" class="fab-sq" onclick="toggleDarkMode()" title="สลับโหมดกลางคืน/กลางวัน">
+      <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
   </div>
 
   <!-- 4. DRAGGABLE BOTTOM SHEET -->
@@ -484,12 +519,30 @@
       </div>
 
       <div class="action-strip">
-        <button type="button" class="pill-btn primary" onclick="openSaveSpotModal()">🔖 บันทึกหมาย</button>
-        <button type="button" class="pill-btn" onclick="shareCurrentSpot()">🔗 แชร์หมาย</button>
-        <button type="button" class="pill-btn" onclick="openToolkitModal('tricks')">🎒 คู่มือ &amp; เช็กลิสต์</button>
-        <button type="button" class="pill-btn" onclick="toggleWaterModeManual()">🌊 น้ำจืด/เค็ม</button>
-        <button type="button" class="pill-btn" onclick="openModal('modal-offline')">💾 ออฟไลน์ &amp; สำรอง</button>
-        <button type="button" id="btn-pwa-install" class="pill-btn primary hidden" onclick="triggerPWAInstall()">📲 ติดตั้งแอป</button>
+        <button type="button" class="pill-btn primary" onclick="openSaveSpotModal()">
+          <svg class="ico" viewBox="0 0 24 24"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>บันทึกหมาย</span>
+        </button>
+        <button type="button" class="pill-btn" onclick="shareCurrentSpot()">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>แชร์หมาย</span>
+        </button>
+        <button type="button" class="pill-btn" onclick="openToolkitModal('tricks')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>คู่มือ &amp; เช็กลิสต์</span>
+        </button>
+        <button type="button" class="pill-btn" onclick="toggleWaterModeManual()">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+          <span>น้ำจืด/เค็ม</span>
+        </button>
+        <button type="button" class="pill-btn" onclick="openModal('modal-offline')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>ออฟไลน์ &amp; สำรอง</span>
+        </button>
+        <button type="button" id="btn-pwa-install" class="pill-btn primary hidden" onclick="triggerPWAInstall()">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>ติดตั้งแอป</span>
+        </button>
       </div>
 
       <div class="seg-tabs">
@@ -507,9 +560,9 @@
 
         <!-- Fish Species Selector -->
         <div>
-          <div class="row-between" style="margin-bottom:6px; padding:0 2px;">
-            <span style="font-size:12px; font-weight:700; color:var(--ink-2);">🎯 เลือกชนิดปลาเป้าหมาย</span>
-            <span id="fish-mode-hint" style="font-size:10px; color:var(--muted);">ปรับสูตรคะแนน &amp; เหยื่อตามปลา</span>
+          <div class="row-between" style="margin-bottom:7px; padding:0 2px;">
+            <span class="eyebrow-lbl">ชนิดปลาเป้าหมาย</span>
+            <span id="fish-mode-hint" style="font-size:10px; color:var(--muted);">คำนวณคะแนนและเหยื่อเฉพาะชนิด</span>
           </div>
           <div id="fish-selector-bar" class="fish-bar"></div>
         </div>
@@ -517,8 +570,11 @@
         <!-- Best Peak Bite Windows Today -->
         <div class="peak-box">
           <div class="row-between">
-            <span style="font-size:12px; font-weight:700; color:#5EEAD4;">🔥 ช่วงเวลาที่ปลากัดดีที่สุด (24 ชม. ข้างหน้า)</span>
-            <span id="peak-fish-tag" style="font-size:10px; background:rgba(255,255,255,0.15); padding:2px 8px; border-radius:8px; font-weight:600;">--</span>
+            <div>
+              <div class="peak-eyebrow">PRIME BITE WINDOWS</div>
+              <div style="font-size:12.5px; font-weight:500; color:#E5E9F0; margin-top:2px;">ช่วงเวลาที่ปลากัดดีที่สุดใน 24 ชม.</div>
+            </div>
+            <span id="peak-fish-tag" style="font-size:10.5px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.1); padding:3px 9px; border-radius:8px; font-weight:500; color:#E5E9F0;">--</span>
           </div>
           <div id="peak-windows-grid" class="peak-grid"></div>
         </div>
@@ -528,13 +584,13 @@
           <div class="hero-top">
             <div id="hero-score-box" class="hero-box">
               <span id="hero-score-num" class="hero-num">--</span>
-              <span class="hero-sub">/ 100</span>
+              <span class="hero-sub">INDEX</span>
             </div>
             <div style="min-width:0; flex:1;">
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span id="hero-score-label" class="badge-sm" style="background:var(--teal-tint); color:var(--teal); font-size:12px; font-weight:700;">กำลังประเมิน...</span>
-                <span id="golden-hour-pill" class="badge-sm hidden" style="background:var(--amber-soft); color:var(--amber);">✨ ช่วงแสงทอง</span>
-                <span id="thermal-shock-pill" class="badge-sm hidden" style="background:var(--rose-soft); color:var(--rose);">❄️ ระวังปลาน็อกหนาว</span>
+                <span id="hero-score-label" class="badge-sm" style="background:var(--teal-tint); color:var(--teal); font-size:11.5px; font-weight:600;">กำลังประเมิน...</span>
+                <span id="golden-hour-pill" class="badge-sm hidden" style="background:var(--amber-soft); color:var(--amber);">ช่วงแสงทอง</span>
+                <span id="thermal-shock-pill" class="badge-sm hidden" style="background:var(--rose-soft); color:var(--rose);">ระวังปลาน็อกหนาว</span>
               </div>
               <p id="hero-score-reason" class="hero-reason">กำลังวิเคราะห์ความกดอากาศ อุณหภูมิ และพฤติกรรมปลา...</p>
             </div>
@@ -567,8 +623,8 @@
 
         <!-- Fish-Specific Lure & Bait Advisor -->
         <div class="card">
-          <div class="row-between" style="margin-bottom:10px;">
-            <h3 id="lure-card-title" class="card-title">🎣 แนะนำเหยื่อและสีเหยื่อ</h3>
+          <div class="row-between" style="margin-bottom:11px;">
+            <h3 id="lure-card-title" class="card-title">แนะนำเหยื่อและสีเหยื่อ</h3>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <span id="lure-water-clarity" class="badge-sm" style="background:var(--sky-soft); color:var(--sky);">--</span>
               <span id="lure-condition-tag" class="badge-sm" style="background:var(--amber-soft); color:var(--amber);">--</span>
@@ -577,54 +633,58 @@
           <div class="grid-3" style="grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));">
             <div class="soft-box">
               <div style="font-size:10px; color:var(--muted);">เหยื่อแนะนำ</div>
-              <div id="lure-type" style="font-size:12px; font-weight:600; margin-top:3px;">--</div>
+              <div id="lure-type" style="font-size:12px; font-weight:600; margin-top:4px; line-height:1.4;">--</div>
             </div>
             <div class="soft-box">
               <div style="font-size:10px; color:var(--muted);">โทนสี / กลิ่น</div>
-              <div id="lure-colors" style="display:flex; gap:5px; flex-wrap:wrap; margin-top:4px;"></div>
+              <div id="lure-colors" style="display:flex; gap:5px; flex-wrap:wrap; margin-top:5px;"></div>
             </div>
             <div class="soft-box">
               <div style="font-size:10px; color:var(--muted);">วิธีตก / จังหวะสาย</div>
-              <div id="lure-retrieve" style="font-size:12px; font-weight:600; color:var(--teal); margin-top:3px;">--</div>
+              <div id="lure-retrieve" style="font-size:12px; font-weight:500; color:var(--teal); margin-top:4px; line-height:1.4;">--</div>
             </div>
           </div>
-          <button type="button" class="pill-btn primary" style="width:100%; justify-content:center; margin-top:10px;" onclick="openSpeciesTrickGuide(selectedFish)">
-            🎯 อ่านทริคและเทคนิคตกปลาชนิดนี้แบบละเอียด ›
+          <button type="button" class="pill-btn primary" style="width:100%; justify-content:center; margin-top:11px; height:36px;" onclick="openSpeciesTrickGuide(selectedFish)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>อ่านเทคนิคและทริคตกปลาชนิดนี้แบบละเอียด</span>
           </button>
         </div>
 
         <div class="card">
-          <div class="row-between" style="margin-bottom:10px;">
-            <h3 class="card-title">🌙 ข้างขึ้นข้างแรม &amp; Solunar</h3>
+          <div class="row-between" style="margin-bottom:11px;">
+            <h3 class="card-title">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <span>ข้างขึ้นข้างแรม &amp; Solunar</span>
+            </h3>
             <span id="astro-tide-badge" class="badge-sm" style="background:var(--teal-tint); color:var(--teal);">--</span>
           </div>
-          <div class="soft-box" style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-            <div id="moon-svg-box" style="width:48px; height:48px; flex-shrink:0;"></div>
+          <div class="soft-box" style="display:flex; align-items:center; gap:13px; margin-bottom:10px;">
+            <div id="moon-svg-box" style="width:46px; height:46px; flex-shrink:0;"></div>
             <div style="min-width:0; flex:1;">
-              <div id="astro-lunar-text" style="font-size:14px; font-weight:700;">--</div>
-              <div style="font-size:11px; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap; margin-top:2px;">
-                <span>☀️ <span id="sun-rise">--:--</span> – <span id="sun-set">--:--</span></span>
-                <span>🌙 <span id="moon-rise">--:--</span> – <span id="moon-set">--:--</span></span>
+              <div id="astro-lunar-text" style="font-size:14px; font-weight:600;">--</div>
+              <div class="tnum" style="font-size:11px; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap; margin-top:3px;">
+                <span>อาทิตย์ <span id="sun-rise">--:--</span> – <span id="sun-set">--:--</span></span>
+                <span>จันทร์ <span id="moon-rise">--:--</span> – <span id="moon-set">--:--</span></span>
               </div>
-              <div id="golden-hours-text" style="font-size:11px; font-weight:600; color:var(--amber); margin-top:2px;">✨ แสงทอง: --</div>
+              <div id="golden-hours-text" class="tnum" style="font-size:11px; font-weight:600; color:var(--amber); margin-top:3px;">แสงทอง: --</div>
             </div>
           </div>
           <div class="grid-2">
-            <div style="background:var(--teal-soft); border:1px solid rgba(20,184,166,0.35); border-radius:12px; padding:10px;">
-              <div style="font-size:11px; font-weight:600; color:var(--teal); margin-bottom:3px;">ปลากินจัด (Major)</div>
-              <div id="solunar-major" style="font-size:12px; font-weight:700;">--</div>
+            <div style="background:var(--teal-soft); border:1px solid var(--line); border-radius:13px; padding:11px 12px;">
+              <div style="font-size:10.5px; font-weight:600; color:var(--teal); margin-bottom:4px;">ช่วงปลากินจัด (Major)</div>
+              <div id="solunar-major" class="tnum" style="font-size:12.5px; font-weight:600;">--</div>
             </div>
-            <div style="background:var(--sky-soft); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:10px;">
-              <div style="font-size:11px; font-weight:600; color:var(--sky); margin-bottom:3px;">ปลากินรอง (Minor)</div>
-              <div id="solunar-minor" style="font-size:12px; font-weight:700;">--</div>
+            <div style="background:var(--sky-soft); border:1px solid var(--line); border-radius:13px; padding:11px 12px;">
+              <div style="font-size:10.5px; font-weight:600; color:var(--sky); margin-bottom:4px;">ช่วงปลากินรอง (Minor)</div>
+              <div id="solunar-minor" class="tnum" style="font-size:12.5px; font-weight:600;">--</div>
             </div>
           </div>
         </div>
 
         <div class="card">
           <div class="row-between">
-            <h3 id="chart24h-title" class="card-title">📊 พยากรณ์รายชั่วโมง (24 ชม.)</h3>
-            <div style="display:flex; gap:10px; font-size:10px; font-weight:600;">
+            <h3 id="chart24h-title" class="card-title">พยากรณ์รายชั่วโมง (24 ชม.)</h3>
+            <div style="display:flex; gap:10px; font-size:10px; font-weight:500; color:var(--muted);">
               <span style="color:var(--teal);">■ คะแนน</span>
               <span style="color:var(--amber);">— อุณหภูมิ</span>
               <span style="color:var(--sky);">-- ความกดอากาศ</span>
@@ -633,36 +693,36 @@
           <div class="chart-h-lg"><canvas id="chart24h"></canvas></div>
         </div>
 
-        <div id="tide-section" class="card hidden" style="border-color:rgba(2,132,199,0.4);">
-          <div class="row-between" style="margin-bottom:10px;">
-            <h3 class="card-title" style="color:var(--sky);">🌊 ระดับน้ำทะเล &amp; สภาพคลื่น</h3>
+        <div id="tide-section" class="card hidden">
+          <div class="row-between" style="margin-bottom:11px;">
+            <h3 class="card-title" style="color:var(--sky);">ระดับน้ำทะเล &amp; สภาพคลื่น</h3>
             <span id="tide-source-badge" class="badge-sm" style="background:var(--sky-soft); color:var(--sky);">ระดับน้ำทะเลจริง</span>
           </div>
           <div class="grid-3" style="text-align:center;">
             <div class="soft-box">
               <div style="font-size:10px; color:var(--muted);">คลื่น</div>
-              <div id="marine-wave" style="font-size:16px; font-weight:700;">-- ม.</div>
+              <div id="marine-wave" class="tnum" style="font-size:16px; font-weight:600; margin-top:2px;">-- ม.</div>
             </div>
             <div class="soft-box">
               <div style="font-size:10px; color:var(--muted);">อุณหภูมิน้ำ</div>
-              <div id="marine-sst" style="font-size:16px; font-weight:700;">--°C</div>
+              <div id="marine-sst" class="tnum" style="font-size:16px; font-weight:600; margin-top:2px;">--°C</div>
             </div>
             <div class="soft-box">
               <div style="font-size:10px; color:var(--muted);">กระแสน้ำ / สูงสุด</div>
-              <div id="marine-tide-peak" style="font-size:12px; font-weight:700; color:var(--sky); margin-top:3px;">--</div>
+              <div id="marine-tide-peak" class="tnum" style="font-size:12px; font-weight:600; color:var(--sky); margin-top:4px;">--</div>
             </div>
           </div>
           <div class="chart-h-md"><canvas id="chartTide"></canvas></div>
-          <p style="font-size:10px; color:var(--muted); text-align:right; margin:6px 0 0;">* แถบสีเขียวคือช่วงหัวน้ำขึ้น-ลง (ชายฝั่งตื้นอาจคลาดเคลื่อน ±30–60 นาที)</p>
+          <p style="font-size:10px; color:var(--muted); text-align:right; margin:6px 0 0;">แถบสีเขียวคือช่วงหัวน้ำขึ้น-ลง (ชายฝั่งตื้นอาจคลาดเคลื่อน ±30–60 นาที)</p>
         </div>
       </div>
 
       <!-- TAB 2: 7 DAYS & CALENDAR -->
       <div id="tab-calendar" class="section-stack hidden">
         <div class="card">
-          <div class="row-between" style="margin-bottom:10px;">
-            <h3 id="forecast-7day-title" class="card-title">📅 พยากรณ์ล่วงหน้า 7 วัน</h3>
-            <span style="font-size:10px; color:var(--teal); font-weight:600;">แตะวันเพื่อดูรายชั่วโมง ›</span>
+          <div class="row-between" style="margin-bottom:11px;">
+            <h3 id="forecast-7day-title" class="card-title">พยากรณ์ล่วงหน้า 7 วัน</h3>
+            <span style="font-size:10.5px; color:var(--teal); font-weight:500;">แตะเพื่อดูรายชั่วโมง ›</span>
           </div>
           <div id="forecast-7day-list"></div>
         </div>
@@ -672,14 +732,14 @@
             <h3 id="calendar-month-title" class="card-title">เดือน --</h3>
             <button type="button" class="btn-toggle-sheet" onclick="changeCalendarMonth(1)">›</button>
           </div>
-          <div class="cal-grid" style="font-size:11px; font-weight:600; color:var(--muted); text-align:center;">
+          <div class="cal-grid" style="font-size:10.5px; font-weight:600; color:var(--muted); text-align:center;">
             <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
           </div>
           <div id="calendar-grid" class="cal-grid"></div>
-          <div style="display:flex; justify-content:center; gap:14px; font-size:11px; color:var(--muted); margin-top:10px;">
-            <span><span class="dot" style="background:#0F766E"></span> น้ำเป็นจัด</span>
-            <span><span class="dot" style="background:#0284C7"></span> น้ำเปลี่ยน</span>
-            <span><span class="dot" style="background:#D97706"></span> น้ำตาย</span>
+          <div style="display:flex; justify-content:center; gap:14px; font-size:10.5px; color:var(--muted); margin-top:11px;">
+            <span><span class="dot" style="background:var(--teal)"></span> น้ำเป็นจัด</span>
+            <span><span class="dot" style="background:var(--sky)"></span> น้ำเปลี่ยน</span>
+            <span><span class="dot" style="background:var(--amber)"></span> น้ำตาย</span>
           </div>
         </div>
       </div>
@@ -687,8 +747,8 @@
       <!-- TAB 3: SAVED SPOTS (PRO FILTER + EDIT) -->
       <div id="tab-spots" class="section-stack hidden">
         <div class="card">
-          <div class="row-between" style="margin-bottom:10px;">
-            <h3 class="card-title">🔖 หมายส่วนตัว (<span id="saved-spots-count">0</span>)</h3>
+          <div class="row-between" style="margin-bottom:11px;">
+            <h3 class="card-title">หมายส่วนตัว (<span id="saved-spots-count">0</span>)</h3>
             <button type="button" class="pill-btn primary" onclick="openSaveSpotModal()">+ บันทึกจุดนี้</button>
           </div>
           <div id="spot-filter-bar" class="filter-strip"></div>
@@ -699,33 +759,33 @@
       <!-- TAB 4: CATCH LOG & SMART INSIGHTS -->
       <div id="tab-catchlog" class="section-stack hidden">
         <div class="card">
-          <div class="row-between" style="margin-bottom:10px;">
-            <h3 class="card-title">🏆 สถิติ &amp; วิเคราะห์รูปแบบส่วนตัว</h3>
-            <button type="button" class="pill-btn" style="background:#0F766E; color:#fff;" onclick="openCatchModal()">+ บันทึกปลา</button>
+          <div class="row-between" style="margin-bottom:11px;">
+            <h3 class="card-title">สถิติและรูปแบบส่วนตัว</h3>
+            <button type="button" class="pill-btn" style="background:var(--cta-bg); color:var(--cta-fg); border-color:transparent;" onclick="openCatchModal()">+ บันทึกปลา</button>
           </div>
           <div id="catch-insights-box" class="insight-box hidden"></div>
           <div class="grid-4">
             <div class="soft-box">
               <div style="font-size:10px; color:var(--muted);">จำนวนทั้งหมด</div>
-              <div id="stat-total" style="font-size:18px; font-weight:700;">0 ตัว</div>
+              <div id="stat-total" class="tnum" style="font-size:18px; font-weight:600; margin-top:2px;">0 ตัว</div>
             </div>
             <div class="soft-box">
               <div style="font-size:10px; color:var(--muted);">ใหญ่ที่สุด</div>
-              <div id="stat-biggest" style="font-size:18px; font-weight:700; color:var(--teal);">-- กก.</div>
+              <div id="stat-biggest" class="tnum" style="font-size:18px; font-weight:600; color:var(--teal); margin-top:2px;">-- กก.</div>
             </div>
             <div class="soft-box">
               <div style="font-size:10px; color:var(--muted);">ความกดอากาศที่ได้ผล</div>
-              <div id="stat-pressure" style="font-size:12px; font-weight:700; color:var(--sky); margin-top:4px;">-- hPa</div>
+              <div id="stat-pressure" class="tnum" style="font-size:12px; font-weight:600; color:var(--sky); margin-top:5px;">-- hPa</div>
             </div>
             <div class="soft-box">
               <div style="font-size:10px; color:var(--muted);">เหยื่อหมานสุด</div>
-              <div id="stat-lure" class="truncate" style="font-size:12px; font-weight:700; color:var(--amber); margin-top:4px;">--</div>
+              <div id="stat-lure" class="truncate" style="font-size:12px; font-weight:600; color:var(--amber); margin-top:5px;">--</div>
             </div>
           </div>
           <div class="chart-h-sm"><canvas id="chartAnalytics"></canvas></div>
         </div>
         <div class="card">
-          <h3 class="card-title" style="margin-bottom:10px;">🐟 ประวัติการตกปลา</h3>
+          <h3 class="card-title" style="margin-bottom:11px;">ประวัติการตกปลา</h3>
           <div id="catch-log-list"></div>
         </div>
       </div>
@@ -733,7 +793,7 @@
       <!-- Footer -->
       <div class="sheet-footer">
         <button type="button" class="footer-btn" onclick="openModal('modal-about')">
-          ℹ️ ThaiFish Pro v3.1 • เครดิตข้อมูล &amp; นโยบายความเป็นส่วนตัว
+          ThaiFish Pro v3.2 • เครดิตข้อมูล &amp; นโยบายความเป็นส่วนตัว
         </button>
       </div>
     </div>
@@ -750,18 +810,42 @@
         <button type="button" class="modal-close" onclick="closeModal('modal-layers')">✕</button>
       </div>
       <div class="grid-3">
-        <button type="button" id="layer-card-sat" class="layer-opt on" onclick="setMapLayerType('sat')"><div style="font-size:22px;">🛰️</div>ดาวเทียม</button>
-        <button type="button" id="layer-card-street" class="layer-opt" onclick="setMapLayerType('street')"><div style="font-size:22px;">🛣️</div>แผนที่ถนน</button>
-        <button type="button" id="layer-card-topo" class="layer-opt" onclick="setMapLayerType('topo')"><div style="font-size:22px;">⛰️</div>ภูมิประเทศ</button>
+        <button type="button" id="layer-card-sat" class="layer-opt on" onclick="setMapLayerType('sat')">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>ดาวเทียม</span>
+        </button>
+        <button type="button" id="layer-card-street" class="layer-opt" onclick="setMapLayerType('street')">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span>แผนที่ถนน</span>
+        </button>
+        <button type="button" id="layer-card-topo" class="layer-opt" onclick="setMapLayerType('topo')">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+          <span>ภูมิประเทศ</span>
+        </button>
       </div>
-      <div style="border-top:1px solid var(--line); padding-top:12px;">
-        <div style="font-size:13px; font-weight:700; margin-bottom:8px;">ชั้นข้อมูลเสริม &amp; โหมดใช้งาน</div>
+      <div style="border-top:1px solid var(--line); padding-top:13px;">
+        <div class="eyebrow-lbl" style="margin-bottom:9px;">ชั้นข้อมูลเสริม &amp; โหมดใช้งาน</div>
         <div class="grid-2">
-          <button type="button" id="tile-wind" class="tile-toggle" onclick="toggleWindRainOverlay()"><span>💨</span><span>ชั้นลม &amp; เรดาร์ฝน</span></button>
-          <button type="button" id="tile-saved" class="tile-toggle on" onclick="toggleSavedMarkers()"><span>🔖</span><span>หมายที่บันทึก</span></button>
-          <button type="button" id="tile-center" class="tile-toggle" onclick="toggleCenterPinMode()"><span>🎯</span><span>ล็อกหมุดกลางจอ</span></button>
-          <button type="button" id="tile-measure" class="tile-toggle" onclick="closeModal('modal-layers'); toggleMeasureMode()"><span>📏</span><span>วัดระยะบนแผนที่</span></button>
-          <button type="button" id="tile-dark" class="tile-toggle" onclick="toggleDarkMode()"><span>🌙</span><span>โหมดกลางคืน</span></button>
+          <button type="button" id="tile-wind" class="tile-toggle" onclick="toggleWindRainOverlay()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            <span>ลม &amp; เรดาร์ฝน</span>
+          </button>
+          <button type="button" id="tile-saved" class="tile-toggle on" onclick="toggleSavedMarkers()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span>หมายที่บันทึก</span>
+          </button>
+          <button type="button" id="tile-center" class="tile-toggle" onclick="toggleCenterPinMode()">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+            <span>ล็อกหมุดกลางจอ</span>
+          </button>
+          <button type="button" id="tile-measure" class="tile-toggle" onclick="closeModal('modal-layers'); toggleMeasureMode()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2"/></svg>
+            <span>วัดระยะแผนที่</span>
+          </button>
+          <button type="button" id="tile-dark" class="tile-toggle" onclick="toggleDarkMode()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>โหมดกลางคืน</span>
+          </button>
         </div>
       </div>
     </div>
@@ -939,17 +1023,17 @@
     <div class="modal-card" style="max-width:540px;">
       <div class="row-between">
         <div>
-          <h3 class="card-title" style="font-size:16px;">🎒 คู่มือนักตกปลา &amp; เช็กลิสต์</h3>
-          <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">เปิดอ่านได้ 100% ออฟไลน์ • เงื่อน, ชุดสาย, อ่านหมาย, เช็กลิสต์</p>
+          <h3 class="card-title" style="font-size:16px;">คู่มือนักตกปลา &amp; เช็กลิสต์</h3>
+          <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">ใช้งานได้ 100% ออฟไลน์ • ทริคปลา, เงื่อน, ชุดสาย, อ่านหมาย, เช็กลิสต์</p>
         </div>
         <button type="button" class="modal-close" onclick="closeModal('modal-toolkit')">✕</button>
       </div>
       <div class="seg-tabs" style="grid-template-columns: repeat(5, 1fr); gap: 3px;">
-        <button type="button" id="toolkit-btn-tricks" class="seg-btn active truncate" style="font-size:10px;" onclick="switchToolkitTab('tricks')">🎯 ทริคปลา</button>
-        <button type="button" id="toolkit-btn-knots" class="seg-btn truncate" style="font-size:10px;" onclick="switchToolkitTab('knots')">🪢 เงื่อน (8)</button>
-        <button type="button" id="toolkit-btn-tackle" class="seg-btn truncate" style="font-size:10px;" onclick="switchToolkitTab('tackle')">🎣 สาย/ชุด</button>
-        <button type="button" id="toolkit-btn-field" class="seg-btn truncate" style="font-size:10px;" onclick="switchToolkitTab('field')">🐟 อ่านหมาย</button>
-        <button type="button" id="toolkit-btn-checklist" class="seg-btn truncate" style="font-size:10px;" onclick="switchToolkitTab('checklist')">✅ เช็กลิสต์</button>
+        <button type="button" id="toolkit-btn-tricks" class="seg-btn active truncate" style="font-size:10.5px;" onclick="switchToolkitTab('tricks')">ทริคปลา</button>
+        <button type="button" id="toolkit-btn-knots" class="seg-btn truncate" style="font-size:10.5px;" onclick="switchToolkitTab('knots')">เงื่อน (8)</button>
+        <button type="button" id="toolkit-btn-tackle" class="seg-btn truncate" style="font-size:10.5px;" onclick="switchToolkitTab('tackle')">สาย/ชุด</button>
+        <button type="button" id="toolkit-btn-field" class="seg-btn truncate" style="font-size:10.5px;" onclick="switchToolkitTab('field')">อ่านหมาย</button>
+        <button type="button" id="toolkit-btn-checklist" class="seg-btn truncate" style="font-size:10.5px;" onclick="switchToolkitTab('checklist')">เช็กลิสต์</button>
       </div>
       <div id="toolkit-tab-tricks" class="section-stack"></div>
       <div id="toolkit-tab-knots" class="section-stack hidden"></div>
@@ -981,7 +1065,7 @@
     <div class="modal-card" style="max-width:500px;">
       <div class="row-between">
         <div>
-          <h3 class="card-title" style="font-size:16px;">ThaiFish Pro v3.1</h3>
+          <h3 class="card-title" style="font-size:16px;">ThaiFish Pro v3.2</h3>
           <p style="font-size:11px; color:var(--muted); margin:2px 0 0;">พยากรณ์แยกตามชนิดปลา เรดาร์ฝน นำทาง และคู่มือออฟไลน์</p>
         </div>
         <button type="button" class="modal-close" onclick="closeModal('modal-about')">✕</button>
@@ -1395,8 +1479,8 @@
 
     function chartThemeColors() {
       return isDarkMode
-        ? { tick: '#94A3B8', grid: '#1E293B', teal: '#2DD4BF', amber: '#FBBF24', sky: '#38BDF8' }
-        : { tick: '#64748B', grid: '#F1F5F9', teal: '#0F766E', amber: '#D97706', sky: '#0284C7' };
+        ? { tick: '#7F8A99', grid: 'rgba(255,255,255,0.06)', teal: '#34C7B2', amber: '#D8AE68', sky: '#6BB2E0' }
+        : { tick: '#6C7480', grid: 'rgba(13,17,23,0.055)', teal: '#0B534B', amber: '#A67532', sky: '#1E5F8A' };
     }
 
     // =========================================================================
@@ -1406,9 +1490,13 @@
       isDarkMode = !!dark;
       document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
       const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) themeMeta.setAttribute('content', isDarkMode ? '#0F172A' : '#0F766E');
+      if (themeMeta) themeMeta.setAttribute('content', isDarkMode ? '#080A0D' : '#F3F2EE');
       const fab = document.getElementById('fab-theme');
-      if (fab) fab.textContent = isDarkMode ? '☀️' : '🌙';
+      if (fab) {
+        fab.innerHTML = isDarkMode
+          ? `<svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+          : `<svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+      }
       document.getElementById('tile-dark')?.classList.toggle('on', isDarkMode);
       safeSetStorage(KEYS.THEME, isDarkMode ? 'dark' : 'light');
       if (reRenderCharts && lastData) {
@@ -1420,7 +1508,7 @@
 
     function toggleDarkMode() {
       applyTheme(!isDarkMode, true);
-      showToast(isDarkMode ? '🌙 เปิดโหมดกลางคืน (ถนอมสายตา)' : '☀️ สลับเป็นโหมดกลางวัน');
+      showToast(isDarkMode ? 'เปิดโหมดกลางคืน (Night Instrument)' : 'สลับเป็นโหมดกลางวัน');
     }
 
     function initTheme() {
@@ -1525,9 +1613,13 @@
       const list = Object.values(FISH_PROFILES).filter(f => f.water === waterMode);
       const bar = document.getElementById('fish-selector-bar');
       if (!bar) return;
+      const codeMap = { predator: 'LURE', bottom: 'FLOAT', catfish: 'NIGHT', seabass: 'COAST', squid: 'EGING', reef: 'DEEP' };
       bar.innerHTML = list.map(f => `
         <button type="button" class="fish-pill ${selectedFish === f.id ? 'active' : ''}" onclick="selectFishProfile('${f.id}')">
-          <div class="fish-pill-emoji">${f.emoji}</div>
+          <div class="fish-pill-top">
+            <span class="fish-pill-code">${codeMap[f.id] || 'FISH'}</span>
+            <span class="fish-pill-dot"></span>
+          </div>
           <div class="fish-pill-name truncate">${f.name}</div>
           <div class="fish-pill-sub truncate">${f.short}</div>
         </button>
@@ -1562,7 +1654,7 @@
 
       const pinIcon = L.divIcon({
         className: 'tf-pin',
-        html: `<div style="display:flex;flex-direction:column;align-items:center;margin-top:-42px;margin-left:-17px;"><div style="width:34px;height:34px;border-radius:50%;background:#0F766E;border:3px solid #fff;box-shadow:0 3px 10px rgba(15,23,42,0.45);display:flex;align-items:center;justify-content:center;"><div style="width:10px;height:10px;border-radius:50%;background:#F59E0B;border:1.5px solid #fff;"></div></div><div style="width:4px;height:10px;background:#0F172A;border-radius:0 0 4px 4px;margin-top:-2px;"></div></div>`,
+        html: `<div style="display:flex;flex-direction:column;align-items:center;margin-top:-42px;margin-left:-17px;"><div style="width:34px;height:34px;border-radius:50%;background:#0D1117;border:2.5px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;"><div style="width:10px;height:10px;border-radius:50%;background:#C89B54;border:1.5px solid #fff;"></div></div><div style="width:3px;height:10px;background:#0D1117;border-radius:0 0 4px 4px;margin-top:-1px;"></div></div>`,
         iconSize: [0, 0]
       });
 
@@ -2716,8 +2808,8 @@
       else if (total >= 65) reason = `สภาพอากาศปกติ พอมีตัวกัดสำหรับ${fish.name}`;
       else reason = `ปัจจัยแวดล้อมยังไม่เอื้อต่อ${fish.name} แนะนำรอช่วงเวลาพีคด้านบน`;
 
-      const label = total >= 80 ? 'กัดจัด!' : total >= 65 ? 'เหมาะตก' : total < 50 ? 'ไม่แนะนำ' : 'ปานกลาง';
-      const color = total >= 80 ? '#0F766E' : total >= 65 ? '#0284C7' : total < 50 ? '#E11D48' : '#D97706';
+      const label = total >= 80 ? 'กัดจัด' : total >= 65 ? 'เหมาะตก' : total < 50 ? 'ไม่แนะนำ' : 'ปานกลาง';
+      const color = total >= 80 ? '#0B534B' : total >= 65 ? '#1E5F8A' : total < 50 ? '#B4233C' : '#A67532';
       const tintBg = total >= 80 ? 'var(--teal-tint)' : total >= 65 ? 'var(--sky-soft)' : total < 50 ? 'var(--rose-soft)' : 'var(--amber-soft)';
 
       return { total, label, color, tintBg, pressTrend, reason, breakdown, golden, thermalShock, tempDiff24, peakTag };
@@ -2787,15 +2879,15 @@
 
       return [top1, top2].filter(Boolean).map((w, idx) => `
         <div class="peak-slot ${idx === 0 ? 'top1' : ''}">
-          <div style="font-size:10px; color:${idx === 0 ? '#5EEAD4' : '#CBD5E1'}; font-weight:600;">${idx === 0 ? '🥇 พีคสุด' : '🥈 ช่วงรองลงมา'} • ${w.avg} คะแนน</div>
-          <div style="font-size:14px; font-weight:700; margin-top:2px;">${w.range}</div>
-          <div style="font-size:10px; color:#E2E8F0; margin-top:2px;">${w.tag}</div>
+          <div class="peak-rank" style="color:${idx === 0 ? '#D8AE68' : '#8B95A5'};">${idx === 0 ? '01 · PEAK' : '02 · SECONDARY'} · ${w.avg}</div>
+          <div class="peak-time">${w.range}</div>
+          <div class="peak-desc">${w.tag}</div>
         </div>
       `).join('');
     }
 
     function renderPeakWindows(hourlyResults, fish) {
-      document.getElementById('peak-fish-tag').textContent = `${fish.emoji} ${fish.name}`;
+      document.getElementById('peak-fish-tag').textContent = fish.name;
       document.getElementById('peak-windows-grid').innerHTML = buildPeakWindowsHtml(hourlyResults);
     }
 
@@ -2841,20 +2933,20 @@
 
       const peekPill = document.getElementById('peek-score-pill');
       peekPill.textContent = score.total; peekPill.style.backgroundColor = score.color;
-      document.getElementById('peek-subline').textContent = `${fish.emoji} ${fish.short}: ${score.label} • ${curTemp.toFixed(1)}°C`;
+      document.getElementById('peek-subline').textContent = `${fish.short} · ${score.label} · ${curTemp.toFixed(1)}°C`;
 
       document.getElementById('hero-score-num').textContent = score.total;
       document.getElementById('hero-score-box').style.backgroundColor = score.color;
       const heroLbl = document.getElementById('hero-score-label');
-      heroLbl.textContent = `${fish.short} • ${score.label}`; heroLbl.style.backgroundColor = score.tintBg; heroLbl.style.color = score.color;
+      heroLbl.textContent = `${fish.short} · ${score.label}`; heroLbl.style.backgroundColor = score.tintBg; heroLbl.style.color = score.color;
       document.getElementById('golden-hour-pill').classList.toggle('hidden', !score.golden);
       document.getElementById('thermal-shock-pill').classList.toggle('hidden', !score.thermalShock);
-      document.getElementById('hero-score-reason').textContent = `${score.reason} • ${astro.tideStatus}`;
+      document.getElementById('hero-score-reason').textContent = `${score.reason} · ${astro.tideStatus}`;
 
       document.getElementById('score-breakdown').innerHTML = score.breakdown.map(b => `
         <div>
-          <div class="row-between" style="font-size:11px;"><span style="color:var(--muted);">${b.label}</span><span style="font-weight:700;">${b.val}%</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${b.val}%;background:${b.val >= 80 ? '#0F766E' : b.val >= 65 ? '#0284C7' : '#D97706'}"></div></div>
+          <div class="row-between" style="font-size:11px;"><span style="color:var(--muted);">${b.label}</span><span class="tnum" style="font-weight:600;">${b.val}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${b.val}%;background:${b.val >= 80 ? 'var(--teal)' : b.val >= 65 ? 'var(--sky)' : 'var(--amber)'}"></div></div>
         </div>
       `).join('');
 
@@ -2863,19 +2955,19 @@
       document.getElementById('m-weather-desc').textContent = `${weatherCodeThai(curCode)}${tdStr}`;
       document.getElementById('m-pressure').textContent = `${curPress.toFixed(0)} hPa`;
       document.getElementById('m-pressure-trend').textContent = score.pressTrend;
-      document.getElementById('m-wind').innerHTML = `${curWind.toFixed(1)} <span style="font-size:11px;font-weight:400;">กม./ชม.</span>`;
-      document.getElementById('m-wind-dir').textContent = `กระโชก ${curGust.toFixed(0)} • ทิศ${degToThai(curWindDir)}`;
+      document.getElementById('m-wind').innerHTML = `${curWind.toFixed(1)} <span style="font-size:11px;font-weight:400;color:var(--muted);">กม./ชม.</span>`;
+      document.getElementById('m-wind-dir').textContent = `กระโชก ${curGust.toFixed(0)} · ทิศ${degToThai(curWindDir)}`;
       document.getElementById('m-rain').textContent = `${popNow}%`;
-      document.getElementById('m-cloud-uv').textContent = `ฝน24ชม. ${rain24hPast.toFixed(1)} มม. • เมฆ ${curCloud}%`;
+      document.getElementById('m-cloud-uv').textContent = `ฝน 24 ชม. ${rain24hPast.toFixed(1)} มม. · เมฆ ${curCloud}%`;
 
       const lure = computeFishLureAdvice(selectedFish, cur, astro, rain24hPast);
-      document.getElementById('lure-card-title').textContent = `🎣 แนะนำเหยื่อสำหรับ${fish.name}`;
+      document.getElementById('lure-card-title').textContent = `แนะนำเหยื่อ — ${fish.name}`;
       document.getElementById('lure-water-clarity').textContent = lure.waterClarity;
       document.getElementById('lure-condition-tag').textContent = lure.condTag;
       document.getElementById('lure-type').textContent = lure.type;
       document.getElementById('lure-retrieve').textContent = lure.retrieve;
       document.getElementById('lure-colors').innerHTML = lure.colors.map(c =>
-        `<span class="chip-color"><span class="dot" style="background:${c.hex};border:1px solid rgba(0,0,0,0.2);"></span>${c.name}</span>`
+        `<span class="chip-color"><span class="dot" style="background:${c.hex};border:1px solid rgba(0,0,0,0.18);"></span>${c.name}</span>`
       ).join('');
 
       document.getElementById('moon-svg-box').innerHTML = buildMoonSVG(astro.phase);
@@ -2885,7 +2977,7 @@
       document.getElementById('sun-set').textContent = astro.sunSet;
       document.getElementById('moon-rise').textContent = astro.moonRise;
       document.getElementById('moon-set').textContent = astro.moonSet;
-      document.getElementById('golden-hours-text').textContent = `✨ แสงทอง: ${astro.goldenPeriods[0]} • ${astro.goldenPeriods[1]} น.`;
+      document.getElementById('golden-hours-text').textContent = `ช่วงแสงทอง: ${astro.goldenPeriods[0]} · ${astro.goldenPeriods[1]} น.`;
       document.getElementById('solunar-major').innerHTML = astro.majorPeriods.map(p => `<div>${p}</div>`).join('');
       document.getElementById('solunar-minor').innerHTML = astro.minorPeriods.map(p => `<div>${p}</div>`).join('');
 
@@ -2994,7 +3086,7 @@
     }
 
     function render24hChart(weather, marine, marineMap, astro, startIdx, fish) {
-      document.getElementById('chart24h-title').textContent = `📊 กราฟ 24 ชม. (${fish.short})`;
+      document.getElementById('chart24h-title').textContent = `พยากรณ์รายชั่วโมง — ${fish.short}`;
       const slice = computeHourlySlice(weather, marine, marineMap, astro, startIdx, 24);
       chart24h = renderHourlyChartOnCanvas('chart24h', chart24h, slice);
       return slice.hourlyResults;
@@ -3081,7 +3173,7 @@
     // 7. 7-DAY FORECAST (INTERACTIVE DRILL-DOWN) & CALENDAR
     // =========================================================================
     function render7DayForecast(weather, fish) {
-      document.getElementById('forecast-7day-title').textContent = `📅 พยากรณ์ล่วงหน้า 7 วัน (${fish.emoji} ${fish.name})`;
+      document.getElementById('forecast-7day-title').textContent = `พยากรณ์ล่วงหน้า 7 วัน — ${fish.name}`;
       const d = weather.daily; if (!d || !d.time) return;
       const dayNames = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
       const todayStr = getLocalHourIso(new Date()).slice(0, 10);
