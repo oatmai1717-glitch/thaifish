@@ -1103,6 +1103,7 @@
           <div><strong>1. สิทธิ์ที่แอปขอใช้งาน:</strong> ตำแหน่ง GPS (แสดงจุดปัจจุบัน ดึงสภาพอากาศ และนำทางในแอป), รูปภาพ (เฉพาะเมื่อผู้ใช้เลือกแนบรูปลงสมุดปลา), และเซนเซอร์เข็มทิศ</div>
           <div><strong>2. การเก็บข้อมูล (Local-First):</strong> หมายส่วนตัว สมุดปลา รูปภาพ แคชออฟไลน์ เช็กลิสต์ และประวัติการค้นหาถูกเก็บไว้ในเครื่องของคุณเท่านั้น ไม่มีเซิร์ฟเวอร์กลางเก็บหรือขายข้อมูลส่วนตัว</div>
           <div><strong>3. บริการภายนอก:</strong> ขณะเชื่อมต่ออินเทอร์เน็ต แอปจะส่งเฉพาะพิกัดละติจูด/ลองจิจูดหรือคำค้นหาไปยัง Open-Meteo, Esri, OSRM, BigDataCloud และ RainViewer เพื่อคำนวณเส้นทาง อากาศ และแผนที่</div>
+          <div><strong>4. การตรวจสอบเสถียรภาพระบบ:</strong> เมื่อเกิดข้อผิดพลาดทางเทคนิค แอปอาจส่งข้อมูลข้อผิดพลาดแบบไม่ระบุตัวตน (เช่น รุ่นอุปกรณ์และข้อความ error โดยไม่ส่งพิกัด GPS หรือข้อมูลส่วนตัว) เพื่อช่วยปรับปรุงความเสถียรของแอป</div>
         </div>
         <div style="background:var(--rose-soft); border:1px solid rgba(225,29,72,0.35); border-radius:12px; padding:12px;">
           <div style="font-weight:700; color:var(--rose); margin-bottom:4px;">🗑️ ล้างข้อมูลส่วนตัวทั้งหมดในเครื่อง</div>
@@ -1131,8 +1132,24 @@
       RECENT_SEARCH: 'thaifish_ult_recent_search_v1',
       THEME: 'thaifish_theme_v1',
       CHECKLIST: 'thaifish_checklist_v1',
-      LAST_SESSION: 'thaifish_last_session_v1'
+      LAST_SESSION: 'thaifish_last_session_v1',
+      ERROR_QUEUE: 'thaifish_err_queue_v1'
     };
+
+    // =========================================================================
+    // SILENT PRODUCTION ERROR ALERTING (Telegram / Discord via Worker or Direct)
+    // 1) แนะนำ (ปลอดภัยสุด): ใส่ URL ของ Cloudflare Worker (จากไฟล์ alert-worker.js)
+    // 2) แบบด่วน: ใส่ Discord Webhook URL (https://discord.com/api/webhooks/...) ได้เลย
+    // =========================================================================
+    const ALERT_CONFIG = {
+      ENABLED: true,
+      APP_VERSION: '3.2',
+      ENDPOINT_URL: '', // <-- วาง Cloudflare Worker URL หรือ Discord Webhook URL ตรงนี้
+      MAX_PER_SESSION: 5,
+      DEDUPE_WINDOW_MS: 5 * 60 * 1000
+    };
+    let alertSentCount = 0;
+    const alertSeenMap = new Map();
 
     const SPOT_CATEGORIES = {
       chado:  { label: 'ชะโด/ล่าเหยื่อ', color: '#0F766E', emoji: '🟢' },
@@ -1443,6 +1460,7 @@
           return true;
         } catch {
           showToast('พื้นที่จัดเก็บในเครื่องเต็ม กรุณาลบข้อมูลเก่าบางส่วน');
+          reportAppIssue('STORAGE_QUOTA', `localStorage full while saving ${key}`, '', 'warn');
           return false;
         }
       }
@@ -2026,7 +2044,11 @@
       try {
         const data = await fetchWithTimeout(`https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson&steps=true`, 6000);
         if (!navTarget) return;
-        if (!data?.routes?.length) { drawStraightFallback(); return; }
+        if (!data?.routes?.length) {
+          if (navigator.onLine) reportAppIssue('API_OSRM', 'OSRM returned empty route or timeout', '', 'warn');
+          drawStraightFallback();
+          return;
+        }
         const route = data.routes[0], coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
         navRouteCoords = coords;
         navRouteLayer.clearLayers();
@@ -2475,6 +2497,7 @@
         if (mySeq !== fetchSeq || sig.aborted) return;
 
         if (!weatherRes || !weatherRes.current) {
+          if (navigator.onLine) reportAppIssue('API_WEATHER', 'Open-Meteo forecast failed after retry', `online=${navigator.onLine}`, 'error');
           const cached = findNearestOfflineCache(lat, lng, 50);
           if (cached) {
             lastData = cached.data; currentLocationName = cached.name;
@@ -4352,23 +4375,155 @@
       showToast(`ย้ายไปยัง "${name}"`);
     }
 
+    // =========================================================================
+    // 11. SILENT BACKGROUND ERROR MONITOR & OFFLINE QUEUE (TELEGRAM / DISCORD)
+    // =========================================================================
+    function getShortDeviceInfo() {
+      const ua = navigator.userAgent || '';
+      const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'macOS' : 'Other';
+      const browser = /Line\//i.test(ua) ? 'LINE-WebView' : /FBAN|FBAV/i.test(ua) ? 'FB-WebView' : /Edg\//i.test(ua) ? 'Edge' : /Chrome\//i.test(ua) ? 'Chrome' : /Safari\//i.test(ua) ? 'Safari' : 'Browser';
+      return `${os} / ${browser} (${window.innerWidth}x${window.innerHeight})`;
+    }
+
+    function buildAlertPayload(type, message, detail = '', severity = 'error') {
+      return {
+        app: 'ThaiFish Pro',
+        version: ALERT_CONFIG.APP_VERSION,
+        severity,
+        type: String(type || 'UNKNOWN').slice(0, 40),
+        message: String(message || 'No message').slice(0, 260),
+        detail: String(detail || '').slice(0, 420),
+        device: getShortDeviceInfo(),
+        tab: activeTab,
+        waterMode,
+        fish: selectedFish,
+        online: navigator.onLine,
+        ts: new Date().toISOString()
+      };
+    }
+
+    function queueOfflineAlert(payload) {
+      try {
+        const raw = localStorage.getItem(KEYS.ERROR_QUEUE);
+        const q = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(q)) {
+          q.push(payload);
+          localStorage.setItem(KEYS.ERROR_QUEUE, JSON.stringify(q.slice(-5)));
+        }
+      } catch {}
+    }
+
+    function sendAlertPayload(payload) {
+      if (!ALERT_CONFIG.ENABLED || !ALERT_CONFIG.ENDPOINT_URL) return;
+      const url = ALERT_CONFIG.ENDPOINT_URL.trim();
+      if (!url) return;
+      const isDirectDiscord = url.includes('discord.com/api/webhooks/') || url.includes('discordapp.com/api/webhooks/');
+      const bodyObj = isDirectDiscord
+        ? {
+            username: 'ThaiFish Pro Monitor',
+            embeds: [{
+              title: `${payload.severity === 'error' ? '🚨' : '⚠️'} [${payload.type}] ThaiFish Pro v${payload.version}`,
+              description: `**ข้อความ:** ${payload.message}${payload.detail ? `\n\`\`\`\n${payload.detail}\n\`\`\`` : ''}`,
+              color: payload.severity === 'error' ? 14754620 : 14251782,
+              fields: [
+                { name: 'อุปกรณ์', value: payload.device, inline: true },
+                { name: 'หน้า / โหมด', value: `${payload.tab} / ${payload.waterMode} (${payload.fish})`, inline: true }
+              ],
+              timestamp: payload.ts
+            }]
+          }
+        : payload;
+
+      try {
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyObj),
+          keepalive: true
+        }).catch(() => {});
+      } catch {}
+    }
+
+    function reportAppIssue(type, message, detail = '', severity = 'error') {
+      try {
+        if (!ALERT_CONFIG.ENABLED || !ALERT_CONFIG.ENDPOINT_URL) return;
+        if (alertSentCount >= ALERT_CONFIG.MAX_PER_SESSION) return;
+
+        const fp = `${type}::${String(message || '').slice(0, 80)}`;
+        const now = Date.now();
+        const lastTs = alertSeenMap.get(fp);
+        if (lastTs && (now - lastTs) < ALERT_CONFIG.DEDUPE_WINDOW_MS) return;
+        alertSeenMap.set(fp, now);
+        alertSentCount++;
+
+        const payload = buildAlertPayload(type, message, detail, severity);
+        if (!navigator.onLine) {
+          queueOfflineAlert(payload);
+          return;
+        }
+        sendAlertPayload(payload);
+      } catch {}
+    }
+
+    function flushQueuedAlerts() {
+      if (!ALERT_CONFIG.ENABLED || !ALERT_CONFIG.ENDPOINT_URL || !navigator.onLine) return;
+      try {
+        const raw = localStorage.getItem(KEYS.ERROR_QUEUE);
+        if (!raw) return;
+        const q = JSON.parse(raw);
+        localStorage.removeItem(KEYS.ERROR_QUEUE);
+        if (Array.isArray(q)) {
+          q.slice(0, 5).forEach((p, idx) => {
+            setTimeout(() => sendAlertPayload({ ...p, detail: `${p.detail ? p.detail + '\n' : ''}[Queued while offline]` }), idx * 400);
+          });
+        }
+      } catch {}
+    }
+
+    function checkCoreLibrariesHealth() {
+      if (!navigator.onLine) return;
+      const missing = [];
+      if (typeof L === 'undefined') missing.push('Leaflet');
+      if (typeof Chart === 'undefined') missing.push('Chart.js');
+      if (typeof SunCalc === 'undefined') missing.push('SunCalc');
+      if (missing.length) {
+        reportAppIssue('CDN_LOAD_FAIL', `Failed to load libraries: ${missing.join(', ')}`, location.href, 'error');
+      }
+    }
+
     function initResilienceGuards() {
       window.addEventListener('online', () => {
         document.getElementById('offline-badge')?.classList.add('hidden');
         showToast('กลับมาเชื่อมต่ออินเทอร์เน็ตแล้ว กำลังอัปเดตข้อมูลสด...');
         fetchAllData(currentLat, currentLng, currentLocationName, true);
+        flushQueuedAlerts();
       });
       window.addEventListener('offline', () => {
         document.getElementById('offline-badge')?.classList.remove('hidden');
         showToast('ขาดการเชื่อมต่ออินเทอร์เน็ต • สลับใช้โหมดออฟไลน์');
       });
-      const clearStuckLoader = () => { document.getElementById('top-loading')?.classList.add('hidden'); };
-      window.addEventListener('error', clearStuckLoader);
-      window.addEventListener('unhandledrejection', clearStuckLoader);
+
+      window.addEventListener('error', (event) => {
+        document.getElementById('top-loading')?.classList.add('hidden');
+        const msg = event?.message || 'Script error';
+        const loc = event?.filename ? `${event.filename.split('/').pop()}:${event.lineno}:${event.colno}` : '';
+        const stack = event?.error?.stack ? String(event.error.stack).slice(0, 350) : loc;
+        reportAppIssue('JS_CRASH', msg, stack, 'error');
+      });
+
+      window.addEventListener('unhandledrejection', (event) => {
+        document.getElementById('top-loading')?.classList.add('hidden');
+        const reason = event?.reason;
+        const msg = reason?.message || String(reason || 'Unhandled Promise Rejection');
+        const stack = reason?.stack ? String(reason.stack).slice(0, 350) : '';
+        reportAppIssue('PROMISE_CRASH', msg, stack, 'error');
+      });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       initTheme(); initPWA(); initResilienceGuards();
+      checkCoreLibrariesHealth();
+      flushQueuedAlerts();
       syncFishToWaterMode();
       initMap(); initMapSearch(); initSheetDrag();
       renderSavedSpots();
