@@ -1118,7 +1118,7 @@
         <div class="soft-box">
           <div style="font-weight:700; color:var(--ink);">✉️ ติดต่อผู้พัฒนา</div>
           <!-- TODO: เปลี่ยนเป็นอีเมลติดต่อจริงของผู้พัฒนาก่อนเผยแพร่ -->
-          <div>อีเมล: <strong style="color:var(--teal);">support@thaifishpro.app</strong></div>
+          <div>อีเมล: <strong style="color:var(--teal);">oatmai1717@gmail.com</strong></div>
         </div>
       </div>
 
@@ -2366,8 +2366,8 @@
     function ensureRadarLayer(idx) {
       if (!map || !radarFrames[idx] || !radarHost) return null;
       if (!radarLayers[idx]) {
-        radarLayers[idx] = L.tileLayer(`${radarHost}${radarFrames[idx].path}/256/{z}/{x}/{y}/2/1_1.png`, {
-          opacity: 0, zIndex: 15, updateWhenIdle: true
+        radarLayers[idx] = L.tileLayer(`${radarHost}${radarFrames[idx].path}/256/{z}/{x}/{y}/4/1_1.png`, {
+          opacity: 0, zIndex: 15, tileSize: 256, maxNativeZoom: 7, maxZoom: 18, updateWhenIdle: false, keepBuffer: 2
         }).addTo(map);
       }
       return radarLayers[idx];
@@ -2426,7 +2426,7 @@
       radarIndex = ((idx % radarFrames.length) + radarFrames.length) % radarFrames.length;
       const activeLayer = ensureRadarLayer(radarIndex);
       radarLayers.forEach((layer, i) => {
-        if (layer) layer.setOpacity(i === radarIndex ? 0.55 : 0);
+        if (layer) layer.setOpacity(i === radarIndex ? 0.65 : 0);
       });
       // Preload only 1 next frame ahead during playback to avoid hammering mobile network
       if (radarPlaying && radarFrames.length > 1) ensureRadarLayer((radarIndex + 1) % radarFrames.length);

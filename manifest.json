@@ -1,0 +1,19 @@
+{
+  "name": "ThaiFish Pro — พยากรณ์ตามชนิดปลาและนำทางตกปลา",
+  "short_name": "ThaiFish Pro",
+  "description": "พยากรณ์ปลากัดตามชนิดปลา เรดาร์ฝน นำทาง GPS สมุดปลา และคู่มือตกปลาออฟไลน์",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0F766E",
+  "orientation": "portrait-primary",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
