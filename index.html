@@ -502,8 +502,9 @@
       <div class="drag-bar"></div>
       <div class="sheet-head-row">
         <div style="min-width:0; flex:1;">
-          <div style="display:flex; align-items:center; gap:6px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <h2 id="sheet-location-name" class="loc-title truncate">กำลังค้นหาตำแหน่ง...</h2>
+            <button type="button" id="weather-updated-badge" class="badge-sm hidden" onclick="refreshWeatherNow()" title="แตะเพื่ออัปเดตสภาพอากาศล่าสุด" style="background:var(--teal-tint); color:var(--teal); border:none; cursor:pointer; font-family:inherit;">--</button>
             <span id="offline-badge" class="badge-sm hidden" style="background:var(--amber-soft); color:var(--amber);">ออฟไลน์</span>
             <span id="fallback-badge" class="badge-sm hidden" style="background:var(--surface-soft); color:var(--muted);">จำลอง</span>
           </div>
@@ -1549,7 +1550,8 @@
     let selectedFish = 'predator';
     let sheetState = 'half', activeTab = 'overview';
     let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
-    let lastData = null, debounceTimer = null;
+    let lastData = null, debounceTimer = null, lastWeatherFetchedAt = 0, weatherRefreshTimer = null;
+    const WEATHER_AUTO_REFRESH_MS = 10 * 60 * 1000;
     let fetchSeq = 0, fetchAbortCtrl = null;
     let chart24h = null, chartTide = null, chartAnalytics = null, chartDayDetail = null;
 
@@ -1840,6 +1842,9 @@
         if (!document.hidden) {
           fixMapSize();
           if (navTarget) requestScreenWakeLock();
+          if (navigator.onLine && (!lastWeatherFetchedAt || (Date.now() - lastWeatherFetchedAt > WEATHER_AUTO_REFRESH_MS))) {
+            fetchAllData(currentLat, currentLng, currentLocationName, true);
+          }
         }
       });
       fixMapSize();
@@ -1889,7 +1894,7 @@
         if (mainMarker && !isCenterPinMode) mainMarker.setLatLng([currentLat, currentLng]);
         updateCoordsText(currentLat, currentLng);
         if (lastSess.isFresh) {
-          lastData = lastSess.data;
+          lastData = { ...lastSess.data, fromCache: true };
           renderAll(lastData);
         }
       }
@@ -2604,7 +2609,7 @@
         if (!manualWaterOverride) waterMode = (cachedApi.hasMarine && !isKnownFreshwater) ? 'salt' : 'fresh';
         syncFishToWaterMode();
         const astro = calculateAstronomy(lat, lng, new Date(), false);
-        lastData = { lat, lng, locationName: currentLocationName, weather: cachedApi.weatherRes, marine: cachedApi.hasMarine ? cachedApi.marineRes : null, astro, usedFallback: false };
+        lastData = { lat, lng, locationName: currentLocationName, weather: cachedApi.weatherRes, marine: cachedApi.hasMarine ? cachedApi.marineRes : null, astro, usedFallback: false, fetchedAt: cachedApi.fetchedAt || Date.now(), fromCache: true };
         renderAll(lastData);
         if (showWindRain) renderWindVectors();
         saveLastSession(lat, lng, currentLocationName, waterMode, selectedFish, lastData);
@@ -2613,7 +2618,7 @@
 
       loader.classList.remove('hidden');
 
-      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${fLat}&longitude=${fLng}&current=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,uv_index,precipitation,weather_code&hourly=temperature_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,cloud_cover,uv_index,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max,wind_gusts_10m_max&past_days=1&forecast_days=7&timezone=auto`;
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${fLat}&longitude=${fLng}&current=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,uv_index,precipitation,weather_code&hourly=temperature_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,cloud_cover,uv_index,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max,wind_gusts_10m_max&past_days=1&forecast_days=7&wind_speed_unit=kmh&precipitation_unit=mm&temperature_unit=celsius&timezone=auto`;
       const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${fLat}&longitude=${fLng}&current=wave_height,wave_direction,sea_surface_temperature,ocean_current_velocity,sea_level_height_msl&hourly=wave_height,sea_level_height_msl,ocean_current_velocity&forecast_days=7&timezone=auto`;
       const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fLat}&longitude=${fLng}&localityLanguage=th`;
       const arcgisRevUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?location=${fLng},${fLat}&langCode=th&f=json`;
@@ -2674,14 +2679,16 @@
         }
 
         const hasMarine = marineRes?.current?.wave_height != null || marineRes?.current?.sea_level_height_msl != null;
-        if (!cachedApi) setGridCache(apiMemCache, gridKey, { weatherRes, marineRes, hasMarine }, 30);
+        const nowTs = Date.now();
+        lastWeatherFetchedAt = nowTs;
+        if (!cachedApi) setGridCache(apiMemCache, gridKey, { weatherRes, marineRes, hasMarine, fetchedAt: nowTs }, 30);
 
         const isKnownFreshwater = FRESHWATER_KEYWORDS.some(k => currentLocationName.toLowerCase().includes(k));
         if (!manualWaterOverride) waterMode = (hasMarine && !isKnownFreshwater) ? 'salt' : 'fresh';
         syncFishToWaterMode();
 
         const astro = calculateAstronomy(lat, lng, new Date(), false);
-        lastData = { lat, lng, locationName: currentLocationName, weather: weatherRes, marine: hasMarine ? marineRes : null, astro, usedFallback: false };
+        lastData = { lat, lng, locationName: currentLocationName, weather: weatherRes, marine: hasMarine ? marineRes : null, astro, usedFallback: false, fetchedAt: nowTs, fromCache: false };
         renderAll(lastData);
         if (showWindRain) renderWindVectors();
         saveLastSession(lat, lng, currentLocationName, waterMode, selectedFish, lastData);
@@ -2711,7 +2718,7 @@
         signal.addEventListener('abort', onExternalAbort, { once: true });
       }
       try {
-        const r = await fetch(url, { signal: ctrl.signal });
+        const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
         clearTimeout(id);
         return r.ok ? await r.json() : null;
       } catch {
@@ -3110,6 +3117,20 @@
 
       document.getElementById('sheet-location-name').textContent = locationName;
       document.getElementById('fallback-badge').classList.toggle('hidden', !usedFallback);
+      const updBadge = document.getElementById('weather-updated-badge');
+      if (updBadge) {
+        if (usedFallback) {
+          updBadge.classList.add('hidden');
+        } else {
+          const ts = data.fetchedAt || lastWeatherFetchedAt || Date.now();
+          const dt = new Date(ts);
+          const hhmm = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+          updBadge.textContent = `${data.fromCache ? 'แคช' : 'สด'} ${hhmm} น. ↻`;
+          updBadge.style.backgroundColor = data.fromCache ? 'var(--sky-soft)' : 'var(--teal-tint)';
+          updBadge.style.color = data.fromCache ? 'var(--sky)' : 'var(--teal)';
+          updBadge.classList.remove('hidden');
+        }
+      }
 
       const wmBadge = document.getElementById('water-mode-badge');
       wmBadge.textContent = waterMode === 'salt' ? 'น้ำเค็ม' : 'น้ำจืด';
@@ -4704,6 +4725,21 @@
       });
     }
 
+    function refreshWeatherNow() {
+      if (!navigator.onLine) { showToast('ไม่มีสัญญาณอินเทอร์เน็ต'); return; }
+      showToast('กำลังอัปเดตสภาพอากาศสด...');
+      fetchAllData(currentLat, currentLng, currentLocationName, true);
+    }
+
+    function startWeatherAutoRefresh() {
+      if (weatherRefreshTimer) clearInterval(weatherRefreshTimer);
+      weatherRefreshTimer = setInterval(() => {
+        if (!document.hidden && navigator.onLine && !navTarget) {
+          fetchAllData(currentLat, currentLng, currentLocationName, true);
+        }
+      }, WEATHER_AUTO_REFRESH_MS);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initTheme(); initPWA(); initResilienceGuards();
       checkCoreLibrariesHealth();
@@ -4712,6 +4748,7 @@
       initMap(); initMapSearch(); initSheetDrag();
       renderSavedSpots();
       initStartLocation();
+      startWeatherAutoRefresh();
     });
   </script>
 </body>
