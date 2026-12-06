@@ -99,7 +99,9 @@
     /* Map */
     #map { width: 100%; height: 100vh; height: 100dvh; z-index: 0; background: #12171F; touch-action: pan-x pan-y; }
     [data-theme="dark"] .leaflet-tile-pane { filter: brightness(0.74) contrast(1.06) saturate(0.88); }
-    .leaflet-top.leaflet-left { top: 76px; left: 8px; }
+    .leaflet-top.leaflet-left { top: 76px; left: 8px; transition: top 0.25s; }
+    body.measure-active .leaflet-top.leaflet-left, body.measure-active .map-fabs { top: 148px; }
+    body.nav-active .leaflet-top.leaflet-left, body.nav-active .map-fabs { top: 224px; }
     .leaflet-control-zoom { border: 1px solid var(--border-strong) !important; box-shadow: var(--shadow) !important; border-radius: 14px !important; overflow: hidden; backdrop-filter: blur(18px); }
     .leaflet-control-zoom a { width: 38px !important; height: 38px !important; line-height: 38px !important; font-size: 17px !important; font-weight: 500 !important; color: var(--ink) !important; border: none !important; background: var(--surface-glass) !important; }
     .leaflet-control-zoom a:first-child { border-bottom: 1px solid var(--line) !important; }
@@ -183,7 +185,7 @@
 
     /* Top-Right Map FABs */
     .map-fabs { position: fixed; right: 12px; top: 76px; z-index: 20; display: flex; flex-direction: column; gap: 8px; transition: top 0.25s; }
-    .map-fabs.nav-offset { top: 208px; }
+    .map-fabs.nav-offset { top: 224px; }
     .fab-sq { width: 42px; height: 42px; border-radius: 13px; background: var(--surface-glass); backdrop-filter: blur(20px) saturate(180%); border: 1px solid var(--border-strong); color: var(--ink); box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; }
     .fab-sq.active-tool { background: #C89B54; color: #0D1117; border-color: #C89B54; }
     .fab-sq:active { transform: scale(0.94); }
@@ -598,7 +600,7 @@
             </div>
           </div>
           <div id="score-breakdown" class="breakdown-grid"></div>
-          <div id="spawning-status-box" style="margin-top:11px; padding:10px 12px; border-radius:11px; background:var(--surface-soft); border:1px solid var(--border); display:flex; flex-direction:column; gap:4px;">
+          <div id="spawning-status-box" style="margin-top:11px; padding:10px 12px; border-radius:11px; background:var(--surface-soft); border:1px solid var(--line); display:flex; flex-direction:column; gap:4px;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
               <span style="font-size:11px; font-weight:700; color:var(--ink);">ชีววิทยา: ช่วงวางไข่ / ผสมพันธุ์</span>
               <div style="display:flex; gap:5px; flex-wrap:wrap;">
@@ -1955,7 +1957,13 @@
     // =========================================================================
     function toggleMeasureMode(forceState = null) {
       if (!map) return;
-      isMeasureMode = forceState !== null ? forceState : !isMeasureMode;
+      const nextState = forceState !== null ? forceState : !isMeasureMode;
+      if (nextState && navTarget) {
+        showToast('กรุณาหยุดนำทางก่อนใช้งานโหมดวัดระยะ');
+        return;
+      }
+      isMeasureMode = nextState;
+      document.body.classList.toggle('measure-active', isMeasureMode);
       document.getElementById('measure-hud').classList.toggle('hidden', !isMeasureMode);
       document.getElementById('fab-measure')?.classList.toggle('active-tool', isMeasureMode);
       document.getElementById('tile-measure')?.classList.toggle('on', isMeasureMode);
@@ -2102,6 +2110,7 @@
 
       unlockSpeechOnGesture();
 
+      document.body.classList.add('nav-active');
       document.getElementById('nav-hud').classList.remove('hidden');
       document.getElementById('map-search-wrapper').classList.add('hidden');
       document.getElementById('map-fabs').classList.add('nav-offset');
@@ -2160,6 +2169,7 @@
       if (navRouteLayer) navRouteLayer.clearLayers();
       releaseScreenWakeLock();
       if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch {}
+      document.body.classList.remove('nav-active');
       document.getElementById('nav-hud').classList.add('hidden');
       document.getElementById('map-search-wrapper').classList.remove('hidden');
       document.getElementById('map-fabs').classList.remove('nav-offset');
@@ -2574,6 +2584,7 @@
       apiMemCache.clear(); geoMemCache.clear();
       dirtyTabs.catchlog = true; dirtyTabs.calendar = true;
       cancelClearDataConfirm(); renderSavedSpots(); renderCatchAnalytics(); renderOfflineCacheList(); renderChecklist();
+      if (lastData) renderAll(lastData);
       closeModal('modal-about'); showToast('ล้างข้อมูลทั้งหมดในเครื่องเรียบร้อยแล้ว');
     }
 
@@ -3766,9 +3777,9 @@
         lunar: lastData ? lastData.astro.thaiLunar : '',
         date: now.toLocaleDateString('th-TH'), photo: pendingCatchPhoto
       });
-      if (setCatches(catches)) { closeModal('modal-catch'); dirtyTabs.catchlog = false; renderCatchAnalytics(); showToast(`บันทึก "${species}" พร้อมพิกัดหมายแล้ว`); }
+      if (setCatches(catches)) { closeModal('modal-catch'); dirtyTabs.catchlog = false; renderCatchAnalytics(); if (lastData) renderAll(lastData); showToast(`บันทึก "${species}" พร้อมพิกัดหมายแล้ว`); }
     }
-    function deleteCatch(id) { setCatches(getCatches().filter(c => c.id !== id)); dirtyTabs.catchlog = false; renderCatchAnalytics(); showToast('ลบรายการแล้ว'); }
+    function deleteCatch(id) { setCatches(getCatches().filter(c => c.id !== id)); dirtyTabs.catchlog = false; renderCatchAnalytics(); if (lastData) renderAll(lastData); showToast('ลบรายการแล้ว'); }
     function jumpToCatchSpot(id) {
       const c = getCatches().find(x => x.id === id);
       if (c && c.lat != null && c.lng != null) {
@@ -4047,7 +4058,6 @@
     function openSpeciesTrickGuide(fishId) {
       activeTrickFilter = SPECIES_TRICKS.some(t => t.id === fishId) ? fishId : 'all';
       openToolkitModal('tricks');
-      renderSpeciesTricks();
     }
 
     function setTrickFilter(id) {
@@ -4442,10 +4452,18 @@
             addedCatches = merged.length - cur.length;
             setCatches(merged);
           }
-          if (Array.isArray(parsed.checklist) && parsed.checklist.length) {
-            saveChecklist(parsed.checklist);
+          if (Array.isArray(parsed.checklist)) {
+            const validChecklist = parsed.checklist
+              .filter(x => x && typeof x.text === 'string' && x.text.trim() !== '')
+              .map((x, idx) => ({
+                id: (typeof x.id === 'number' && !isNaN(x.id)) ? x.id : (Date.now() + idx),
+                text: x.text.trim().slice(0, 160),
+                done: Boolean(x.done)
+              }));
+            if (validChecklist.length) saveChecklist(validChecklist);
           }
           renderSavedSpots(); renderCatchAnalytics(); renderChecklist();
+          if (lastData) renderAll(lastData);
           showToast(`กู้คืนสำเร็จ! เพิ่ม ${addedSpots} หมาย และ ${addedCatches} รายการปลา`);
         } catch {
           showToast('ไม่สามารถอ่านไฟล์ JSON ได้');
