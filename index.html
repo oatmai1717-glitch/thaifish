@@ -694,15 +694,18 @@
         </div>
 
         <div class="card">
-          <div class="row-between">
+          <div class="row-between" style="flex-wrap:wrap; gap:6px;">
             <h3 id="chart24h-title" class="card-title">พยากรณ์รายชั่วโมง (24 ชม.)</h3>
-            <div style="display:flex; gap:10px; font-size:10px; font-weight:500; color:var(--muted);">
-              <span style="color:var(--teal);">■ คะแนน</span>
-              <span style="color:var(--amber);">— อุณหภูมิ</span>
-              <span style="color:var(--sky);">-- ความกดอากาศ</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:10px; font-weight:500; color:var(--muted);">
+              <span style="color:#0D9488;">■ กัดจัด</span>
+              <span style="color:#0284C7;">■ เหมาะ</span>
+              <span style="color:#D97706;">■ ปานกลาง</span>
+              <span style="color:var(--amber);">— °C</span>
+              <span style="color:var(--sky);">-- hPa</span>
             </div>
           </div>
           <div class="chart-h-lg"><canvas id="chart24h"></canvas></div>
+          <div style="font-size:10px; color:var(--muted); text-align:right; margin-top:4px;">แตะหรือเลื่อนนิ้วบนกราฟเพื่อดูค่าลม/ฝน/เหตุผลรายชั่วโมง</div>
         </div>
 
         <div id="tide-section" class="card hidden">
@@ -1020,7 +1023,14 @@
         </div>
       </div>
       <div class="soft-box">
-        <div style="font-size:11px; font-weight:700; margin-bottom:4px;">📊 กราฟคะแนน &amp; อุณหภูมิ (00:00–23:00 น.)</div>
+        <div class="row-between" style="margin-bottom:4px;">
+          <div style="font-size:11px; font-weight:700;">📊 กราฟคะแนน &amp; อุณหภูมิ (00:00–23:00 น.)</div>
+          <div style="display:flex; gap:6px; font-size:9.5px; color:var(--muted);">
+            <span style="color:#0D9488;">■ กัดจัด</span>
+            <span style="color:#0284C7;">■ เหมาะ</span>
+            <span style="color:var(--amber);">— °C</span>
+          </div>
+        </div>
         <div class="chart-h-md"><canvas id="chartDayDetail"></canvas></div>
       </div>
       <div class="soft-box">
@@ -3238,6 +3248,8 @@
         const hrStr = h.time[idx].slice(11, 16), hrNum = parseInt(hrStr.slice(0, 2), 10);
         labels.push(hrStr);
         const t = safeNum(h.temperature_2m?.[idx], 29), p = safeNum(h.pressure_msl?.[idx], 1010);
+        const wSpd = safeNum(h.wind_speed_10m?.[idx], 8);
+        const popPct = safeNum(h.precipitation_probability?.[idx], 0);
         temps.push(t); press.push(p);
 
         const pYest = idx >= 24 ? h.pressure_msl?.[idx - 24] : null;
@@ -3248,8 +3260,8 @@
         const sc = evaluateFishHourScore({
           fishId: selectedFish, hr: hrNum, temp: t, tempYesterday: tYest,
           pNow: p, pYesterday: pYest, p3hLater: p3h,
-          wind: safeNum(h.wind_speed_10m?.[idx], 8), gust: safeNum(h.wind_gusts_10m?.[idx], safeNum(h.wind_speed_10m?.[idx], 8)),
-          pop: safeNum(h.precipitation_probability?.[idx], 0), rainMm: safeNum(h.precipitation?.[idx], 0),
+          wind: wSpd, gust: safeNum(h.wind_gusts_10m?.[idx], wSpd),
+          pop: popPct, rainMm: safeNum(h.precipitation?.[idx], 0),
           rain24hPast: rollingRain24h, cloud: safeNum(h.cloud_cover?.[idx], 40), uv: safeNum(h.uv_index?.[idx], 5),
           weatherCode: safeNum(h.weather_code?.[idx], 1), astro,
           wave: mHr.wave ?? marine?.current?.wave_height, tideFlowStrength: mHr.flow,
@@ -3257,9 +3269,16 @@
           targetDate
         });
         scores.push(sc.total);
-        hourlyResults.push({ hrNum, hrStr, score: sc.total, peakTag: sc.peakTag, idx });
+        hourlyResults.push({ hrNum, hrStr, score: sc.total, label: sc.label, peakTag: sc.peakTag, wind: wSpd, pop: popPct, idx });
       }
       return { labels, scores, temps, press, hourlyResults };
+    }
+
+    function getHourlyBarStyle(s) {
+      if (s >= 80) return { bg: 'rgba(20,184,166,0.68)', border: '#0D9488' };
+      if (s >= 65) return { bg: 'rgba(14,165,233,0.44)', border: '#0284C7' };
+      if (s >= 50) return { bg: 'rgba(217,119,6,0.36)', border: '#D97706' };
+      return { bg: 'rgba(225,29,72,0.34)', border: '#E11D48' };
     }
 
     function renderHourlyChartOnCanvas(canvasId, prevChart, slice) {
@@ -3267,14 +3286,21 @@
       const canvas = document.getElementById(canvasId);
       if (!canvas) return null;
       const tc = chartThemeColors();
-      const barColors = slice.scores.map(s => s >= 80 ? 'rgba(20,184,166,0.52)' : 'rgba(20,184,166,0.22)');
+      const styles = slice.scores.map(getHourlyBarStyle);
+      const barColors = styles.map(x => x.bg);
+      const barBorders = styles.map(x => x.border);
+      const minT = slice.temps.length ? Math.floor(Math.min(...slice.temps) - 2) : 22;
+      const maxT = slice.temps.length ? Math.ceil(Math.max(...slice.temps) + 2) : 36;
+      const minP = slice.press.length ? Math.floor(Math.min(...slice.press) - 1) : 1005;
+      const maxP = slice.press.length ? Math.ceil(Math.max(...slice.press) + 1) : 1016;
 
       // In-place update (0ms lag, zero canvas recreation)
       if (prevChart && prevChart.canvas === canvas) {
+        prevChart.$hourlyMeta = slice.hourlyResults;
         prevChart.data.labels = slice.labels;
         prevChart.data.datasets[0].data = slice.scores;
         prevChart.data.datasets[0].backgroundColor = barColors;
-        prevChart.data.datasets[0].borderColor = tc.teal;
+        prevChart.data.datasets[0].borderColor = barBorders;
         prevChart.data.datasets[1].data = slice.temps;
         prevChart.data.datasets[1].borderColor = tc.amber;
         prevChart.data.datasets[2].data = slice.press;
@@ -3283,31 +3309,68 @@
         prevChart.options.scales.y.ticks.color = tc.teal;
         prevChart.options.scales.y.grid.color = tc.grid;
         prevChart.options.scales.y1.ticks.color = tc.amber;
+        prevChart.options.scales.y1.suggestedMin = minT;
+        prevChart.options.scales.y1.suggestedMax = maxT;
+        prevChart.options.scales.y2.min = minP;
+        prevChart.options.scales.y2.max = maxP;
         prevChart.resize();
         prevChart.update('none');
         return prevChart;
       }
 
       if (prevChart) prevChart.destroy();
-      return new Chart(canvas.getContext('2d'), {
+      const ch = new Chart(canvas.getContext('2d'), {
         data: {
           labels: slice.labels,
           datasets: [
-            { type: 'bar', label: 'คะแนน', data: slice.scores, backgroundColor: barColors, borderColor: tc.teal, borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
-            { type: 'line', label: 'อุณหภูมิ (°C)', data: slice.temps, borderColor: tc.amber, borderWidth: 2.5, tension: 0.35, pointRadius: 1.5, yAxisID: 'y1' },
-            { type: 'line', label: 'ความกดอากาศ', data: slice.press, borderColor: tc.sky, borderWidth: 1.8, borderDash: [4, 4], tension: 0.3, pointRadius: 0, yAxisID: 'y2' }
+            { type: 'bar', label: 'คะแนน', data: slice.scores, backgroundColor: barColors, borderColor: barBorders, borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
+            { type: 'line', label: 'อุณหภูมิ', data: slice.temps, borderColor: tc.amber, borderWidth: 2.2, tension: 0.35, pointRadius: 1.5, pointHoverRadius: 4, yAxisID: 'y1' },
+            { type: 'line', label: 'ความกด', data: slice.press, borderColor: tc.sky, borderWidth: 1.6, borderDash: [4, 4], tension: 0.3, pointRadius: 0, pointHoverRadius: 3, yAxisID: 'y2' }
           ]
         },
         options: {
-          animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+          animation: false,
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(11, 18, 32, 0.92)',
+              titleColor: '#F4EFE6',
+              bodyColor: '#E5E9F0',
+              borderColor: 'rgba(255,255,255,0.12)',
+              borderWidth: 1,
+              padding: 9,
+              callbacks: {
+                title: (items) => {
+                  const i = items[0]?.dataIndex ?? 0;
+                  const meta = items[0]?.chart?.$hourlyMeta?.[i];
+                  return meta ? `เวลา ${items[0].label} น. · ${meta.label} (${meta.peakTag})` : `เวลา ${items[0]?.label || ''} น.`;
+                },
+                label: (ctx) => {
+                  if (ctx.datasetIndex === 0) return ` คะแนนกัด: ${ctx.parsed.y}/100`;
+                  if (ctx.datasetIndex === 1) return ` อุณหภูมิ: ${ctx.parsed.y.toFixed(1)}°C`;
+                  return ` ความกดอากาศ: ${ctx.parsed.y.toFixed(1)} hPa`;
+                },
+                afterBody: (items) => {
+                  const i = items[0]?.dataIndex ?? 0;
+                  const meta = items[0]?.chart?.$hourlyMeta?.[i];
+                  return meta ? [` ลม ${meta.wind.toFixed(0)} กม./ชม. · โอกาสฝน ${meta.pop}%`] : [];
+                }
+              }
+            }
+          },
           scales: {
-            x: { ticks: { color: tc.tick, font: { size: 10 }, maxTicksLimit: 8 }, grid: { display: false } },
-            y: { min: 0, max: 100, ticks: { color: tc.teal, font: { size: 10 } }, grid: { color: tc.grid } },
-            y1: { position: 'right', ticks: { color: tc.amber, font: { size: 10 } }, grid: { drawOnChartArea: false } },
-            y2: { display: false }
+            x: { ticks: { color: tc.tick, font: { size: 10 }, maxTicksLimit: 8, maxRotation: 0 }, grid: { display: false } },
+            y: { min: 0, max: 100, ticks: { stepSize: 25, color: tc.teal, font: { size: 10 } }, grid: { color: tc.grid } },
+            y1: { position: 'right', suggestedMin: minT, suggestedMax: maxT, ticks: { color: tc.amber, font: { size: 10 }, callback: (v) => `${v}°` }, grid: { drawOnChartArea: false } },
+            y2: { display: false, min: minP, max: maxP }
           }
         }
       });
+      ch.$hourlyMeta = slice.hourlyResults;
+      return ch;
     }
 
     function render24hChart(weather, marine, marineMap, astro, startIdx, fish) {
